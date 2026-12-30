@@ -42,9 +42,10 @@ como herramienta jurídica cerrada.
   a sabiendas. La web ya avisa de que está pendiente.
 - [ ] Contacto/responsable visible: correo o canal que Óscar elija.
   Sin inventar ninguno.
-- [ ] Subir `og.png` a la raíz del repo (binario; el conector no
-  puede). Sin él, WhatsApp/redes pueden compartir sin vista previa.
-  Ruta: repo → Add file → Upload files, desde el ZIP.
+- [x] Imagen para compartir subida por Óscar a la raíz del repo
+  como `image.png` (binario; el conector no puede) y meta
+  `og:image`/`twitter:image` apuntando a ella. Copia local de
+  origen: `og.png`.
 - [ ] Juzgar la web en su móvil: ¿compartible ya como beta?
 - [ ] Revisión jurídica profesional de las 6 plantillas (fase B):
   sin ella siguen borradores bloqueados.
@@ -55,7 +56,7 @@ como herramienta jurídica cerrada.
 
 ## Antes de anunciar en redes
 
-1. `og.png` subido y vista previa comprobada en WhatsApp.
+1. `image.png` subido (hecho) y vista previa comprobada en WhatsApp.
 2. Licencia y contacto decididos por Óscar, o anuncio que no prometa
    código abierto reutilizable.
 3. Texto de anuncio como beta ciudadana piloto (tres ayudas), no

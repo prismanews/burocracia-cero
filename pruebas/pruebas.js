@@ -94,11 +94,11 @@ ok(!compartir.includes("342") && !compartir.includes("apremio") && !compartir.in
 ok(enlaceWhatsApp("https://ejemplo.org/").startsWith("https://wa.me/?text="), "enlace WhatsApp");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 ok(html.includes("¿Has recibido una carta que no entiendes?") && html.includes("Pega tu carta y te la explicamos en palabras sencillas") && html.includes("Explícame esta carta"), "v0.5: portada humana, un botón principal");
-ok(html.includes('property="og:image" content="https://prismanews.github.io/burocracia-cero/og.png"'), "Open Graph con imagen absoluta de GitHub Pages");
+ok(html.includes('property="og:image" content="https://prismanews.github.io/burocracia-cero/image.png"') && html.includes('name="twitter:image" content="https://prismanews.github.io/burocracia-cero/image.png"') && !html.includes("burocracia-cero/og.png"), "Open Graph/Twitter con image.png absoluta de GitHub Pages");
 ok(html.includes("Quiero preparar una respuesta") && html.includes("Quiero saber qué ayuda puedo solicitar") && html.includes("Nuestros principios"), "v0.5: caminos en lenguaje de persona");
 ok(html.includes('id="btn-contraste"') && html.includes('id="btn-letra"'), "letra grande y contraste alto");
 ok(html.includes('id="recorrido"'), "recorrido guiado 1-2-3");
-ok(fs.existsSync(path.join(__dirname, "..", "og.png")), "og.png existe");
+ok(fs.existsSync(path.join(__dirname, "..", "image.png")), "image.png existe (archivo servido, subido por Óscar)");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
 ok(app.includes("Qué puedes hacer ahora") && app.includes("Tu carta, en palabras sencillas"), "v0.5: resultado en bloques humanos");
 ok(app.includes("speechSynthesis"), "escuchar explicación");
@@ -829,10 +829,10 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes('$("btn-parar-voz").addEventListener("click",pararVoz)') &&
      appJs2.includes('$("btn-parar-voz-resultado").addEventListener("click",pararVoz)'),
      "v0.5.7: Parar voz llama a cancel() y restaura el estado (síntesis simulada)");
-  /* v0.5.7 og.png regenerada 1200x630 */
-  const og=fs.readFileSync(path.join(__dirname,"..","og.png"));
+  /* v0.5.7 imagen para compartir regenerada 1200x630; servida como image.png */
+  const og=fs.readFileSync(path.join(__dirname,"..","image.png"));
   ok(og.readUInt32BE(16)===1200 && og.readUInt32BE(20)===630 &&
      og.subarray(1,4).toString()==="PNG",
-     "v0.5.7: og.png es PNG de 1200x630 listo para subir a mano");
+     "v0.5.7: image.png es PNG de 1200x630 servido en GitHub Pages");
   console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.7)");
 })();

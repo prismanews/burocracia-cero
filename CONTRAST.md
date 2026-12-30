@@ -77,7 +77,7 @@ El foco claro #E4572E ya cumpliría sobre oscuro (4,86:1 y 4,29:1);
 el token oscuro actual #F08A5D lo supera con más margen (7,25:1 y
 6,39:1), así que no hace falta ajustar ningún token de foco.
 
-## Imagen para compartir (og.png)
+## Imagen para compartir (`image.png`, copia local de origen `og.png`)
 
 | Combinación | Ratio | AA |
 |---|---|---|

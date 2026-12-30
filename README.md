@@ -57,7 +57,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 6. **Recorrido guiado** 1 Pega → 2 Entiéndela → 3 Decide, con estado visible y `aria-current`; y bloque **«¿Y ahora qué?»** con lista marcable que solo vive en la pestaña.
 7. **Accesibilidad**: letra más grande, contraste alto, escuchar explicación (síntesis de voz del navegador, con parar), botones ≥52 px. Sin guardar preferencias.
 8. **Compartir por WhatsApp** con texto genérico de la herramienta: nunca la carta, el resultado, importes ni organismos (probado).
-9. **Open Graph/Twitter** con `og.png` 1200×630 propio. Al publicar, conviene poner `og:image` como URL absoluta.
+9. **Open Graph/Twitter** con `image.png` 1200×630 propio (archivo servido, subido por Óscar; copia local de origen `og.png`). `og:image` y `twitter:image` van como URL absoluta a `https://prismanews.github.io/burocracia-cero/image.png`.
 10. **Calendario .ics** generado en el dispositivo desde la fecha límite orientativa, con aviso el día anterior y cautela dentro del evento.
 11. **Principios** visibles: clara antes que lista, no te dejamos solo, privada por diseño, cautelosa con tu dinero, para todas las edades, abierta y revisable.
 
@@ -312,7 +312,9 @@ automáticos nuevos: compartir y tarjeta sin marcador único de carta
 sintética ni resumen, `:focus-visible` de 3 px en todos los
 interactivos sin tabindex positivo, `aria-live` que se rellena al
 explicar y «Parar voz» que llama a `cancel()` con síntesis simulada.
-`og.png` regenerada 1200×630 (papel cálido, verde botella, teja
-oscuro AA, línea honesta «Puedes empezar sin enviar tus datos a
-ninguna IA»); sigue pendiente de subida manual de Óscar porque el
-conector no sube binarios. 335 comprobaciones.
+Imagen para compartir regenerada 1200×630 (papel cálido, verde
+botella, teja oscuro AA, línea honesta «Puedes empezar sin enviar
+tus datos a ninguna IA»). Óscar la subió a mano como `image.png`
+(el conector no sube binarios) y `og:image`/`twitter:image` apuntan
+a `https://prismanews.github.io/burocracia-cero/image.png`; la
+copia local de origen se conserva como `og.png`. 335 comprobaciones.

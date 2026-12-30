@@ -19,7 +19,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): campo primero. Título, una frase y la caja para pegar la carta, sin portada que compita; aviso legal y de privacidad junto al campo; lo técnico plegado en «¿Cómo funciona por dentro?» con las siglas explicadas; ejemplo después del primer paso; cierre «¿Y ahora qué hago?» con acciones concretas; botón «Parar voz».
 - v0.5.6 (30/12/2026): sobrio con un golpe visual. Papel cálido, verde botella en títulos, botón principal naranja teja con texto oscuro (AA), sello «0» junto a la marca y tipografía del sistema sin descargar fuentes de terceros. Fraunces/Atkinson autoalojadas quedan como mejora si Óscar sube los woff2.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
-- v0.5.7 (30/12/2026): fuentes del sistema explicadas en el desplegable técnico, ratios claro/oscuro en `CONTRAST.md` enlazado desde la página, tests de compartir sin carta ni resumen, foco 3 px, aria-live y «Parar voz» con síntesis simulada; `og.png` regenerada y pendiente de subida manual.
+- v0.5.7 (30/12/2026): fuentes del sistema explicadas en el desplegable técnico, ratios claro/oscuro en `CONTRAST.md` enlazado desde la página, tests de compartir sin carta ni resumen, foco 3 px, aria-live y «Parar voz» con síntesis simulada; imagen para compartir regenerada y subida por Óscar como `image.png`, con la meta apuntando a ella.
 - Seis plantillas de escritos, presentadas como **borradores** pendientes de
   revisión jurídica profesional. No son modelos validados.
 - Tres ayudas verificadas el 30/12/2026: Ingreso Mínimo Vital, bono social
@@ -35,23 +35,17 @@ en redes y no hace falta tocar nada más hoy.
   estructural OK, 335 comprobaciones OK (v0.5.7), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
-## Lo único que falta por subir
+## Imagen para compartir
 
-`og.png` (la imagen que se ve al compartir el enlace). Es un archivo binario y
-la herramienta de subida automática solo admite texto, así que hay que subirlo
-a mano, una sola vez:
-
-1. Entra en https://github.com/prismanews/burocracia-cero con tu cuenta.
-2. Pulsa **Add file → Upload files**.
-3. Arrastra `og.png` (está en el ZIP v0.5.7, regenerada 1200×630) a la raíz, sin carpeta.
-4. Pulsa **Commit changes**.
-
-Hasta entonces la web funciona igual; solo falta la imagen de vista previa al
-compartir.
+Hecho: Óscar subió la imagen a mano como `image.png` a la raíz del
+repo (es binaria y la subida automática solo admite texto) y la meta
+`og:image`/`twitter:image` apunta a
+https://prismanews.github.io/burocracia-cero/image.png. La copia
+local de origen se conserva como `og.png`.
 
 ## Por dónde seguimos, en orden
 
-1. **Tú, cuando quieras:** subir `og.png` (arriba) y probar la web en tu iPhone
+1. **Tú, cuando quieras:** probar la web en tu iPhone
    con el guion `GUION-PRUEBAS-IPHONE.md`: pegar una carta de prueba, escuchar
    la explicación, compartir por WhatsApp, guardar el plazo en el calendario.
    Con tu veredicto en el móvil se decide si ya es compartible.

@@ -163,4 +163,4 @@ Criterio de calidad del paso 3: si una persona tiene que releer la explicación 
 - ¿El dibujo de la carta se queda si no empuja el botón en móvil, o fuera?
 - ¿Caminos 2 y 3 visibles al final de la primera pantalla como enlaces tranquilos, o solo tras el recorrido?
 - Licencia y contacto siguen pendientes de su decisión; la v0.5 no los inventa.
-- `og.png` sigue pendiente de subida manual a la raíz del repo.
+- Imagen para compartir: subida por Óscar como `image.png` a la raíz del repo; la meta apunta a `image.png` (copia local de origen `og.png`).
