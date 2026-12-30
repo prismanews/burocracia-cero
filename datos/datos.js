@@ -1,4 +1,4 @@
-/* Burocracia Cero — FUENTE DE DATOS ÚNICA (v0.5.4).
+/* Burocracia Cero — FUENTE DE DATOS ÚNICA (v0.5.5).
    Ayudas, plantillas y glosario viven solo aquí. No duplicar en JSON:
    si se actualiza una ficha, se actualiza en este archivo y sube la versión.
    Regla: ayuda sin fuente oficial y fecha de verificación no se muestra.
@@ -7,7 +7,7 @@
    Plantillas v0.4.4: fase A editorial según INSPECCION-PLANTILLAS-JURIDICAS.md;
    siguen siendo borradores pendientes de revisión jurídica profesional. */
 window.BC_DATOS = {
-  "version": "0.5.4",
+  "version": "0.5.5",
   "fechaRevision": "2026-12-30",
   "ayudas": [
     {

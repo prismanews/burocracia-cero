@@ -9,17 +9,17 @@
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Burocracia Cero">
 <meta property="og:title" content="¿Te ha llegado una carta que no entiendes?">
-<meta property="og:description" content="Burocracia Cero te la explica en español claro: qué te piden, qué plazo menciona y qué puedes hacer. Gratis y sin cuenta.">
+<meta property="og:description" content="Entiende tu carta de la Administración. Puedes empezar sin enviar tus datos a ninguna IA.">
 <meta property="og:image" content="https://prismanews.github.io/burocracia-cero/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Burocracia Cero: una carta oficial convertida en explicación clara. La administración habla. Tú entiendes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="¿Te ha llegado una carta que no entiendes?">
-<meta name="twitter:description" content="Pégala en Burocracia Cero y descubre qué te piden, qué plazo menciona y qué puedes hacer. Gratis y sin cuenta.">
+<meta name="twitter:description" content="Entiende tu carta de la Administración. Puedes empezar sin enviar tus datos a ninguna IA.">
 <meta name="twitter:image" content="https://prismanews.github.io/burocracia-cero/og.png">
-<meta name="theme-color" content="#7a2e1d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237a2e1d'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23fff7e8' font-family='Georgia,serif' font-weight='bold'%3E0%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1B4D3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4D3E'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23fff7e8' font-family='Georgia,serif' font-weight='bold'%3E0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/estilo.css">
 </head>
 <body>
@@ -27,6 +27,7 @@
 
 <header class="cabecera-minima">
   <p class="marca">Burocracia Cero</p>
+  <svg id="carta-doblada" class="carta-doblada" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><ellipse cx="32" cy="44" rx="22" ry="3" fill="#1B4D3E" opacity="0.15"/><g fill="#fff" stroke="#1B4D3E" stroke-width="2" stroke-linejoin="round"><path class="pliegue pliegue-1" d="M10 8 L32 16 L32 40 L10 32 Z"/><path class="pliegue pliegue-2" d="M54 8 L32 16 L32 40 L54 32 Z"/></g><g stroke="#B45309" stroke-width="2" stroke-linecap="round"><line x1="17" y1="17" x2="27" y2="20"/><line x1="37" y1="20" x2="47" y2="17"/></g></svg>
 </header>
 
 <main id="contenido">
@@ -50,9 +51,9 @@
       <p class="meta">Sin cuenta. Puedes empezar sin enviar tu carta a una inteligencia artificial. <button type="button" id="btn-ejemplo-hero" class="enlace-boton oscuro">Ver un ejemplo</button></p>
       <div class="barra-accesible" role="toolbar" aria-label="Ayudas de lectura">
         <button type="button" id="btn-letra" aria-pressed="false">A+ Letra más grande</button>
-        <button type="button" id="btn-contraste" aria-pressed="false">◐ Contraste alto</button>
-        <button type="button" id="btn-escuchar-pagina">🔊 Escuchar en voz alta</button>
-        <button type="button" id="btn-parar-voz" class="secundario">⏹ Parar voz</button>
+        <button type="button" id="btn-contraste" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg> Contraste alto</button>
+        <button type="button" id="btn-escuchar-pagina"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar en voz alta</button>
+        <button type="button" id="btn-parar-voz" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Parar voz</button>
         <button type="button" id="btn-compartir">Compartir por WhatsApp</button>
       </div>
       <div id="estado-entrada" aria-live="polite"></div>
@@ -102,6 +103,12 @@
     <ul class="casos" aria-label="Casos frecuentes">
       <li><button type="button" data-caso="alegacion-multa">Una multa</button></li><li><button type="button" data-caso="ejemplo">Hacienda</button></li><li><button type="button" data-caso="traductor">El SEPE</button></li><li><button type="button" data-caso="fianza-alquiler">La fianza del alquiler</button></li><li><button type="button" data-caso="reclamacion-vuelo">Un vuelo retrasado</button></li><li><button type="button" data-caso="bono-social">El bono social</button></li>
     </ul>
+    <h3>Ejemplos ficticios de prueba</h3>
+    <p>No son casos reales. Son textos inventados para probar sin miedo.</p>
+    <div class="comparativa">
+      <article class="mini-carta claro"><h3>Ejemplo ficticio: un requerimiento</h3><p>Te piden un documento que falta en tu solicitud. Tienes un plazo para entregarlo.</p><button type="button" id="btn-ejemplo-requerimiento">Probar este ejemplo ficticio</button></article>
+      <article class="mini-carta claro"><h3>Ejemplo ficticio: una ayuda para la luz</h3><p>Quieres saber si puedes pedir el bono social. Mira qué requisitos se comprueban.</p><button type="button" id="btn-ejemplo-bono">Ver la ayuda de ejemplo</button></article>
+    </div>
   </details>
 
   <section class="tres-caminos" aria-labelledby="titulo-caminos">
@@ -185,7 +192,7 @@
   </details>
 </main>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.4 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.5 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
   <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia de reutilización y contacto: pendientes de decisión de Óscar; mientras tanto no des por concedido ningún permiso de reutilización.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>

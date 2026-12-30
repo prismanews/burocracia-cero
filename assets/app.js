@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.4 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.5 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -336,7 +336,31 @@ function generarICS(fechaLimite,titulo){
 /* Compartir: texto genérico de la herramienta. Nunca incluye la carta,
    el resultado, importes ni organismos detectados. */
 function textoCompartir(url){
-  return "¿Te ha llegado una carta oficial que no entiendes? Burocracia Cero te la explica en español claro: qué te piden, qué plazo menciona y qué puedes hacer. Gratis y sin cuenta."+(url?" "+url:"");
+  return "He usado Burocracia Cero para entender una carta de la Administración. Puedes empezar sin enviar tus datos a ninguna IA. Pruébalo"+(url?": "+url:"");
+}
+/* Semáforo honesto de tres estados. «Entendido» solo dice que hemos
+   reconocido qué tipo de carta parece: nunca que no corra prisa. */
+function estadoResultado(r){
+  if(r.nivel==="verde"&&r.respuestaSugerida!==undefined&&r.tipoId==="resolucion-estimatoria")
+    return {clave:"entendido",icono:"✓",titulo:"Entendido",
+      frase:"Hemos entendido qué tipo de carta parece. No significa que no corra prisa: confirma el plazo en tu carta."};
+  if(r.nivel==="rojo"||r.tipoId==="apremio"||r.tipoId==="embargo"||!r.respuestaSugerida)
+    return {clave:"ayuda",icono:"!",titulo:"Busca ayuda presencial",
+      frase:"Hay riesgo o no tenemos un borrador seguro para esta carta. Guarda la fecha y pide ayuda antes de responder."};
+  return {clave:"plazo",icono:"◷",titulo:"Revisa el plazo",
+    frase:"Hemos reconocido la carta, pero el plazo manda. Confírmalo en tu carta original antes de actuar."};
+}
+/* Tarjeta compartible sin datos personales: solo tipo genérico,
+   estado prudente del plazo y siguiente paso genérico. Nunca el
+   texto de la carta, ni organismo, ni fechas personales. */
+function tarjetaResumen(r){
+  const estado=estadoResultado(r);
+  const plazo=r.plazos&&r.plazos.length
+    ? "La carta indica este plazo: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+". Confírmalo en la carta original."
+    : "No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes.";
+  return {titulo:"Mi carta, en palabras sencillas",tipo:r.tipo,estado:estado.titulo,plazo,
+    paso:r.siguientePaso,
+    texto:"Mi carta, en palabras sencillas\nTipo de carta: "+r.tipo+"\nEstado: "+estado.titulo+"\nPlazo: "+plazo+"\nSiguiente paso: "+r.siguientePaso+"\nOrientación de Burocracia Cero, no asesoramiento jurídico."};
 }
 function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
 
@@ -383,7 +407,7 @@ function hablar(texto,btn){
 function pararVoz(){
   if("speechSynthesis" in window) window.speechSynthesis.cancel();
   document.querySelectorAll("[data-texto]").forEach(b=>{b.textContent=b.dataset.texto;});
-  const bp=$("btn-escuchar-pagina"); if(bp) bp.textContent="🔊 Escuchar en voz alta";
+  const bp=$("btn-escuchar-pagina"); if(bp) bp.innerHTML=bp.dataset.etiqueta||"Escuchar en voz alta";
 }
 function compartirWhatsApp(){
   window.open(enlaceWhatsApp(location.href.split("#")[0]),"_blank","noopener");
@@ -414,7 +438,7 @@ $("btn-letra").addEventListener("click",()=>{
 $("btn-contraste").addEventListener("click",()=>{
   const alto=document.body.classList.toggle("contraste-alto");
   $("btn-contraste").setAttribute("aria-pressed",alto?"true":"false");
-  $("btn-contraste").textContent=alto?"◐ Contraste normal":"◐ Contraste alto";
+  $("btn-contraste").lastChild.textContent=alto?"Contraste normal":"Contraste alto";
 });
 function marcarPaso(n){
   document.querySelectorAll("#recorrido li").forEach(li=>{
@@ -429,6 +453,11 @@ $("btn-escuchar-pagina").addEventListener("click",e=>{
 });
 $("btn-compartir").addEventListener("click",compartirWhatsApp);
 $("btn-parar-voz").addEventListener("click",pararVoz);
+$("btn-escuchar-pagina").dataset.etiqueta=$("btn-escuchar-pagina").innerHTML;
+$("carta").addEventListener("input",e=>{
+  const svg=$("carta-doblada");
+  if(svg) svg.classList.toggle("desdoblada",e.currentTarget.value.trim().length>=30);
+});
 const btnPie=$("btn-compartir-pie"); if(btnPie) btnPie.addEventListener("click",compartirWhatsApp);
 
 /* --- Traductor --- */
@@ -445,7 +474,7 @@ $("btn-traducir").addEventListener("click",()=>{
     if(diasEntre(new Date(),f)>0){estado($("estado-entrada"),"La fecha de notificación está en el futuro: revisa el día indicado o déjala en blanco.","error");$("fecha-notificacion").focus();return;}
   }
   const r=analizar(texto,fecha);
-  const iconos={rojo:"🔴 Conviene comprobarlo cuanto antes",ambar:"🟠 Hay algo que comprobar",verde:"🟢 Parece favorable o informativo",gris:"⚪ No lo sabemos todavía"};
+  const semaforo=estadoResultado(r);
   const plazoHtml=r.plazos.length?r.plazos.map(p=>{
     let limite="";
     if(p.limite) limite="<br>Contando desde tu fecha de notificación, la fecha límite <strong>orientativa</strong> sería el <strong>"+esc(formatoFecha(p.limite))+"</strong>.";
@@ -453,7 +482,7 @@ $("btn-traducir").addEventListener("click",()=>{
     return "<li><strong>"+p.cantidad+" "+esc(p.etiquetaModalidad)+"</strong>"+limite+
       (p.fragmento?'<br><span class="meta">En el texto: «'+esc(p.fragmento)+'»</span>':"")+"</li>";
   }).join(""):"";
-  ultimoResultado=r; estado($("estado-entrada"),"",""); $("btn-escuchar-pagina").textContent="🔊 Escuchar en voz alta";
+  ultimoResultado=r; estado($("estado-entrada"),"",""); pararVoz();
   const plazoTexto=r.plazos.length
     ? "La carta indica este plazo: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"."
     : "No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes en la carta original.";
@@ -464,14 +493,14 @@ $("btn-traducir").addEventListener("click",()=>{
   textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" Y ahora qué hago: guarda la fecha, comprueba tu caso en la fuente oficial, pide cita o llama al organismo con los datos de tu carta, y busca ayuda presencial si puedes perder un derecho. Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
   $("resultado").innerHTML=`
    <button type="button" id="btn-volver" class="secundario volver">← Volver a mi carta</button>
-   <div class="semaforo ${r.nivel}"><strong>${iconos[r.nivel]}</strong>${r.motivo?"<br>"+esc(r.motivo):""}
-   <br><span class="meta">Resumen orientativo. Si no estamos seguros, lo decimos.</span></div>
+   <div class="semaforo semaforo-${semaforo.clave}" role="status"><span class="semaforo-icono" aria-hidden="true">${semaforo.icono}</span><div><strong>${esc(semaforo.titulo)}</strong><br>${esc(semaforo.frase)}${r.motivo?"<br>"+esc(r.motivo):""}
+   <br><span class="meta">Resumen orientativo. Si no estamos seguros, lo decimos.</span></div></div>
    <div class="resultado-simple">
     <h3 tabindex="-1" id="resultado-titulo">Tu carta, en palabras sencillas</h3>
     <dl>
      <div><dt>En pocas palabras</dt><dd><strong>${esc(r.tipo)}</strong>${r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}</dd></div>
      <div><dt>¿Qué tienes que hacer?</dt><dd>${esc(r.siguientePaso)} Confirma el plazo en la carta original y guarda el justificante si respondes.</dd></div>
-     <div class="plazo-bloque"><dt>⚠️ Plazo</dt><dd>${esc(fechaImportante)}</dd></div>
+     <div class="plazo-bloque"><dt>Plazo</dt><dd>${esc(fechaImportante)}</dd></div>
     </dl>
     <div class="respuesta-sugerida">
      ${plantillaSugerida?`
@@ -492,9 +521,11 @@ $("btn-traducir").addEventListener("click",()=>{
     </div>
     <div class="resultado-acciones noprint">
      <button type="button" id="btn-copiar-resumen">Copiar resumen</button>
-     <button type="button" id="btn-escuchar-resultado" class="secundario">🔊 Escuchar</button>
-     <button type="button" id="btn-parar-voz-resultado" class="secundario">⏹ Parar voz</button>
-     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Guardar recordatorio</button>':""}
+     <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar tarjeta sin datos</button>
+     <button type="button" id="btn-imagen-tarjeta" class="secundario">Descargar imagen resumen</button>
+     <button type="button" id="btn-escuchar-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar</button>
+     <button type="button" id="btn-parar-voz-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Parar voz</button>
+     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Guardar recordatorio</button>':""}
     </div>
     <div class="ahora-que-cierre">
      <h4>¿Y ahora qué hago?</h4>
@@ -549,6 +580,41 @@ $("btn-traducir").addEventListener("click",()=>{
     try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}
     catch(err){e.currentTarget.textContent="No se pudo copiar: selecciónalo a mano";}
   });
+  $("btn-copiar-tarjeta").addEventListener("click",async e=>{
+    try{await navigator.clipboard.writeText(tarjetaResumen(r).texto);e.currentTarget.textContent="¡Tarjeta copiada!";}
+    catch(err){e.currentTarget.textContent="No se pudo copiar la tarjeta";}
+  });
+  $("btn-imagen-tarjeta").addEventListener("click",()=>{
+    const t=tarjetaResumen(r);
+    const lienzo=document.createElement("canvas");lienzo.width=1200;lienzo.height=630;
+    const ctx=lienzo.getContext("2d");
+    ctx.fillStyle="#FAF7F2";ctx.fillRect(0,0,1200,630);
+    ctx.fillStyle="#1B4D3E";ctx.fillRect(0,0,1200,110);
+    ctx.fillStyle="#FAF7F2";ctx.font="700 44px Georgia,serif";ctx.fillText("Burocracia Cero",60,72);
+    ctx.fillStyle="#1A1A1A";ctx.font="700 52px Georgia,serif";
+    const envolver=(texto,x,y,ancho,alto,fuente)=>{
+      ctx.font=fuente;const palabras=String(texto).split(" ");let linea="";
+      for(const palabra of palabras){
+        if(ctx.measureText(linea+" "+palabra).width>ancho&&linea){ctx.fillText(linea,x,y);y+=alto;linea=palabra;}
+        else linea=linea?linea+" "+palabra:palabra;
+      }
+      if(linea)ctx.fillText(linea,x,y);
+      return y+alto;
+    };
+    let y=envolver(t.titulo,60,190,1080,62,"700 52px Georgia,serif");
+    y=envolver("Tipo de carta: "+t.tipo,60,y+16,1080,48,"400 38px system-ui,sans-serif");
+    y=envolver("Estado: "+t.estado,60,y+8,1080,48,"700 38px system-ui,sans-serif");
+    y=envolver("Plazo: "+t.plazo,60,y+8,1080,44,"400 34px system-ui,sans-serif");
+    y=envolver("Siguiente paso: "+t.paso,60,y+8,1080,44,"400 34px system-ui,sans-serif");
+    ctx.fillStyle="#44403C";ctx.font="400 28px system-ui,sans-serif";
+    ctx.fillText("Orientación, no asesoramiento jurídico. Sin datos de tu carta.",60,590);
+    lienzo.toBlob(b=>{
+      if(!b)return;
+      const enlace=document.createElement("a");enlace.href=URL.createObjectURL(b);
+      enlace.download="burocracia-cero-resumen.png";document.body.appendChild(enlace);enlace.click();enlace.remove();
+      setTimeout(()=>URL.revokeObjectURL(enlace.href),1000);
+    },"image/png");
+  });
   $("btn-borrar-resultado").addEventListener("click",()=>$("btn-borrar").click());
   $("btn-compartir-resultado").addEventListener("click",compartirWhatsApp);
   const btnIcs=$("btn-ics");
@@ -573,7 +639,6 @@ $("btn-borrar").addEventListener("click",()=>{
   $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
   $("busca-ayuda").value="";mostrarPantalla(1);
   $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";
-  $("btn-escuchar-pagina").textContent="🔊 Escuchar en voz alta";
   pararVoz();
   estado($("estado-entrada"),"Todo borrado de esta pestaña: carta, clave, formularios y borrador.","ok");$("carta").focus();
 });
@@ -595,6 +660,15 @@ function cargarEjemplo(traducir){
 $("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
 $("btn-ejemplo-hero").addEventListener("click",verEjemplo);
 $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
+$("btn-ejemplo-requerimiento").addEventListener("click",()=>{
+  $("carta").value="Ejemplo ficticio. Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte el documento que falta en su solicitud. Si no lo aporta, se le tendrá por desistido.";
+  $("carta").dispatchEvent(new Event("input"));
+  $("btn-traducir").click();
+});
+$("btn-ejemplo-bono").addEventListener("click",()=>{
+  $("busca-ayuda").value="bono social";buscarAyudas();
+  abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth"});
+});
 
 /* --- Explicación asistida: provider rules/byok/local desacoplado.
    Principio rector: la IA explica, nunca inventa derechos/plazos ni sustituye la fuente. --- */
@@ -760,4 +834,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 }));
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen};

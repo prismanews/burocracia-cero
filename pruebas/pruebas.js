@@ -1,10 +1,10 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.4 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.5 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.4", "datos v0.5.4");
+ok(D.version === "0.5.5", "datos v0.5.5");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -88,7 +88,7 @@ ok(ics.includes("DTEND;VALUE=DATE:20270116") && ics.includes("TRIGGER:-P1D"), "I
 ok(ics.includes("orientativo") && ics.includes("Confirma el plazo real"), "ICS declara que es orientativo");
 ok(generarICS(null) === null && generarICS("no-es-fecha") === null, "ICS sin fecha válida no genera nada");
 const compartir = textoCompartir("https://ejemplo.org/burocracia-cero/");
-ok(compartir.includes("carta oficial") && compartir.includes("https://ejemplo.org"), "texto de compartir genérico con enlace");
+ok(compartir.includes("carta de la Administración") && compartir.includes("https://ejemplo.org"), "texto de compartir genérico con enlace");
 ok(!compartir.includes("342") && !compartir.includes("apremio") && !compartir.includes("Hacienda"),
   "compartir nunca incluye carta, importe ni organismo");
 ok(enlaceWhatsApp("https://ejemplo.org/").startsWith("https://wa.me/?text="), "enlace WhatsApp");
@@ -673,31 +673,31 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes("el tipo de escrito ya viene elegido para ti") &&
      html.includes("puedes cambiarlo si no encaja"),
      "v0.5.3: el generador avisa de que el tipo viene elegido y se puede cambiar");
-  /* v0.5.4 jerarquía: campo primero, técnico plegado, lenguaje claro */
+  /* v0.5.5 jerarquía: campo primero, técnico plegado, lenguaje claro */
   const iTitulo=html.indexOf("¿Has recibido una carta que no entiendes?");
   const iFrase=html.indexOf("Pega tu carta y te la explicamos en palabras sencillas");
   const iCarta=html.indexOf('id="carta"');
   const iTecnico=html.indexOf("¿Cómo funciona por dentro?");
   ok(iTitulo>-1 && iTitulo<iFrase && iFrase<iCarta && iCarta<iTecnico &&
      !html.slice(0,iCarta).includes("BYOK") && !html.slice(0,iCarta).includes("WebLLM"),
-     "v0.5.4: título, frase y campo antes que lo técnico");
+     "v0.5.5: título, frase y campo antes que lo técnico");
   ok(html.includes('<details class="detalle" id="funciones-avanzadas"><summary>¿Cómo funciona por dentro? (opcional)</summary>') &&
      !html.includes('id="funciones-avanzadas" open'),
-     "v0.5.4: desplegable técnico cerrado por defecto");
+     "v0.5.5: desplegable técnico cerrado por defecto");
   ok(html.indexOf("Orientación, no asesoramiento jurídico")>-1 &&
      html.indexOf("Orientación, no asesoramiento jurídico")<iCarta &&
      html.indexOf("[DATO OMITIDO]")<iCarta,
-     "v0.5.4: aviso legal y privacidad junto al campo, antes de pegar");
+     "v0.5.5: aviso legal y privacidad junto al campo, antes de pegar");
   ok(html.indexOf('id="ejemplo-seccion"')>html.indexOf('id="btn-traducir"') &&
      html.indexOf("providencia de apremio")>iCarta,
-     "v0.5.4: ejemplo de apremio después del primer paso");
+     "v0.5.5: ejemplo de apremio después del primer paso");
   ok(appJs2.includes("¿Y ahora qué hago?") && appJs2.includes("Guarda la fecha") &&
      appJs2.includes("Pide cita o llama al organismo") &&
      appJs2.includes("Busca ayuda presencial si puedes perder un derecho") &&
      appJs2.includes("ahora-que-cierre"),
-     "v0.5.4: cierre con acciones concretas, sin teléfonos inventados");
+     "v0.5.5: cierre con acciones concretas, sin teléfonos inventados");
   ok(html.includes("la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial"),
-     "v0.5.4: principio rector literal");
+     "v0.5.5: principio rector literal");
   const datosJs=fs.readFileSync(path.join(__dirname,"..","datos","datos.js"),"utf8");
   ok(html.includes("BYOK significa usar tu propia clave") &&
      html.includes("Groq es la empresa configurada") &&
@@ -705,23 +705,59 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes("WebLLM es el programa") && html.includes("esm.run, una página de descargas") &&
      datosJs.includes("tarifa regulada (PVPC, la tarifa oficial") &&
      datosJs.includes("el IPREM es el indicador oficial de ingresos"),
-     "v0.5.4: siglas explicadas en superficie");
+     "v0.5.5: siglas explicadas en superficie");
   ok(html.includes('id="resultado" aria-live="polite"') &&
      html.includes('<label for="carta">') && html.includes('<label for="modo-ia">') &&
      html.includes('<label for="clave-byok">') && html.includes('<label for="plantilla">') &&
      html.includes('<label for="busca-ayuda">'),
-     "v0.5.4: aria-live en resultados y labels en campos");
-  ok(css.includes(":focus-visible") && css.includes("outline:4px") &&
+     "v0.5.5: aria-live en resultados y labels en campos");
+  ok(css.includes(":focus-visible") && css.includes("outline:3px") &&
      css.includes("prefers-reduced-motion") && css.includes("min-height:52px"),
-     "v0.5.4: foco visible, botones grandes y reduced-motion");
+     "v0.5.5: foco visible, botones grandes y reduced-motion");
   ok(html.includes('id="btn-parar-voz"') && appJs2.includes("btn-parar-voz-resultado") &&
      appJs2.includes("function pararVoz") && appJs2.includes("speechSynthesis.cancel"),
-     "v0.5.4: voz alta iniciable, pausable y detenible");
+     "v0.5.5: voz alta iniciable, pausable y detenible");
   ok(html.includes("Hoy hay tres ayudas comprobadas") && html.includes("Una es local, de Fuenlabrada") &&
      html.includes("No es una lista completa") && html.includes("solo tras comprobar cada una"),
-     "v0.5.4: catálogo honesto, tres ayudas y ampliación con reverificación");
+     "v0.5.5: catálogo honesto, tres ayudas y ampliación con reverificación");
   ok(!html.includes("El traductor por reglas es la vía principal") &&
      !html.includes("Límites del traductor") && html.includes("Límites de esta herramienta"),
-     "v0.5.4: sin sujetos técnicos en superficie");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.4)");
+     "v0.5.5: sin sujetos técnicos en superficie");
+  /* v0.5.5 sobrio con golpe visual, sin fuentes de terceros */
+  ok(css.includes("#FAF7F2") && css.includes("#1A1A1A") && css.includes("#1B4D3E") &&
+     css.includes(".btn-grande{background:#E4572E;color:#1A1A1A") &&
+     css.includes("#2E7D32") && css.includes("#B45309") && css.includes("#B91C1C"),
+     "v0.5.5: paleta papel, verde botella y naranja teja con AA documentado");
+  ok(css.includes("Georgia,Charter") && css.includes("Atkinson Hyperlegible") &&
+     !html.includes("fonts.googleapis") && !css.includes("fonts.googleapis") &&
+     !html.includes("fonts.gstatic"),
+     "v0.5.5: tipografía del sistema, sin descargar fuentes de terceros");
+  ok(css.includes("body.letra-grande{font-size:23px}") && css.includes("line-height:1.6"),
+     "v0.5.5: base 18px, letra grande 23px, interlineado 1.6");
+  /* v0.5.5 impacto sobrio y viralidad honesta */
+  ok(html.includes('id="carta-doblada"') && css.includes(".carta-doblada.desdoblada") &&
+     appJs2.includes('classList.toggle("desdoblada"'),
+     "v0.5.5: carta doblada SVG que se desdobla al pegar");
+  const estApremio=estadoResultado(analizar(ejemplo,"2026-12-21","2026-12-21"));
+  const estReq=estadoResultado(sugReq);
+  const estOk=estadoResultado(analizar("Seguridad Social. Resolución estimatoria: se concede la prestación solicitada.","2026-12-21","2026-12-21"));
+  ok(estApremio.titulo==="Busca ayuda presencial" && estReq.titulo==="Revisa el plazo" &&
+     estOk.titulo==="Entendido" && estOk.frase.includes("No significa que no corra prisa"),
+     "v0.5.5: semáforo de tres estados sin falsa calma");
+  const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
+  ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
+     !tarjeta.texto.includes("AGENCIA") && !tarjeta.texto.includes("diciembre") &&
+     appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
+     "v0.5.5: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
+  ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
+     compartir.includes("Puedes empezar sin enviar tus datos a ninguna IA") &&
+     !compartir.includes("2 minutos"),
+     "v0.5.5: compartir genérico y honesto, sin promesas");
+  ok(html.includes("Ejemplos ficticios de prueba") && html.includes("No son casos reales") &&
+     html.includes("Ejemplo ficticio: un requerimiento") && html.includes("Ejemplo ficticio: una ayuda para la luz"),
+     "v0.5.5: ejemplos ficticios etiquetados, ningún caso real inventado");
+  ok(!html.includes("🔊") && !appJs2.includes("🔊") && css.includes("border-radius:12px") &&
+     css.includes("0 2px 8px rgba(0,0,0,0.06)") && css.includes("aparecer 200ms"),
+     "v0.5.5: sin emojis en interfaz principal, radios y sombras sobrias, fade 200ms");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.5)");
 })();

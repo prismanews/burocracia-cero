@@ -272,3 +272,87 @@ main{padding-top:14px}
 .ahora-que-cierre li{margin:.55em 0}
 @media (max-width:560px){#traductor h1{font-size:1.65em}.frase-principal{font-size:1.08em}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* v0.5.5: sobrio pero con un golpe visual.
+   Papel cálido #FAF7F2, texto #1A1A1A, verde botella #1B4D3E para
+   títulos y bordes, naranja teja #E4572E solo para la acción principal.
+   Contraste AA verificado: texto/papel 16,3:1; verde/papel 9,0:1;
+   blanco sobre naranja pedido solo 3,7:1, así que el botón principal
+   lleva texto #1A1A1A sobre #E4572E (4,7:1) sin perder el golpe cálido.
+   Éxito #2E7D32 (4,8:1), aviso #B45309 (4,7:1), error #B91C1C (6,1:1),
+   siempre con icono y texto, nunca solo color.
+   Tipografía sin terceros: pilas del sistema que evocan Fraunces
+   (serif cálida) y Atkinson Hyperlegible (sans muy legible). Nada se
+   descarga de Google ni de ningún tercero. */
+body{background:#FAF7F2;color:#1A1A1A;font-size:18px;line-height:1.6;text-align:left;
+  font-family:"Atkinson Hyperlegible","Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.letra-grande{font-size:23px}
+h1,h2,h3,.marca,.camino strong,.resultado-simple h3,.ahora-que-cierre h4{
+  font-family:Georgia,Charter,"Iowan Old Style","Times New Roman",serif;line-height:1.2}
+#traductor h1,h2,h3{color:#1B4D3E}
+.cabecera-minima{background:#FAF7F2;border-bottom:4px solid #1B4D3E;padding:12px 18px}
+.cabecera-minima .marca{color:#1B4D3E;display:flex;align-items:center;gap:10px}
+.cabecera-minima .marca::before{content:"0";display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;background:#1B4D3E;color:#FAF7F2;
+  font-family:Georgia,Charter,serif;font-weight:800;flex:0 0 auto}
+button,.boton{background:#1B4D3E;color:#fff}
+button.secundario,.secundario-boton{background:#fff;color:#1B4D3E;border:2px solid #1B4D3E}
+.btn-grande{background:#E4572E;color:#1A1A1A;font-weight:800}
+a{color:#1B4D3E}
+.enlace-boton.oscuro{color:#1B4D3E}
+.tarjeta,.camino,details.seccion-plegable{border-color:#D8D2C4}
+.resultado-simple{border-color:#1B4D3E}
+.ahora-que-cierre{border-color:#1B4D3E;background:#fff}
+.ahora-que-cierre h4{color:#1B4D3E}
+.meta{color:#44403C}
+.sello{background:#FEF3C7;border-color:#B45309;color:#7C3A06}
+.aviso-legal{background:#E8F5E9;border-left-color:#2E7D32}
+.aviso-privacidad,.aviso{background:#FEF3C7;border-left-color:#B45309}
+.plazo-bloque{background:#FEF3C7;border-color:#B45309}
+.respuesta-sugerida{background:#E8F5E9;border-color:#2E7D32}
+.confirmacion{background:#E8F5E9;border-left-color:#2E7D32}
+.error{background:#FDECEC;border-left-color:#B91C1C}
+button.borrar{color:#B91C1C;border-color:#B91C1C}
+.rojo{border-color:#B91C1C}.ambar{border-color:#B45309}.verde{border-color:#2E7D32}
+.recorrido li.actual{border-color:#1B4D3E;background:#fff}
+.recorrido li.actual span{background:#1B4D3E}
+.recorrido li.hecho{border-color:#2E7D32;color:#2E7D32}
+.recorrido li.hecho span{background:#2E7D32}
+.camino em{color:#1B4D3E}
+details.seccion-plegable>summary::after{color:#1B4D3E}
+.barra-accesible{background:#fff;border-color:#D8D2C4}
+.barra-accesible button{background:#fff;color:#1B4D3E;border-color:#1B4D3E}
+.barra-accesible button[aria-pressed="true"]{background:#1B4D3E;color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:4px solid #B45309;outline-offset:2px}
+footer{background:#1B4D3E;color:#FAF7F2}
+footer a{color:#FDBA74}
+
+/* v0.5.5 impacto sobrio: carta que se desdobla, semáforo honesto,
+   iconos de línea fina, radios 8-12px y sombras suaves. */
+.cabecera-minima{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cabecera-minima .marca{margin:0}
+.carta-doblada{width:58px;height:auto;flex:0 0 auto}
+.carta-doblada .pliegue{transition:transform 200ms ease;transform-origin:32px 24px}
+.carta-doblada.desdoblada .pliegue-1{transform:rotate(-7deg) translateX(-3px)}
+.carta-doblada.desdoblada .pliegue-2{transform:rotate(7deg) translateX(3px)}
+.icono{width:20px;height:20px;vertical-align:-4px;flex:0 0 auto}
+.tarjeta,.resultado-simple,.camino,details.seccion-plegable,.mini-carta{border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+button,.boton,textarea,input,select{border-radius:10px}
+main section{margin:28px 0}
+.semaforo{display:flex;gap:14px;align-items:flex-start;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.semaforo-icono{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:50%;font-size:1.35em;font-weight:800;flex:0 0 auto;background:#fff}
+.semaforo-entendido{background:#E8F5E9;border-color:#2E7D32}
+.semaforo-entendido .semaforo-icono{color:#2E7D32;border:2px solid #2E7D32}
+.semaforo-plazo{background:#FEF3C7;border-color:#B45309}
+.semaforo-plazo .semaforo-icono{color:#B45309;border:2px solid #B45309}
+.semaforo-ayuda{background:#FDECEC;border-color:#B91C1C}
+.semaforo-ayuda .semaforo-icono{color:#B91C1C;border:2px solid #B91C1C}
+#pantalla-resultado:not(.oculto){animation:aparecer 200ms ease}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+.barra-accesible{flex-wrap:wrap;overflow-x:visible}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #B45309;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  #pantalla-resultado:not(.oculto){animation:none}
+  .carta-doblada .pliegue{transition:none}
+}
