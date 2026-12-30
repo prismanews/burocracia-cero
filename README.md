@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.2
+# Burocracia Cero — v0.6.3
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (352 comprobaciones en v0.6.2; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (357 comprobaciones en v0.6.3; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -353,3 +353,19 @@ y 10,05:1. Auditoría del resto en oscuro: tarjetas camino, documento
 borrador, desplegables, principios, pasos y números corregidos donde
 heredaban texto oscuro sobre superficie oscura. Ratios en
 `CONTRAST.md` y test de regresión del pie en ambos modos.
+
+## Cambios v0.6.2 → v0.6.3 (ejemplo sin falsa inseguridad, 2026-12-30)
+
+Óscar probó el ejemplo de Hacienda y el semáforo rojo decía «Hay
+riesgo o no tenemos un borrador seguro»: parecía duda de la
+herramienta sobre su propio ejemplo. Ahora el rojo distingue carta
+seria de herramienta insegura: «Esta carta es seria: busca ayuda
+presencial», con el motivo real (un apremio es cobro forzoso y puede
+acabar en embargo). La falta de borrador seguro se explica después,
+en su bloque, como decisión prudente. El resultado del ejemplo lleva
+etiqueta visible «Esto es un ejemplo de prueba» y título «Este
+ejemplo, en palabras sencillas». Título del resultado con token
+primario AA en claro (9,64:1) y oscuro (6,84:1), antes rojo oscuro
+heredado a 1,27:1 en oscuro. Barra de pasos en rejilla de tres
+columnas: cabe en 390px y con letra grande, sin recorte lateral.
+357 comprobaciones.

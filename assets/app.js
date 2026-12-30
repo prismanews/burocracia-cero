@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.2 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.3 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -344,11 +344,25 @@ function estadoResultado(r){
   if(r.nivel==="verde"&&r.respuestaSugerida!==undefined&&r.tipoId==="resolucion-estimatoria")
     return {clave:"entendido",icono:"✓",titulo:"Entendido",
       frase:"Hemos entendido qué tipo de carta parece. No significa que no corra prisa: confirma el plazo en tu carta."};
-  if(r.nivel==="rojo"||r.tipoId==="apremio"||r.tipoId==="embargo"||!r.respuestaSugerida)
+  /* Carta seria no es lo mismo que herramienta insegura: el rojo
+     habla del riesgo de la carta (apremio/embargo), no de una duda
+     sobre la lectura. La falta de borrador seguro se explica en su
+     bloque, como decisión prudente. */
+  if(r.tipoId==="apremio"||r.tipoId==="embargo"||r.nivel==="rojo")
+    return {clave:"ayuda",icono:"!",titulo:"Esta carta es seria: busca ayuda presencial",
+      frase:r.tipoId==="embargo"
+        ?"Un embargo puede quitarte dinero o bienes si no actúas. Por eso conviene pedir ayuda presencial. Guarda la fecha y lleva tu carta original."
+        :"Un apremio es un cobro forzoso y puede acabar en embargo si no actúas. Por eso conviene pedir ayuda presencial. Guarda la fecha y lleva tu carta original."};
+  if(!r.respuestaSugerida)
     return {clave:"ayuda",icono:"!",titulo:"Busca ayuda presencial",
-      frase:"Hay riesgo o no tenemos un borrador seguro para esta carta. Guarda la fecha y pide ayuda antes de responder."};
+      frase:"Para esta carta no ofrecemos un borrador seguro. Guarda la fecha y pide ayuda antes de responder."};
   return {clave:"plazo",icono:"◷",titulo:"Revisa el plazo",
     frase:"Hemos reconocido la carta, pero el plazo manda. Confírmalo en tu carta original antes de actuar."};
+}
+const TEXTO_EJEMPLO_APREMIO="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
+function esTextoEjemplo(texto){
+  const t=String(texto??"").trim();
+  return t===TEXTO_EJEMPLO_APREMIO||t.startsWith("Ejemplo ficticio.");
 }
 /* Tarjeta compartible sin datos personales: solo tipo genérico,
    estado prudente del plazo y siguiente paso genérico. Nunca el
@@ -369,7 +383,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.2";
+const VERSION_BC="0.6.3";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -445,7 +459,7 @@ function estado(el,mensaje,tipo){
   el.innerHTML=mensaje?'<div class="'+(tipo==="error"?"error":"confirmacion")+'" role="'+(tipo==="error"?"alert":"status")+'">'+esc(mensaje)+"</div>":"";
 }
 
-let ultimoResultado=null, textoParaEscuchar="", bloquesParaEscuchar=[], avisoSensiblesPara="";
+let ultimoResultado=null, textoParaEscuchar="", bloquesParaEscuchar=[], avisoSensiblesPara="", resultadoEsEjemplo=false;
 /* Dos pantallas: 1 pegar, 2 leer y actuar. Reducir desplazamiento,
    no información: lo secundario vive plegado debajo. */
 function mostrarPantalla(n){
@@ -560,7 +574,7 @@ $("btn-deshacer-limpieza").addEventListener("click",()=>{
   $("btn-deshacer-limpieza").classList.add("oculto");
   estado($("estado-entrada"),"Limpieza deshecha. Tu carta vuelve a estar como antes.","ok");$("carta").focus();
 });
-$("carta").addEventListener("input",()=>{avisoSensiblesPara="";});
+$("carta").addEventListener("input",()=>{avisoSensiblesPara="";resultadoEsEjemplo=false;});
 /* Guardar caso: solo si la persona pulsa el botón. Nada sale. */
 function recogerCaso(){
   const campos={};
@@ -636,6 +650,7 @@ function explicarCarta(texto){
     if(diasEntre(new Date(),f)>0){estado($("estado-entrada"),"La fecha de notificación está en el futuro: revisa el día indicado o déjala en blanco.","error");$("fecha-notificacion").focus();return;}
   }
   const r=analizar(texto,fecha);
+  const esEjemplo=resultadoEsEjemplo||esTextoEjemplo(texto);
   const semaforo=estadoResultado(r);
   const plazoHtml=r.plazos.length?r.plazos.map(p=>{
     let limite="";
@@ -658,16 +673,17 @@ function explicarCarta(texto){
   const quePiden=r.tipoId?("Qué te piden. "+r.siguientePaso)
     :"Qué te piden. No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial.";
   const quePlazo="Qué plazo tienes. "+fechaImportante;
-  bloquesParaEscuchar=[queDice,quePiden,quePlazo,
+  bloquesParaEscuchar=[...(esEjemplo?["Esto es un ejemplo de prueba. No es tu carta ni un caso real."]:[]),queDice,quePiden,quePlazo,
     "¿Y ahora qué hago? "+accion.titulo+". "+accion.detalle,
     "Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación."];
   textoParaEscuchar=bloquesParaEscuchar.join(" ")+" "+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" "+selloGenerado();
   $("resultado").innerHTML=`
    <button type="button" id="btn-volver" class="secundario volver">← Volver a mi carta</button>
+   ${esEjemplo?'<p class="ejemplo-etiqueta" role="note"><strong>Esto es un ejemplo de prueba.</strong> No es tu carta ni un caso real.</p>':""}
    <div class="semaforo semaforo-${semaforo.clave}" role="status"><span class="semaforo-icono" aria-hidden="true">${semaforo.icono}</span><div><strong>${esc(semaforo.titulo)}</strong><br>${esc(semaforo.frase)}${r.motivo?"<br>"+esc(r.motivo):""}
    <br><span class="meta">Resumen orientativo. Si no estamos seguros, lo decimos.</span></div></div>
    <div class="resultado-simple">
-    <h3 tabindex="-1" id="resultado-titulo">Tu carta, en palabras sencillas</h3>
+    <h3 tabindex="-1" id="resultado-titulo">${esEjemplo?"Este ejemplo":"Tu carta"}, en palabras sencillas</h3>
     <dl>
      <div><dt>Qué dice</dt><dd>${r.tipoId?`<strong>${esc(r.tipo)}</strong>${r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}`:"No lo sé con esta carta: revisa el encabezado y quién la firma. Puede que sea un documento que aún no cubrimos."}</dd></div>
      <div><dt>Qué te piden</dt><dd>${r.tipoId?esc(r.siguientePaso)+" Confirma el plazo en la carta original y guarda el justificante si respondes.":"No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial."}</dd></div>
@@ -710,7 +726,7 @@ function explicarCarta(texto){
     <div class="borrar-zona noprint">
      <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar texto y resultado</button>
     </div>
-    <p class="meta">¿Alguien con una carta parecida? <button type="button" id="btn-compartir-resultado" class="enlace-boton" style="color:#7a2e1d">Compartir por WhatsApp</button> — solo va un texto genérico: nunca tu carta ni este resultado.</p>
+    <p class="meta">¿Alguien con una carta parecida? <button type="button" id="btn-compartir-resultado" class="enlace-boton oscuro">Compartir por WhatsApp</button> — solo va un texto genérico: nunca tu carta ni este resultado.</p>
    </div>
    <details class="detalle">
     <summary>Qué conviene comprobar y dónde</summary>
@@ -817,7 +833,7 @@ $("btn-borrar").addEventListener("click",()=>{
   document.querySelectorAll("#campos input,#campos textarea").forEach(c=>c.value="");
   $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
   $("busca-ayuda").value="";mostrarPantalla(1);
-  $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";
+  $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";resultadoEsEjemplo=false;
   pararVoz();
   $("estado-entrada").innerHTML='<div class="confirmacion" role="status">Todo borrado: carta, clave, formularios, borrador y caso guardado. <button type="button" id="btn-deshacer-borrar" class="secundario">Deshacer</button></div>';
   clearTimeout(temporizadorDeshacerBorrar);
@@ -841,7 +857,8 @@ function verEjemplo(){
   $("titulo-ejemplo").focus({preventScroll:true});
 }
 function cargarEjemplo(traducir){
-  $("carta").value="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
+  $("carta").value=TEXTO_EJEMPLO_APREMIO;
+  resultadoEsEjemplo=true;
   mostrarPantalla(1);
   if(traducir){$("btn-traducir").click();}
   else{
@@ -856,6 +873,7 @@ $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
 $("btn-ejemplo-requerimiento").addEventListener("click",()=>{
   $("carta").value="Ejemplo ficticio. Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte el documento que falta en su solicitud. Si no lo aporta, se le tendrá por desistido.";
   $("carta").dispatchEvent(new Event("input"));
+  resultadoEsEjemplo=true;
   $("btn-traducir").click();
 });
 $("btn-ejemplo-bono").addEventListener("click",()=>{
@@ -1029,4 +1047,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 recuperarCaso();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};

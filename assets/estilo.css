@@ -496,3 +496,33 @@ body.contraste-alto details.seccion-plegable,body.contraste-alto .camino{backgro
 .caminos.secundarios .camino{box-shadow:none;padding:var(--space-4)}
 .caminos.secundarios .camino strong{font-size:1.05em}
 @media print{.recorrido-fijo{display:none!important}}
+
+/* v0.6.3: ejemplo etiquetado, títulos AA y pasos sin recorte.
+   El título del resultado heredaba #5d2113 (rojo oscuro) sobre
+   superficie oscura; ahora manda el token primario en claro y
+   oscuro. Igual para títulos similares que heredaban colores
+   antiguos con más especificidad que la regla de tokens. */
+.resultado-simple h3,.ahora-que-cierre h4,.ahora-que h4,.camino strong,
+.principios h3,details.detalle summary,.respuesta-sugerida h4{
+  color:var(--color-primary)}
+.resultado-simple .enlace-boton{color:var(--color-primary)}
+.flecha,details.seccion-plegable>summary::after{color:var(--color-warning)}
+.ejemplo-etiqueta{background:var(--color-surface);color:var(--color-text);
+  border:2px dashed var(--color-warning);border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;
+  font-weight:var(--font-weight-bold)}
+/* Barra de pasos: rejilla de tres columnas que cabe en 390px y con
+   letra grande, sin scroll horizontal ni recorte a la izquierda.
+   El texto puede partirse en dos líneas; el número no se encoge. */
+.recorrido-fijo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--space-2);overflow:visible;flex-wrap:initial}
+.recorrido-fijo li{min-width:0;white-space:normal;
+  padding:var(--space-1);display:flex;align-items:center;justify-content:center}
+.paso-boton{min-width:0;width:100%;justify-content:center;gap:var(--space-2);
+  padding:var(--space-1);text-align:left;line-height:1.25}
+.paso-boton span,.paso-num{width:32px;height:32px}
+@media (max-width:560px){
+  .recorrido-fijo{gap:6px}
+  .recorrido-fijo li{font-size:.92em}
+  .paso-boton{gap:6px}
+}

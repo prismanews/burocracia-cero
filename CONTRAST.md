@@ -109,3 +109,17 @@ El pie usaba `--color-bg` como color de texto; en oscuro ese token es
 | enlaces pie claro #FDBA74 / fondo pie #123529 | 7,95:1 |
 | texto pie oscuro #F2EFE9 / fondo pie #0E2019 | 14,77:1 |
 | enlaces pie oscuro #FDBA74 / fondo pie #0E2019 | 10,05:1 |
+
+## Títulos v0.6.3 (captura iPhone, corregido)
+
+El título «Tu carta, en palabras sencillas» heredaba `#5d2113` con
+más especificidad que la regla de tokens: 1,27:1 sobre superficie
+oscura. Ahora los títulos del resultado y similares usan
+`--color-primary`.
+
+| Combinación | Ratio |
+|---|---:|
+| título claro #1B4D3E / superficie #FFFFFF | 9,64:1 |
+| título oscuro #7FB69E / superficie #1E2421 | 6,84:1 |
+| etiqueta ejemplo texto claro #1A1A1A / superficie | 17,40:1 |
+| etiqueta ejemplo texto oscuro #F2EFE9 / superficie | 13,76:1 |

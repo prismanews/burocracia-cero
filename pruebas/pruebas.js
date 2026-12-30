@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.2", "datos v0.6.2");
+ok(D.version === "0.6.3", "datos v0.6.3");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -100,7 +100,7 @@ ok(html.includes('id="btn-contraste"') && html.includes('id="btn-letra"'), "letr
 ok(html.includes('id="recorrido"'), "recorrido guiado 1-2-3");
 ok(fs.existsSync(path.join(__dirname, "..", "image.png")), "image.png existe (archivo servido, subido por Óscar)");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
-ok(app.includes("Qué puedes hacer ahora") && app.includes("Tu carta, en palabras sencillas"), "v0.5: resultado en bloques humanos");
+ok(app.includes("Qué puedes hacer ahora") && app.includes('"Tu carta"}, en palabras sencillas'), "v0.5: resultado en bloques humanos");
 ok(app.includes("speechSynthesis"), "escuchar explicación");
 
 /* --- v0.4.0 esquema/validador sin fecha fija, provider, principio rector --- */
@@ -741,12 +741,12 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   const estApremio=estadoResultado(analizar(ejemplo,"2026-12-21","2026-12-21"));
   const estReq=estadoResultado(sugReq);
   const estOk=estadoResultado(analizar("Seguridad Social. Resolución estimatoria: se concede la prestación solicitada.","2026-12-21","2026-12-21"));
-  ok(estApremio.titulo==="Busca ayuda presencial" && estReq.titulo==="Revisa el plazo" &&
+  ok(estApremio.titulo==="Esta carta es seria: busca ayuda presencial" && estReq.titulo==="Revisa el plazo" &&
      estOk.titulo==="Entendido" && estOk.frase.includes("No significa que no corra prisa"),
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.2") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.3") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.2")&&
-     html.includes("assets/estilo.css?v=0.6.2")&&html.includes("assets/app.js?v=0.6.2")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.2"),
+     html.includes("Beta pública ciudadana v0.6.3")&&
+     html.includes("assets/estilo.css?v=0.6.3")&&html.includes("assets/app.js?v=0.6.3")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.3"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -940,5 +940,33 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      ratio("#F2EFE9","#3A423E")>=4.5&&ratio("#141816","#7FB69E")>=4.5&&
      ratio("#141816","#81C784")>=4.5,
      "v0.6.2: auditoría oscuro, tarjetas/documento/pasos sin texto oscuro sobre oscuro");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.2)");
+  /* v0.6.3: carta seria no es herramienta insegura; ejemplo etiquetado */
+  ok(estApremio.frase.includes("cobro forzoso")&&estApremio.frase.includes("puede acabar en embargo")&&
+     !estApremio.frase.includes("no tenemos un borrador seguro")&&
+     !estApremio.titulo.startsWith("Busca ayuda"),
+     "v0.6.3: semáforo rojo del apremio habla del riesgo de la carta, no de duda de la herramienta");
+  const estSinBorrador=estadoResultado({nivel:"ambar",tipoId:"citacion",respuestaSugerida:null});
+  ok(estSinBorrador.titulo==="Busca ayuda presencial"&&
+     estSinBorrador.frase.includes("no ofrecemos un borrador seguro"),
+     "v0.6.3: sin borrador seguro se explica aparte, como decisión prudente");
+  ok(esTextoEjemplo(TEXTO_EJEMPLO_APREMIO)&&esTextoEjemplo("Ejemplo ficticio. Ayuntamiento.")&&
+     !esTextoEjemplo("Mi carta de Hacienda de verdad")&&
+     appJs2.includes("Esto es un ejemplo de prueba")&&
+     appJs2.includes("No es tu carta ni un caso real")&&
+     appJs2.includes('esEjemplo?"Este ejemplo":"Tu carta"')&&
+     appJs2.includes("resultadoEsEjemplo=true")&&
+     appJs2.includes("resultadoEsEjemplo=false"),
+     "v0.6.3: resultado del ejemplo etiquetado visible y se limpia al editar a mano");
+  /* v0.6.3: títulos AA y pasos sin recorte en 390px/letra grande */
+  const css63=cssPie.slice(cssPie.indexOf("/* v0.6.3"));
+  ok(css63.includes(".resultado-simple h3")&&css63.includes("color:var(--color-primary)")&&
+     ratio("#1B4D3E","#FFFFFF")>=4.5&&ratio("#7FB69E","#1E2421")>=4.5&&
+     ratio("#5d2113","#1E2421")<4.5&&
+     !appJs2.includes('style="color:#7a2e1d"'),
+     "v0.6.3: título del resultado y similares con token primario AA en claro y oscuro");
+  ok(css63.includes("grid-template-columns:repeat(3,minmax(0,1fr))")&&
+     css63.includes("overflow:visible")&&css63.includes("white-space:normal")&&
+     css63.includes("min-width:0"),
+     "v0.6.3: barra de pasos en rejilla de tres columnas, cabe sin recorte ni scroll lateral");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.3)");
 })();
