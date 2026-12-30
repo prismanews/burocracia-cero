@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.3 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.4 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -376,6 +376,56 @@ function tarjetaResumen(r){
     paso:r.siguientePaso,
     texto:"Mi carta, en palabras sencillas\nTipo de carta: "+r.tipo+"\nEstado: "+estado.titulo+"\nPlazo: "+plazo+"\nSiguiente paso: "+r.siguientePaso+"\n"+selloGenerado()};
 }
+
+/* Ficha de orientación ciudadana para llevar impresa. Se genera en el
+   dispositivo y, por defecto, no incluye el texto original, nombres,
+   DNI ni importes: solo la explicación orientativa y qué verificar. */
+function fichaOrientacion(r,opciones){
+  const o=opciones||{};
+  const accion=accionPrincipal(r);
+  const fecha=o.fecha?new Date(o.fecha):new Date();
+  const fechaTexto=isNaN(fecha)?"":fecha.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  const plazo=r.plazos&&r.plazos.length
+    ? "Tu carta menciona: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+
+      ". Sale de la frase de plazo de tu carta. El cómputo debe comprobarse: festivos, modalidad y fecha de notificación pueden cambiar el día límite."+
+      (r.fechaLimite
+        ? " Contando desde la fecha de notificación que indicaste, el día límite orientativo sería el "+formatoFecha(r.fechaLimite)+". No es una fecha certificada."
+        : " Como no consta la fecha en que te llegó, no calculamos un día límite.")
+    : "No hemos encontrado un plazo claro en el texto analizado. Pregunta cuanto antes al organismo y revisa la carta original completa.";
+  const verificar=[];
+  if(!r.tipoId) verificar.push("Qué tipo de carta es y quién la firma.");
+  if(r.organismo==="No identificado con seguridad") verificar.push("Qué organismo firma tu carta.");
+  if(!r.plazos||!r.plazos.length) verificar.push("Si hay un plazo y desde cuándo cuenta.");
+  else if(!r.fechaLimite) verificar.push("La fecha en que te llegó la carta, para poder contar el plazo.");
+  if(r.plazos&&r.plazos.some(p=>p.modalidad==="no-especificado")) verificar.push("Si los días son hábiles o naturales.");
+  if(r.plazos&&r.plazos.some(p=>p.modalidad==="habiles")) verificar.push("Los festivos que afecten al cómputo en días hábiles.");
+  if(r.importes&&r.importes.length) verificar.push("El importe exacto en tu carta original (no lo incluimos en esta ficha).");
+  verificar.push("Qué documentos o pruebas te piden, si te piden algo.");
+  verificar.push(r.siNo);
+  const secciones=[
+    {titulo:"1. ¿Qué significa esta carta?",
+     texto:r.tipoId?("Parece: "+r.tipo+" de "+r.organismo+". "+r.explicacion)
+       :"No lo sé con esta carta: revisa el encabezado y quién la firma. Puede que sea un documento que aún no cubrimos."},
+    {titulo:"2. ¿Qué me están pidiendo?",
+     texto:r.tipoId?r.siguientePaso
+       :"No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial."},
+    {titulo:"3. ¿Qué debo hacer ahora?",texto:accion.titulo+". "+accion.detalle},
+    {titulo:"4. ¿Hay un plazo?",texto:plazo},
+    {titulo:"5. ¿Qué debo verificar?",texto:verificar.join(" ")},
+    {titulo:"6. ¿Dónde puedo comprobarlo?",
+     texto:r.organismo&&r.organismo!=="No identificado con seguridad"
+       ? "En tu carta original y en el organismo que la firma: "+r.organismo+". Lleva esta ficha y la carta original."
+       : "En el organismo que firma tu carta. Lleva esta ficha y la carta original."}
+  ];
+  const encabezado="BUROCRACIA CERO\nMi carta, explicada\nFicha de orientación ciudadana"+
+    (fechaTexto?" · Fecha de elaboración: "+fechaTexto:"")+" · v"+VERSION_BC+
+    "\nNo es asesoramiento jurídico."+
+    (o.esEjemplo?"\nEjemplo de prueba, no es tu carta.":"");
+  const pie="Información orientativa. La carta original y el organismo competente siguen siendo la referencia.\n"+
+    "Recuerda: la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial.";
+  return {encabezado,secciones,pie,esEjemplo:!!o.esEjemplo,
+    texto:encabezado+"\n\n"+secciones.map(x=>x.titulo+"\n"+x.texto).join("\n\n")+"\n\n"+pie};
+}
 function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
 /* Parar voz: cancela la síntesis activa. Función pura para poder
    probarla con una síntesis simulada sin navegador. */
@@ -383,7 +433,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.3";
+const VERSION_BC="0.6.4";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -480,7 +530,7 @@ if(location.hash) abrirSeccion(location.hash.slice(1));
 window.addEventListener("hashchange",()=>abrirSeccion(location.hash.slice(1)));
 let escritosEstabaAbierto=false;
 window.addEventListener("beforeprint",()=>{const e=$("escritos");escritosEstabaAbierto=!!(e&&e.open);if(e)e.open=true;});
-window.addEventListener("afterprint",()=>{const e=$("escritos");if(e)e.open=escritosEstabaAbierto;});
+window.addEventListener("afterprint",()=>{const e=$("escritos");if(e)e.open=escritosEstabaAbierto;document.body.classList.remove("imprimir-ficha");});
 function hablar(texto,btn){
   if(!("speechSynthesis" in window)){
     if(btn)btn.textContent="Sin voz en este navegador";return;
@@ -707,7 +757,8 @@ function explicarCarta(texto){
      </div>`}
     </div>
     <div class="resultado-acciones noprint">
-     <button type="button" id="btn-copiar-resumen">Copiar resumen</button>
+     <button type="button" id="btn-ficha">Llévate tu carta explicada</button>
+     <button type="button" id="btn-copiar-resumen" class="secundario">Copiar resumen</button>
      <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar tarjeta sin datos</button>
      <button type="button" id="btn-imagen-tarjeta" class="secundario">Descargar imagen resumen</button>
      <button type="button" id="btn-guardar-caso-resultado" class="secundario">Guardar en este dispositivo</button>
@@ -767,6 +818,20 @@ function explicarCarta(texto){
   $("btn-ver-ayudas-resultado").addEventListener("click",()=>{marcarPaso(3);
     abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth",block:"start"});});
   $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
+
+  $("btn-ficha").addEventListener("click",()=>{
+    const ficha=fichaOrientacion(r,{esEjemplo});
+    const zona=$("ficha-imprimible");
+    zona.innerHTML='<article class="ficha-papel" aria-label="Ficha de orientación ciudadana">'+
+      '<header><p class="ficha-marca">BUROCRACIA CERO</p><h2>Mi carta, explicada</h2>'+
+      '<p>Ficha de orientación ciudadana · '+esc(new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}))+' · v'+VERSION_BC+'</p>'+
+      '<p><strong>No es asesoramiento jurídico.</strong></p>'+
+      (ficha.esEjemplo?'<p class="ficha-ejemplo"><strong>Ejemplo de prueba, no es tu carta.</strong></p>':"")+'</header>'+
+      ficha.secciones.map(x=>'<section><h3>'+esc(x.titulo)+'</h3><p>'+esc(x.texto)+'</p></section>').join("")+
+      '<footer><p>'+esc(ficha.pie).replace(/\n/g,"<br>")+'</p></footer></article>';
+    document.body.classList.add("imprimir-ficha");
+    window.print();
+  });
   $("btn-copiar-resumen").addEventListener("click",async e=>{
     try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}
     catch(err){e.currentTarget.textContent="No se pudo copiar: selecciónalo a mano";}
@@ -1047,4 +1112,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 recuperarCaso();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,fichaOrientacion,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};

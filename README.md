@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.3
+# Burocracia Cero — v0.6.4
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (357 comprobaciones en v0.6.3; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (362 comprobaciones en v0.6.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -369,3 +369,15 @@ primario AA en claro (9,64:1) y oscuro (6,84:1), antes rojo oscuro
 heredado a 1,27:1 en oscuro. Barra de pasos en rejilla de tres
 columnas: cabe en 390px y con letra grande, sin recorte lateral.
 357 comprobaciones.
+
+
+## Cambios v0.6.3 → v0.6.4 (ficha para llevar, 2026-12-30)
+
+Botón «Llévate tu carta explicada» en el resultado: genera en el
+dispositivo una ficha de orientación ciudadana para imprimir o guardar
+como PDF con la impresión del navegador. Solo se imprime la ficha.
+Seis secciones fijas (qué significa, qué piden, qué hacer ahora, plazo,
+qué verificar y dónde comprobarlo), fecha y versión, y pie orientativo.
+Por defecto no incluye el texto original, nombres, DNI ni importes.
+Si viene del ejemplo, se etiqueta como ejemplo de prueba. Sin sello de
+caso resuelto ni puntuación de fiabilidad. 362 comprobaciones.

@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, fichaOrientacion, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.3", "datos v0.6.3");
+ok(D.version === "0.6.4", "datos v0.6.4");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.3") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.4") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.3")&&
-     html.includes("assets/estilo.css?v=0.6.3")&&html.includes("assets/app.js?v=0.6.3")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.3"),
+     html.includes("Beta pública ciudadana v0.6.4")&&
+     html.includes("assets/estilo.css?v=0.6.4")&&html.includes("assets/app.js?v=0.6.4")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.4"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -968,5 +968,38 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      css63.includes("overflow:visible")&&css63.includes("white-space:normal")&&
      css63.includes("min-width:0"),
      "v0.6.3: barra de pasos en rejilla de tres columnas, cabe sin recorte ni scroll lateral");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.3)");
+
+  /* v0.6.4: ficha de orientación ciudadana imprimible */
+  const cartaConMarcador="AGENCIA TRIBUTARIA. Providencia de apremio a MARCADOR-UNICO-98765 con DNI 12345678Z. Pague 342,18 euros en el plazo de 10 días hábiles o se procederá al embargo.";
+  const ficha=fichaOrientacion(analizar(cartaConMarcador,null,"2026-12-30"),{fecha:"2026-12-30"});
+  ok(ficha.secciones.length===6&&
+     ficha.texto.includes("BUROCRACIA CERO")&&ficha.texto.includes("Mi carta, explicada")&&
+     ficha.texto.includes("Ficha de orientación ciudadana")&&ficha.texto.includes("No es asesoramiento jurídico")&&
+     ficha.texto.includes("1. ¿Qué significa esta carta?")&&ficha.texto.includes("2. ¿Qué me están pidiendo?")&&
+     ficha.texto.includes("3. ¿Qué debo hacer ahora?")&&ficha.texto.includes("4. ¿Hay un plazo?")&&
+     ficha.texto.includes("5. ¿Qué debo verificar?")&&ficha.texto.includes("6. ¿Dónde puedo comprobarlo?")&&
+     ficha.texto.includes("Información orientativa. La carta original y el organismo competente siguen siendo la referencia.")&&
+     ficha.texto.includes("la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial"),
+     "v0.6.4: ficha con encabezado, seis secciones fijas y pie honesto");
+  ok(!ficha.texto.includes("MARCADOR-UNICO-98765")&&!ficha.texto.includes("12345678Z")&&
+     !ficha.texto.includes("342,18")&&!ficha.texto.includes(cartaConMarcador)&&
+     ficha.texto.includes("no lo incluimos en esta ficha"),
+     "v0.6.4: ficha sin texto original, marcador personal, DNI ni importe");
+  ok(ficha.texto.includes("10 días hábiles")&&ficha.texto.includes("Sale de la frase de plazo de tu carta")&&
+     ficha.texto.includes("no calculamos un día límite")&&
+     !ficha.texto.includes("caso resuelto")&&!/fiabilidad:?\s*\d/i.test(ficha.texto),
+     "v0.6.4: plazo con procedencia y cómputo a comprobar, sin inventar día límite ni puntuación");
+  const fichaEjemplo=fichaOrientacion(analizar(TEXTO_EJEMPLO_APREMIO,null,"2026-12-30"),{esEjemplo:true,fecha:"2026-12-30"});
+  ok(fichaEjemplo.texto.includes("Ejemplo de prueba, no es tu carta")&&
+     appJs2.includes("Llévate tu carta explicada")&&appJs2.includes('id="btn-ficha"'),
+     "v0.6.4: ficha del ejemplo etiquetada y botón claro en el resultado");
+  const cssFicha=fs.readFileSync(path.join(__dirname,"..","assets","estilo.css"),"utf8");
+  ok(html.includes('id="ficha-imprimible"')&&
+     cssFicha.includes("body.imprimir-ficha>*{display:none!important}")&&
+     cssFicha.includes("body.imprimir-ficha #ficha-imprimible{display:block!important}")&&
+     cssFicha.includes(".ficha-papel{color:#000;background:#fff;font-size:13pt")&&
+     appJs2.includes('document.body.classList.add("imprimir-ficha")')&&
+     appJs2.includes('document.body.classList.remove("imprimir-ficha")'),
+     "v0.6.4: impresión solo de la ficha, letra grande y blanco y negro");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.4)");
 })();
