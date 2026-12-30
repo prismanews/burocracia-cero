@@ -1,0 +1,69 @@
+# Burocracia Cero — dónde estamos y por dónde seguimos
+
+Actualizado: 30/12/2026, tarde. Versión: v0.4.4.
+
+## En una frase
+
+La web está publicada y funciona como beta pública discreta; no está anunciada
+en redes y no hace falta tocar nada más hoy.
+
+- Web: https://prismanews.github.io/burocracia-cero/
+- Repositorio: https://github.com/prismanews/burocracia-cero (rama `main`)
+
+## Qué está hecho
+
+- Traductor de cartas por reglas, con semáforo de urgencia y plazos orientativos.
+- Seis plantillas de escritos, presentadas como **borradores** pendientes de
+  revisión jurídica profesional. No son modelos validados.
+- Tres ayudas verificadas el 30/12/2026: Ingreso Mínimo Vital, bono social
+  eléctrico y Servicios Sociales de Fuenlabrada.
+- IA opcional y separada: con clave propia (BYOK, proveedor Groq nombrado) o
+  local en el navegador. Sin IA, la herramienta funciona igual.
+- Correcciones pre-beta aplicadas y desplegadas el 30/12/2026: pie de beta,
+  privacidad matizada, fechas de comprobación visibles, «Borrar todo» completo.
+- Documentos de auditoría, guion de pruebas en iPhone y borradores de
+  reverificación del bono social subidos al repositorio el 30/12/2026.
+- Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
+  byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
+  estructural OK, 281 comprobaciones OK, y el validador editorial bloquea
+  exactamente las seis plantillas, como debe ser.
+
+## Lo único que falta por subir
+
+`og.png` (la imagen que se ve al compartir el enlace). Es un archivo binario y
+la herramienta de subida automática solo admite texto, así que hay que subirlo
+a mano, una sola vez:
+
+1. Entra en https://github.com/prismanews/burocracia-cero con tu cuenta.
+2. Pulsa **Add file → Upload files**.
+3. Arrastra `og.png` (está en el ZIP v0.4.4) a la raíz, sin carpeta.
+4. Pulsa **Commit changes**.
+
+Hasta entonces la web funciona igual; solo falta la imagen de vista previa al
+compartir.
+
+## Por dónde seguimos, en orden
+
+1. **Tú, cuando quieras:** subir `og.png` (arriba) y probar la web en tu iPhone
+   con el guion `GUION-PRUEBAS-IPHONE.md`: pegar una carta de prueba, escuchar
+   la explicación, compartir por WhatsApp, guardar el plazo en el calendario.
+   Con tu veredicto en el móvil se decide si ya es compartible.
+2. **Tú, decisión pendiente:** licencia de reutilización y canal de contacto.
+   La web dice expresamente que están pendientes; no se inventan.
+3. **4 de enero de 2027 (orientativo):** pasada temprana del bono social en la
+   fuente de MITECO, por si cambian los descuentos temporales con el año nuevo.
+   Borrador listo en `BORRADOR-PASADA-TEMPRANA-BONO-SOCIAL.md`.
+4. **Antes del 26 de enero de 2027:** reverificación completa de las tres
+   ayudas. Si alguna no se puede reverificar, sale del catálogo antes que
+   prorrogar su fecha sin abrir la fuente.
+5. **Cuando haya profesional:** revisión jurídica de las seis plantillas
+   (fase B). Hasta entonces siguen como borradores bloqueados.
+6. **Anuncio en redes:** solo cuando tú veas la beta compartible en el móvil.
+   Nada se anuncia sin tu sí.
+
+## Lo que no hay que hacer
+
+- No presentar las plantillas como listas para presentar ni validadas.
+- No prometer privacidad absoluta: con BYOK el texto sale hacia el proveedor
+  de la clave; la IA local descarga código de terceros.
+- No mover fechas de revisión de ayudas sin abrir la fuente oficial.
