@@ -254,3 +254,21 @@ footer{font-size:.95em;line-height:1.55}
 .respuesta-acciones{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
 .respuesta-acciones button{margin:0;text-align:center}
 @media (min-width:561px){.respuesta-acciones{grid-template-columns:1fr 1fr}}
+
+/* v0.5.4: campo primero, calma fuera, técnico plegado */
+.cabecera-minima{background:#7a2e1d;color:#ffd97a;padding:10px 18px}
+.cabecera-minima .marca{max-width:900px;margin:auto;font-size:1em}
+main{padding-top:14px}
+#traductor{margin-top:6px}
+#traductor h1{font-family:Georgia,serif;font-size:2em;line-height:1.15;margin:0;color:#5d2113}
+.frase-principal{font-size:1.15em;margin:8px 0 12px}
+.aviso-legal{background:#e7f6ec;border-left:6px solid #1b5e20;border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:.98em}
+.enlace-boton.oscuro{color:#7a2e1d;font-weight:700;min-height:44px;padding:8px 4px}
+.enlace-boton{min-height:44px}
+.barra-accesible{margin-top:14px;border:1px solid #e8d9bd;border-radius:14px}
+.ahora-que-cierre{background:#fff7e8;border:2px solid #7a2e1d;border-radius:14px;padding:14px 16px;margin:16px 0}
+.ahora-que-cierre h4{margin:0 0 .4em;font-size:1.2em;color:#5d2113}
+.ahora-que-cierre ol{margin:.4em 0;padding-left:1.4em}
+.ahora-que-cierre li{margin:.55em 0}
+@media (max-width:560px){#traductor h1{font-size:1.65em}.frase-principal{font-size:1.08em}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

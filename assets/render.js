@@ -1,4 +1,4 @@
-/* Renderizado DOM de ayudas — Burocracia Cero v0.5.3.
+/* Renderizado DOM de ayudas — Burocracia Cero v0.5.4.
    Frontera de capas: recibe modelos ya calculados por vista.js
    ({fichaResumen, vista}) y solo pinta. No decide publicación: lee
    vista.mostrarEnCatalogoActivo / mostrarEnEntornoEditorial, nunca

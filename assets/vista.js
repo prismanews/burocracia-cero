@@ -1,4 +1,4 @@
-/* Modelo de vista de ayudas — Burocracia Cero v0.5.3 (esquema-v043).
+/* Modelo de vista de ayudas — Burocracia Cero v0.5.4 (esquema-v043).
    Capas, sin duplicar responsabilidades:
    - Modelo: datos/datos.js (fichas, fuente única).
    - Contrato: datos/esquema.js (validación estructural/editorial y

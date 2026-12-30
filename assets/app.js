@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.3 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.4 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -380,6 +380,11 @@ function hablar(texto,btn){
     u.onend=u.onerror=()=>{btn.textContent=btn.dataset.texto;};}
   window.speechSynthesis.speak(u);
 }
+function pararVoz(){
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.querySelectorAll("[data-texto]").forEach(b=>{b.textContent=b.dataset.texto;});
+  const bp=$("btn-escuchar-pagina"); if(bp) bp.textContent="🔊 Escuchar en voz alta";
+}
 function compartirWhatsApp(){
   window.open(enlaceWhatsApp(location.href.split("#")[0]),"_blank","noopener");
 }
@@ -394,8 +399,12 @@ $("btn-pegar").addEventListener("click",async()=>{
     if(t&&t.trim().length>=30&&!$("carta").value.trim()){
       $("carta").value=t;
       estado($("estado-entrada"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Explícame esta carta».","ok");
+    }else if(!$("carta").value.trim()){
+      estado($("estado-entrada"),"No hemos encontrado texto para pegar. Pega tu carta a mano en la caja.","error");
     }
-  }catch(e){/* sin permiso de portapapeles: pegar a mano, sin drama */}
+  }catch(e){
+    estado($("estado-entrada"),"Tu navegador no nos deja pegar por ti. Pega tu carta a mano en la caja.","error");
+  }
 });
 $("btn-letra").addEventListener("click",()=>{
   const grande=document.body.classList.toggle("letra-grande");
@@ -419,6 +428,7 @@ $("btn-escuchar-pagina").addEventListener("click",e=>{
   hablar(textoParaEscuchar||"Burocracia Cero. Si te ha llegado una carta oficial que no entiendes, pégala en esta página y te la explicamos en español claro: qué te piden, qué plazo menciona y qué puedes hacer. Es gratis, sin cuenta, y tu carta se analiza en tu propio dispositivo. Es una orientación, no asesoramiento jurídico.",e.currentTarget);
 });
 $("btn-compartir").addEventListener("click",compartirWhatsApp);
+$("btn-parar-voz").addEventListener("click",pararVoz);
 const btnPie=$("btn-compartir-pie"); if(btnPie) btnPie.addEventListener("click",compartirWhatsApp);
 
 /* --- Traductor --- */
@@ -451,7 +461,7 @@ $("btn-traducir").addEventListener("click",()=>{
     ? plazoTexto+" Contando desde la fecha que has indicado, el recordatorio orientativo sería el "+formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (ya habría pasado según esta estimación)":r.diasRestantes===0?" (hoy, según esta estimación)":" (quedan "+r.diasRestantes+" días según esta estimación)"):"")+". Ojo: los días hábiles, los festivos y la fecha de notificación no están confirmados; el recordatorio ayuda a no olvidarlo, no certifica el plazo."
     : plazoTexto+(r.plazos.length?" Sin la fecha en que te llegó no podemos estimar el día límite.":"");
   const plantillaSugerida=r.respuestaSugerida?D.plantillas.find(p=>p.id===r.respuestaSugerida.plantillaId):null;
-  textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
+  textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" Y ahora qué hago: guarda la fecha, comprueba tu caso en la fuente oficial, pide cita o llama al organismo con los datos de tu carta, y busca ayuda presencial si puedes perder un derecho. Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
   $("resultado").innerHTML=`
    <button type="button" id="btn-volver" class="secundario volver">← Volver a mi carta</button>
    <div class="semaforo ${r.nivel}"><strong>${iconos[r.nivel]}</strong>${r.motivo?"<br>"+esc(r.motivo):""}
@@ -483,7 +493,17 @@ $("btn-traducir").addEventListener("click",()=>{
     <div class="resultado-acciones noprint">
      <button type="button" id="btn-copiar-resumen">Copiar resumen</button>
      <button type="button" id="btn-escuchar-resultado" class="secundario">🔊 Escuchar</button>
+     <button type="button" id="btn-parar-voz-resultado" class="secundario">⏹ Parar voz</button>
      ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Guardar recordatorio</button>':""}
+    </div>
+    <div class="ahora-que-cierre">
+     <h4>¿Y ahora qué hago?</h4>
+     <ol>
+      ${r.fechaLimite?`<li><strong>Guarda la fecha.</strong> Pulsa «Guardar recordatorio» si aún no lo has hecho. Confirma el plazo en tu carta original.</li>`:`<li><strong>Busca la fecha en tu carta.</strong> Apúntala en tu calendario. Si no aparece, pregunta al organismo cuanto antes.</li>`}
+      <li><strong>Comprueba tu caso en la fuente oficial.</strong> Revisa tu carta original y la web de ${esc(r.organismo)}.</li>
+      <li><strong>Pide cita o llama al organismo.</strong> Usa el teléfono o la cita que indique tu carta. No uses números de mensajes sospechosos.</li>
+      <li><strong>Busca ayuda presencial si puedes perder un derecho.</strong> Acude a Servicios Sociales o pide justicia gratuita. Hazlo antes de que venza el plazo.</li>
+     </ol>
     </div>
     <div class="borrar-zona noprint">
      <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar texto y resultado</button>
@@ -524,6 +544,7 @@ $("btn-traducir").addEventListener("click",()=>{
     sel.focus({preventScroll:true});
   });
   $("btn-escuchar-resultado").addEventListener("click",e=>hablar(textoParaEscuchar,e.currentTarget));
+  $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
   $("btn-copiar-resumen").addEventListener("click",async e=>{
     try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}
     catch(err){e.currentTarget.textContent="No se pudo copiar: selecciónalo a mano";}
@@ -553,7 +574,7 @@ $("btn-borrar").addEventListener("click",()=>{
   $("busca-ayuda").value="";mostrarPantalla(1);
   $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";
   $("btn-escuchar-pagina").textContent="🔊 Escuchar en voz alta";
-  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  pararVoz();
   estado($("estado-entrada"),"Todo borrado de esta pestaña: carta, clave, formularios y borrador.","ok");$("carta").focus();
 });
 function verEjemplo(){
@@ -587,8 +608,8 @@ $("btn-ia").addEventListener("click",async()=>{
   if(texto.length<30){estado(salida,"Pega primero el texto de la carta.","error");$("carta").focus();return;}
   if(modo!=="rules"&&!iaConfirmada){
     const detalle=modo==="local"
-      ?"Se descargará código de terceros (WebLLM desde esm.run) y un modelo desde sus repositorios/CDN; esos servidores verán tu conexión y el modelo puede quedar en caché. Puede ocupar cientos de MB y fallar en iPhone."
-      :"El texto de tu carta se enviará a Groq (api.groq.com), el proveedor configurado; una clave de otro proveedor no servirá. Tu clave solo vive en esta pestaña y no se guarda.";
+      ?"Activarás la IA local (inteligencia artificial en tu navegador). Se descargará un programa de terceros llamado WebLLM. Llega desde esm.run, una página de descargas. También se descargará un modelo. Esos servidores verán tu conexión. El modelo puede quedar guardado en tu navegador. Puede ocupar mucho espacio y fallar en iPhone."
+      :"Activarás BYOK (usar tu propia clave de un servicio de IA). Tu carta se enviará a Groq, la empresa configurada (api.groq.com). Una clave de otra empresa no servirá. Tu clave solo vive en esta pestaña y no se guarda.";
     salida.innerHTML='<div class="aviso" role="alert"><strong>Antes de seguir:</strong><ul><li>'+esc(detalle)+'</li><li>La IA solo explica: nunca inventa derechos ni plazos ni sustituye la fuente oficial. Su respuesta es un borrador asistido.</li><li>La herramienta funciona igual sin IA.</li></ul><button type="button" id="btn-ia-confirmar">Entiendo, continuar</button> <button type="button" id="btn-ia-cancelar" class="secundario">Cancelar</button></div>';
     $("btn-ia-cancelar").addEventListener("click",()=>{salida.innerHTML="";estado(salida,"Cancelado. No se ha descargado ni enviado nada.","ok");});
     $("btn-ia-confirmar").addEventListener("click",()=>{iaConfirmada=true;$("btn-ia").click();});
@@ -602,7 +623,7 @@ $("btn-ia").addEventListener("click",async()=>{
     const r=await proveedor.resumir(texto,analisis,p=>{salida.innerHTML='<div class="tarjeta" role="status">Preparando IA local: '+esc(p.text||"")+"</div>";});
     salida.innerHTML='<div class="tarjeta"><h3>'+(r.borradorAsistido?"Explicación asistida (borrador)":"Explicación por reglas")+'</h3>'+(r.truncada?'<p class="aviso" role="alert"><strong>Respuesta truncada:</strong> el proveedor la cortó por longitud; no la tomes como explicación completa.</p>':"")+'<p>'+esc(r.texto).replace(/\n/g,"<br>")+'</p><p class="meta">'+esc(r.principio)+' Contrasta plazos, importes y obligaciones con el documento original y la fuente oficial. No decidas pagos ni recursos solo por esta explicación.</p></div>';
   }catch(e){
-    estado(salida,"No ha podido completarse ("+(e.message||e)+"). El traductor por reglas sigue siendo la vía principal.","error");
+    estado(salida,"No ha podido completarse ("+(e.message||e)+"). Esta herramienta sigue explicando con reglas claras.","error");
   }finally{btn.disabled=false;}
 });
 

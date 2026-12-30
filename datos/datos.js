@@ -1,4 +1,4 @@
-/* Burocracia Cero — FUENTE DE DATOS ÚNICA (v0.5.3).
+/* Burocracia Cero — FUENTE DE DATOS ÚNICA (v0.5.4).
    Ayudas, plantillas y glosario viven solo aquí. No duplicar en JSON:
    si se actualiza una ficha, se actualiza en este archivo y sube la versión.
    Regla: ayuda sin fuente oficial y fecha de verificación no se muestra.
@@ -7,7 +7,7 @@
    Plantillas v0.4.4: fase A editorial según INSPECCION-PLANTILLAS-JURIDICAS.md;
    siguen siendo borradores pendientes de revisión jurídica profesional. */
 window.BC_DATOS = {
-  "version": "0.5.3",
+  "version": "0.5.4",
   "fechaRevision": "2026-12-30",
   "ayudas": [
     {
@@ -31,7 +31,7 @@ window.BC_DATOS = {
       "alcanceFuente": "ficha_o_requisito_especifico",
       "resultadoRevision": "confirmada",
       "organismo": "Seguridad Social",
-      "canalTramite": "Sede electrónica de la Seguridad Social; antes, simulador oficial del IMV",
+      "canalTramite": "Sede electrónica de la Seguridad Social; antes, simulador oficial del Ingreso Mínimo Vital",
       "vigenciaDesde": null,
       "vigenciaHasta": null,
       "requisitos": [
@@ -105,7 +105,7 @@ window.BC_DATOS = {
       "fechaVerificacion": "2026-12-30",
       "proximaRevision": "2027-01-26",
       "certeza": "Sujeto a requisitos",
-      "descripcion": "Descuento en la luz sujeto a titularidad del contrato, tarifa PVPC y criterio de renta u otras circunstancias.",
+      "descripcion": "Descuento en la luz. Debes ser titular del contrato. Necesitas la tarifa regulada (PVPC, la tarifa oficial de la luz). También debes cumplir un criterio de renta u otra circunstancia.",
       "fuenteNombre": "MITECO — Requisitos del bono social eléctrico",
       "fuenteUrl": "https://www.miteco.gob.es/es/energia/pobreza-energetica/pe-001/requisitos.html",
       "fuenteComprobada": true,
@@ -113,7 +113,7 @@ window.BC_DATOS = {
       "alcanceFuente": "ficha_o_requisito_especifico",
       "resultadoRevision": "confirmada",
       "organismo": "MITECO",
-      "canalTramite": "Comercializadora de referencia (COR), con contrato PVPC",
+      "canalTramite": "Comercializadora de referencia (COR, la compañía oficial de la tarifa regulada), con contrato en la tarifa regulada (PVPC)",
       "vigenciaDesde": null,
       "vigenciaHasta": null,
       "requisitos": [
@@ -123,12 +123,12 @@ window.BC_DATOS = {
           "verificado": true
         },
         {
-          "texto": "Tener contratado el PVPC (potencia contratada igual o inferior a 10 kW)",
+          "texto": "Tener la tarifa regulada de la luz (PVPC, la tarifa oficial; potencia contratada igual o inferior a 10 kW)",
           "fuenteUrl": "https://www.miteco.gob.es/es/energia/pobreza-energetica/pe-001/requisitos.html",
           "verificado": true
         },
         {
-          "texto": "Cumplir alguno de estos supuestos de la fuente: renta de la unidad de convivencia igual o inferior a 1,5 veces el IPREM de 14 pagas (con incrementos por miembros), título de familia numerosa, pensionista con pensión mínima y sin otros ingresos por encima del límite citado, o beneficiario del Ingreso Mínimo Vital",
+          "texto": "Cumplir alguno de estos supuestos de la fuente: renta de la unidad de convivencia igual o inferior a 1,5 veces el IPREM de 14 pagas (el IPREM es el indicador oficial de ingresos que usa la Administración) (con incrementos por miembros), título de familia numerosa, pensionista con pensión mínima y sin otros ingresos por encima del límite citado, o beneficiario del Ingreso Mínimo Vital",
           "fuenteUrl": "https://www.miteco.gob.es/es/energia/pobreza-energetica/pe-001/requisitos.html",
           "verificado": true
         },

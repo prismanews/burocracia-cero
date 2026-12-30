@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.3
+# Burocracia Cero — v0.5.4
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (302 comprobaciones en v0.5.3; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (314 comprobaciones en v0.5.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -226,3 +226,28 @@ clasificar), no se sugiere ningún escrito al azar: se dice y se orienta a
 guardar la fecha y pedir ayuda presencial. Sugerir no valida la plantilla:
 las seis siguen como borradores bloqueados pendientes de revisión jurídica.
 302 comprobaciones.
+
+## Cambios v0.5.3 → v0.5.4 (campo primero y lenguaje claro, 2026-12-30)
+
+Valoración profesional pegada por Óscar y encargo expreso de jerarquía:
+lo primero es el título «¿Has recibido una carta que no entiendes?», una
+frase y el campo para pegar la carta, con marca mínima y sin portada que
+compita. Aviso «Orientación, no asesoramiento jurídico» y aviso de
+privacidad con [DATO OMITIDO] visibles junto al campo, antes de pegar.
+Todo lo técnico (principio rector literal «la IA explica, nunca inventa
+derechos ni plazos ni sustituye a la fuente oficial», BYOK, Groq, IA
+local, WebLLM, esm.run, privacidad) va plegado en «¿Cómo funciona por
+dentro?», cerrado por defecto, con cada sigla explicada en llano la
+primera vez; PVPC e IPREM también se explican junto al término oficial
+en la ficha del bono social. El ejemplo de la providencia de apremio va
+después del primer paso. El resultado cierra con «¿Y ahora qué hago?»:
+guardar la fecha, comprobar en la fuente oficial, pedir cita o llamar
+al organismo con los datos de la carta y buscar ayuda presencial si hay
+riesgo de perder un derecho, sin teléfonos inventados. Las ayudas dicen
+explícitamente que hoy son tres comprobadas (una local de Fuenlabrada),
+que no es una lista completa y que se ampliará solo tras reverificar.
+Accesibilidad: foco visible, labels en todos los campos, aria-live en
+resultados, voz alta con pausa y botón «Parar voz», contraste AA,
+botones ≥44 px, letra grande y prefers-reduced-motion. Sin cambios en
+reglas, plazos, historial ni en el bloqueo jurídico de las seis
+plantillas. 314 comprobaciones.
