@@ -548,3 +548,26 @@ body.contraste-alto details.seccion-plegable,body.contraste-alto .camino{backgro
   .ficha-papel .ficha-contexto p{margin:.15em 0}
   .ficha-papel section{break-inside:avoid}
 }
+
+/* v0.6.6: sin manual. Guía integrada en el flujo y tarjeta única
+   «Cómo funciona esto» de tres pasos. Cada acción se entiende donde
+   está, sin aprender nada antes. */
+.guia-paso{background:var(--color-surface);color:var(--color-text);
+  border-left:6px solid var(--color-primary);border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-4);margin:var(--space-3) 0}
+.guia-paso strong{color:var(--color-primary)}
+.como-funciona .tres-pasos{list-style:none;padding:0;margin:var(--space-4) 0;
+  display:grid;gap:var(--space-3)}
+.como-funciona .tres-pasos li{background:var(--color-surface);color:var(--color-text);
+  border:2px solid var(--color-border);border-radius:var(--radius-lg);
+  padding:var(--space-4)}
+.como-funciona .tres-pasos strong{display:block;color:var(--color-primary);
+  font-size:1.12em;margin-bottom:var(--space-1)}
+.como-funciona .tres-pasos span{display:block}
+@media (min-width:760px){
+  .como-funciona .tres-pasos{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+body.contraste-alto .guia-paso,body.contraste-alto .como-funciona .tres-pasos li{
+  background:#fff;color:#000;border-color:#000}
+body.contraste-alto .guia-paso strong,
+body.contraste-alto .como-funciona .tres-pasos strong{color:#000}

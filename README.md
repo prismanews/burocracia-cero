@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.5
+# Burocracia Cero — v0.6.6
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -27,7 +27,7 @@ Ayudas, plantillas y glosario viven **solo** en `datos/datos.js`. En v0.1.0 exis
 
 ## Privacidad, con matices
 
-Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda salvo que la persona pulse «Guardar en este dispositivo» (localStorage, solo en ese navegador; «Borrar todo» lo elimina). Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
+Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda salvo que la persona pulse «Guardar en este dispositivo» (localStorage, solo en ese navegador; «Borrar mi carta y lo guardado» lo elimina). Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
 
 ## Accesibilidad e interfaz
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (366 comprobaciones en v0.6.5; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (373 comprobaciones en v0.6.6; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -395,3 +395,28 @@ adaptado a cada campo (plazo, organismo, fecha, enlace oficial): nunca
 en blanco ni rellenado por deducción. Enlace oficial solo si consta en
 el texto y es de dominio oficial, sin parámetros del caso.
 366 comprobaciones.
+
+
+## Cambios v0.6.5 → v0.6.6 (sin manual: guía integrada, 2026-12-30)
+
+Decisión de Óscar: nada de manual de usuario. Si una herramienta
+pensada para quitar miedo necesita manual, la interfaz no está
+terminada. En su lugar, auditoría de comprensión: una frase clara
+encima de donde hay que tocar en cada paso (poner la carta, leer el
+resultado, elegir acción, preparar escrito y buscar ayudas), sin
+salir de pantalla. Botones renombrados para decir la acción sin
+explicación: «Pegar desde el portapapeles», «Ocultar mis datos
+personales», «Borrar mi carta y lo guardado», «Imprimir mi carta
+explicada», «Copiar resumen sin datos personales», «Ver ayudas para
+comprobar» y «Guardar recordatorio del plazo». El ejemplo queda
+junto al botón principal como «Ver un ejemplo explicado al momento»
+y enseña el resultado a un clic. Tarjeta única discreta «Cómo
+funciona esto», máximo tres pasos visuales, para familiares,
+trabajadores sociales y asociaciones, con qué hace y qué no hace.
+Privacidad por modalidad, sin frase absoluta: en modo básico la
+carta se lee en el dispositivo y no se envía a ninguna IA; la IA
+externa opcional sí envía si se activa; el alojamiento registra la
+visita. Hoja suelta A4 para asociaciones y centros de mayores en
+`hoja-asociaciones.html` (imprimible, QR generado en local) y PDF
+local `hoja-asociaciones.pdf`, con tres pasos, enlace, límites y
+contacto. Sin página `manual.html`. 373 comprobaciones.

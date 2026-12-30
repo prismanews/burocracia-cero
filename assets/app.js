@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.5 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.6 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -493,7 +493,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.5";
+const VERSION_BC="0.6.6";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -529,7 +529,7 @@ function accionPrincipal(r){
     detalle:"Hay riesgo de perder un derecho o un plazo corto. Acude a Servicios Sociales, pide justicia gratuita o ve al organismo. Lleva tu carta original."};
   if(r.fechaLimite) return {clave:"guardar-fecha",
     titulo:"Hoy: guarda esta fecha",
-    detalle:"Pulsa «Guardar recordatorio» y confirma el plazo en tu carta original. Después, pide cita o llama al organismo."};
+    detalle:"Pulsa «Guardar recordatorio del plazo» y confirma el plazo en tu carta original. Después, pide cita o llama al organismo."};
   if(r.plazos&&r.plazos.length) return {clave:"buscar-fecha",
     titulo:"Hoy: busca la fecha en tu carta",
     detalle:"Apunta cuándo te llegó y qué plazo da. Si no aparece, pregunta al organismo cuanto antes."};
@@ -715,7 +715,7 @@ function recuperarCaso(){
     }}
   if(caso.documento){$("documento").textContent=caso.documento;$("zona-documento").classList.remove("oculto");}
   const fecha=caso.guardadoEn?new Date(caso.guardadoEn).toLocaleDateString("es-ES",{day:"numeric",month:"long"}):"";
-  $("aviso-caso-guardado").innerHTML='<div class="confirmacion" role="status">Hemos recuperado tu caso guardado'+(fecha?" el "+esc(fecha):"")+' en este dispositivo. Se guarda solo en tu navegador; si borras datos del navegador, se pierde. Si este dispositivo es compartido, pulsa «Borrar todo» al terminar.</div>';
+  $("aviso-caso-guardado").innerHTML='<div class="confirmacion" role="status">Hemos recuperado tu caso guardado'+(fecha?" el "+esc(fecha):"")+' en este dispositivo. Se guarda solo en tu navegador; si borras datos del navegador, se pierde. Si este dispositivo es compartido, pulsa «Borrar mi carta y lo guardado» al terminar.</div>';
   if(caso.carta.trim().length>=30){avisoSensiblesPara=caso.carta.trim();$("btn-traducir").click();}
 }
 $("btn-escuchar-pagina").addEventListener("click",e=>{
@@ -751,7 +751,7 @@ $("btn-traducir").addEventListener("click",()=>{
 function explicarCarta(texto){
   const fecha=$("fecha-notificacion").value||null;
   if(texto.length<30){
-    estado($("estado-entrada"),"Pega un poco más de texto: con dos líneas no se puede clasificar nada con honestidad. Prueba a pegar el párrafo donde te piden algo, o pulsa «Probar con una carta de ejemplo».","error");
+    estado($("estado-entrada"),"Pega un poco más de texto: con dos líneas no se puede clasificar nada con honestidad. Prueba a pegar el párrafo donde te piden algo, o pulsa «Ver un ejemplo explicado al momento».","error");
     $("carta").focus(); return;
   }
   if(fecha){
@@ -799,6 +799,7 @@ function explicarCarta(texto){
      <div><dt>Qué te piden</dt><dd>${r.tipoId?esc(r.siguientePaso)+" Confirma el plazo en la carta original y guarda el justificante si respondes.":"No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial."}</dd></div>
      <div class="plazo-bloque"><dt>Qué plazo tienes</dt><dd>${esc(fechaImportante)}</dd></div>
     </dl>
+    <p class="guia-paso"><strong>Lee estos tres bloques.</strong> Después elige una acción: preparar tu respuesta, imprimir la ficha o pedir ayuda presencial.</p>
     <div class="respuesta-sugerida">
      ${plantillaSugerida?`
      <h4>Tu respuesta, ya elegida para ti</h4>
@@ -806,8 +807,8 @@ function explicarCarta(texto){
      <p>No tienes que elegir entre tipos de escrito: te lo dejamos preparado y solo tendrás que completar tus datos. <span class="sello">Información pendiente de revisión</span></p>
      <p class="meta">Es un borrador para revisar, no un documento listo para presentar. Comprueba que coincide con tu carta; si no encaja, puedes ver los demás.</p>
      <div class="respuesta-acciones noprint">
-      <button type="button" id="btn-respuesta-sugerida">Preparar este borrador</button>
-      <button type="button" id="btn-otros-escritos" class="secundario">No es esto: ver otros escritos</button>
+      <button type="button" id="btn-respuesta-sugerida">Preparar este borrador de respuesta</button>
+      <button type="button" id="btn-otros-escritos" class="secundario">Este borrador no encaja: ver otros</button>
      </div>`:`
      <h4>Y ahora, ¿qué respuesta preparo?</h4>
      <p>Para esta carta <strong>no tenemos un borrador que encaje con seguridad</strong>, así que no te hacemos elegir uno al azar: un escrito equivocado puede hacerte perder el plazo bueno.</p>
@@ -816,17 +817,18 @@ function explicarCarta(texto){
       <button type="button" id="btn-otros-escritos" class="secundario">Ver los escritos disponibles</button>
      </div>`}
     </div>
+    <p class="guia-paso"><strong>Elige solo lo que necesites ahora:</strong> imprimir la ficha, escuchar la explicación o guardarla en este dispositivo.</p>
     <div class="resultado-acciones noprint">
-     <button type="button" id="btn-ficha">Llévate tu carta explicada</button>
-     <button type="button" id="btn-copiar-resumen" class="secundario">Copiar resumen</button>
-     <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar tarjeta sin datos</button>
-     <button type="button" id="btn-imagen-tarjeta" class="secundario">Descargar imagen resumen</button>
+     <button type="button" id="btn-ficha">Imprimir mi carta explicada</button>
+     <button type="button" id="btn-copiar-resumen" class="secundario">Copiar explicación en texto</button>
+     <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar resumen sin datos personales</button>
+     <button type="button" id="btn-imagen-tarjeta" class="secundario">Descargar imagen sin datos personales</button>
      <button type="button" id="btn-guardar-caso-resultado" class="secundario">Guardar en este dispositivo</button>
      <button type="button" id="btn-leeme-despacio" class="secundario">Léeme esto despacio</button>
-     <button type="button" id="btn-ver-ayudas-resultado" class="secundario">Ver ayudas que puedes pedir</button>
-     <button type="button" id="btn-escuchar-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar</button>
+     <button type="button" id="btn-ver-ayudas-resultado" class="secundario">Ver ayudas para comprobar</button>
+     <button type="button" id="btn-escuchar-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar explicación</button>
      <button type="button" id="btn-parar-voz-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Parar voz</button>
-     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Guardar recordatorio</button>':""}
+     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Guardar recordatorio del plazo</button>':""}
     </div>
     <div class="ahora-que-cierre">
      <h4>¿Y ahora qué hago?</h4>
@@ -993,7 +995,7 @@ function cargarEjemplo(traducir){
     $("btn-traducir").focus({preventScroll:true});
   }
 }
-$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
+$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
 $("btn-ejemplo-hero").addEventListener("click",verEjemplo);
 $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
 $("btn-ejemplo-requerimiento").addEventListener("click",()=>{
