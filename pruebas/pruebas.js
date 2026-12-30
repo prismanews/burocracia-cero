@@ -1,10 +1,10 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.7 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.6.0 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.7", "datos v0.5.7");
+ok(D.version === "0.6.0", "datos v0.6.0");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -589,7 +589,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes("Groq") && html.includes("Solo se envía si activas tu propia clave (BYOK)") &&
      !html.includes("la garantiza que el código es abierto"),
      "pre-beta: privacidad BYOK matizada y proveedor nombrado");
-  ok(html.includes("Licencia de reutilización y contacto: pendientes de decisión de Óscar") &&
+  ok(html.includes("Licencia: pendiente de decidir")&&html.includes("Contacto: pendiente de decidir") &&
      html.includes("github.com/prismanews/burocracia-cero"),
      "pre-beta: repo enlazado, licencia/contacto sin inventar");
   ok(html.includes("<noscript>") && html.includes('data-caso="bono-social"') &&
@@ -600,12 +600,12 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "pre-beta: selector sin preselección, borrar todo, Enter en buscador");
   /* v0.5 humana: orden, plazo honesto, sellos, acciones */
   ok(html.indexOf('id="traductor"') < html.indexOf('id="escritos"') &&
-     html.indexOf('id="traductor"') < html.indexOf("¿Necesitas otra cosa?"),
+     html.indexOf('id="traductor"') < html.indexOf("Otras opciones, sin prisa"),
      "v0.5: la carta manda, caminos secundarios después");
   ok(html.indexOf("BYOK") > html.indexOf('id="btn-traducir"') &&
      !html.slice(0, html.indexOf('id="traductor"')).includes("BYOK"),
      "v0.5: nada técnico antes del recorrido");
-  ok(html.includes("Explícame esta carta") && html.includes("Cargar una carta de ejemplo") &&
+  ok(html.includes("Explícame esta carta") && html.includes("Probar con una carta de ejemplo") &&
      html.includes("Información pendiente de revisión") && html.includes("Consulta la fuente oficial"),
      "v0.5: verbos humanos y sellos precisos");
   const appJs2 = fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
@@ -620,8 +620,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5: acciones humanas y trazabilidad detrás");
   /* v0.5.1 dos pantallas: menos scroll, plazo visible, borrar separado */
   ok(html.includes('id="pantalla-entrada"') && html.includes('id="pantalla-resultado"') &&
-     html.includes("Paso 1 de 2") && html.includes("Paso 2 de 2"),
-     "v0.5.1: recorrido en dos pantallas");
+     html.includes("Pon tu carta") && html.includes("> Lee</button>"),
+     "v0.6.0: recorrido en tres pasos fijos");
   ok(html.indexOf("[DATO OMITIDO]") > -1 && html.indexOf("[DATO OMITIDO]") < html.indexOf('id="carta"'),
      "v0.5.1: aviso de privacidad antes de pegar");
   ok(html.includes('class="seccion-plegable" id="escritos"') &&
@@ -691,9 +691,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.indexOf('id="ejemplo-seccion"')>html.indexOf('id="btn-traducir"') &&
      html.indexOf("providencia de apremio")>iCarta,
      "v0.5.7: ejemplo de apremio después del primer paso");
-  ok(appJs2.includes("¿Y ahora qué hago?") && appJs2.includes("Guarda la fecha") &&
-     appJs2.includes("Pide cita o llama al organismo") &&
-     appJs2.includes("Busca ayuda presencial si puedes perder un derecho") &&
+  ok(appJs2.includes("¿Y ahora qué hago?") && appJs2.includes("guarda la fecha") &&
+     appJs2.includes("pide cita o llama al organismo") &&
+     appJs2.includes("busca ayuda presencial") &&
      appJs2.includes("ahora-que-cierre"),
      "v0.5.7: cierre con acciones concretas, sin teléfonos inventados");
   ok(html.includes("la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial"),
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && !tarjeta.texto.includes("diciembre") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.0") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -817,7 +817,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   /* v0.5.7 aria-live se actualiza al explicar */
   ok(html.includes('id="resultado" aria-live="polite"') &&
      appJs2.includes('$("resultado").innerHTML=') &&
-     appJs2.indexOf('$("resultado").innerHTML=')<appJs2.indexOf("mostrarPantalla(2)") &&
+     appJs2.indexOf('$("resultado").innerHTML=')<appJs2.lastIndexOf("mostrarPantalla(2)") &&
      appJs2.includes('id="resultado-titulo"') && appJs2.includes("titulo.focus"),
      "v0.5.7: aria-live polite en resultados, se rellena al explicar y el foco va al título");
   /* v0.5.7 Parar voz detiene la síntesis (simulada) */
@@ -834,5 +834,83 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(og.readUInt32BE(16)===1200 && og.readUInt32BE(20)===630 &&
      og.subarray(1,4).toString()==="PNG",
      "v0.5.7: image.png es PNG de 1200x630 servido en GitHub Pages");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.7)");
+
+  /* v0.6.0 bloque 1: limpiar carta sin tocar fechas de plazo */
+  const sucia="DNI 12345678Z, NIE X1234567L, tel 612 34 56 78, correo a@b.es, "+
+    "IBAN ES12 3456 7890 1234 5678 9012, expediente ABC/2026/001234, "+
+    "fecha de nacimiento 03/04/1980, carta de 12/03/2026, plazo 10 días, 342,18 euros";
+  const limpia=limpiarCarta(sucia);
+  ok(!limpia.texto.includes("12345678Z")&&!limpia.texto.includes("X1234567L")&&
+     !limpia.texto.includes("612")&&!limpia.texto.includes("a@b.es")&&
+     !limpia.texto.includes("ES12")&&!limpia.texto.includes("ABC/2026")&&
+     !limpia.texto.includes("03/04/1980")&&limpia.texto.includes("12/03/2026")&&
+     limpia.texto.includes("10 días")&&limpia.texto.includes("342,18")&&
+     limpia.total>=7,"v0.6.0: Limpiar oculta DNI/NIE/IBAN/teléfono/correo/expediente/nacimiento y conserva fecha y plazo");
+  ok(detectarSensibles(sucia).total===limpia.total&&detectarSensibles("plazo de 10 días hábiles").total===0,
+     "v0.6.0: chequeo suave detecta sensibles sin falsos positivos de plazo");
+  /* v0.6.0 bloque 1: guardar caso solo serializa, recuperar valida */
+  const caso=deserializarCaso(serializarCaso({carta:"Mi carta",fechaNotificacion:"2026-12-21",
+    plantillaId:"subsanacion",campos:{organismo:"Ayuntamiento"},documento:"Borrador"}));
+  ok(caso.carta==="Mi carta"&&caso.campos.organismo==="Ayuntamiento"&&
+     deserializarCaso("no json")===null&&deserializarCaso("{}")===null,
+     "v0.6.0: caso guardado se serializa y recupera; basura se rechaza");
+  ok(html.includes("Guardar en este dispositivo")&&html.includes("Borrar todo")&&
+     html.includes("Se guarda solo en tu navegador; si borras datos del navegador, se pierde")&&
+     appJs2.includes("localStorage.setItem(CLAVE_CASO")&&
+     appJs2.includes("localStorage.removeItem(CLAVE_CASO)")&&
+     appJs2.includes("recuperarCaso()")&&!appJs2.includes("setInterval"),
+     "v0.6.0: guardar visible y expreso, recuperar al volver, borrar elimina; sin autoguardado");
+  ok(html.includes("Limpiar mi carta")&&html.includes("Deshacer limpieza")&&
+     html.includes("Probar con una carta de ejemplo")&&
+     appJs2.includes("Limpiar y seguir")&&appJs2.includes("Seguir sin limpiar")&&
+     appJs2.includes("Leyendo tu carta…")&&appJs2.includes("btn-deshacer-borrar"),
+     "v0.6.0: limpiar con deshacer, ejemplo botón, aviso suave no bloqueante y Leyendo tu carta");
+  /* v0.6.0 bloque 2: pasos, camino único, tres bloques, acción principal */
+  ok(html.includes('id="recorrido"')&&html.includes("Pon tu carta")&&
+     html.includes('aria-current="step"')&&
+     appJs2.includes('marcarPaso(n===1?1:2)')&&appJs2.includes("marcarPaso(3)"),
+     "v0.6.0: barra de pasos 1 Pon tu carta, 2 Lee, 3 Actúa con aria-current");
+  ok(html.includes("Otras opciones, sin prisa")&&html.includes("El camino principal es tu carta")&&
+     appJs2.includes("Ver ayudas que puedes pedir")&&appJs2.includes("btn-ver-ayudas-resultado"),
+     "v0.6.0: camino principal único; respuesta y ayudas desde el resultado, resto secundario");
+  ok(appJs2.includes("<dt>Qué dice</dt>")&&appJs2.includes("<dt>Qué te piden</dt>")&&
+     appJs2.includes("<dt>Qué plazo tienes</dt>")&&
+     appJs2.includes("No lo sé con esta carta: revisa el encabezado")&&
+     appJs2.includes("No lo sé con esta carta: revisa el párrafo"),
+     "v0.6.0: resultado en tres bloques fijos con No lo sé concreto");
+  const rRiesgo=analizar("Providencia de apremio, pague en 10 días hábiles","2026-12-21","2026-12-21");
+  const rCalma=analizar("Resolución estimatoria, se concede la prestación","2026-12-21","2026-12-21");
+  ok(accionPrincipal(rRiesgo).clave==="ayuda-presencial"&&
+     accionPrincipal({...rCalma,fechaLimite:new Date(2027,0,20),diasRestantes:30}).clave==="guardar-fecha"&&
+     appJs2.includes("accion-principal"),
+     "v0.6.0: una acción principal; riesgo = ayuda presencial cuanto antes");
+  ok(appJs2.includes("Prueba a pegar el párrafo donde te piden algo")&&
+     appJs2.includes("busca ayuda presencial"),
+     "v0.6.0: errores explican y dan salida");
+  /* v0.6.0 bloque 3: cognitiva */
+  ok(appJs2.includes("Léeme esto despacio")&&appJs2.includes("hablarDespacio(bloquesParaEscuchar)")&&
+     appJs2.includes("u.rate=0.85")&&html.includes('id="btn-ayuda-carta"')&&
+     html.includes("expedientes (el número de tu trámite)")&&
+     html.includes("providencia de apremio</strong> (orden de cobro forzoso)"),
+     "v0.6.0: lectura despacio por bloques, ayuda ? y vocabulario explicado");
+  /* v0.6.0 bloque 4: mapa, tipos honestos, cita genérica, sello */
+  const mapa=fs.readFileSync(path.join(__dirname,"..","mapa.html"),"utf8");
+  const tipos=fs.readFileSync(path.join(__dirname,"..","TIPOS-CARTA.md"),"utf8");
+  ok(!mapa.includes("<script")&&mapa.includes("Mapa de la burocracia")&&
+     mapa.includes("reconoce 11 tipos")&&html.includes('href="mapa.html"')&&
+     tipos.includes("pendiente de revisión")&&tipos.includes("Cubiertos hoy (11"),
+     "v0.6.0: mapa estático sin JS y tipos contados solo los cubiertos hoy");
+  ok(html.includes("Cómo pedir cita en Servicios Sociales de tu ayuntamiento")&&
+     html.includes("No hay una única web para toda España")&&
+     selloGenerado("2026-12-30").includes("Generado con Burocracia Cero v"+VERSION_BC)&&
+     tarjetaResumen(rRiesgo).texto.includes("Orientativo"),
+     "v0.6.0: cita genérica sin inventar y sello versión+fecha+orientativo");
+  /* v0.6.0 bloque 5: licencia/contacto pendientes, cache-busting */
+  ok(html.includes("Licencia: pendiente de decidir")&&html.includes("Cómo contribuir")&&
+     html.includes("¿Ves un error? Cuéntanoslo cuando haya contacto publicado")&&
+     html.includes("Beta pública ciudadana v0.6.0")&&
+     html.includes("assets/estilo.css?v=0.6.0")&&html.includes("assets/app.js?v=0.6.0")&&
+     !/@(gmail|hotmail|outlook)\./.test(html),
+     "v0.6.0: licencia/contacto pendientes sin inventar y assets versionados");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.0)");
 })();

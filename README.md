@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.7
+# Burocracia Cero — v0.6.0
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -27,7 +27,7 @@ Ayudas, plantillas y glosario viven **solo** en `datos/datos.js`. En v0.1.0 exis
 
 ## Privacidad, con matices
 
-Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda al cerrar la pestaña. Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
+Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda salvo que la persona pulse «Guardar en este dispositivo» (localStorage, solo en ese navegador; «Borrar todo» lo elimina). Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
 
 ## Accesibilidad e interfaz
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (335 comprobaciones en v0.5.7; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (349 comprobaciones en v0.6.0; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -318,3 +318,9 @@ tus datos a ninguna IA»). Óscar la subió a mano como `image.png`
 (el conector no sube binarios) y `og:image`/`twitter:image` apuntan
 a `https://prismanews.github.io/burocracia-cero/image.png`; la
 copia local de origen se conserva como `og.png`. 335 comprobaciones.
+
+## Cambios v0.5.7 → v0.6.0 (uso real, 2026-12-30)
+
+Bloques 1–2: guardar caso solo con botón expreso en localStorage (recuperar al volver, borrar todo visible, aviso de navegador/dispositivo compartido), «Limpiar mi carta» (DNI/NIE/IBAN/teléfono/correo/expediente y fecha de nacimiento con contexto claro; nunca fechas de plazo) con aviso suave y deshacer, ejemplo como botón, «Leyendo tu carta…», barra fija 1 Pon tu carta → 2 Lee → 3 Actúa, camino principal único, resultado en tres bloques fijos y una sola acción principal.
+
+Bloques 3–5: «Léeme esto despacio» por bloques, ayuda «?» de una línea, vocabulario explicado, `mapa.html` estático sin JS, estructura de tipos en `TIPOS-CARTA.md` sin rellenar sin fuente (cubiertos hoy: 11 por palabras clave), cita genérica en Servicios Sociales sin inventar, sello versión+fecha+orientativo en lo compartible, licencia/contacto pendientes en `LICENCIA-PENDIENTE.md`, cómo contribuir y assets con `?v=0.6.0`.

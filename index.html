@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://prismanews.github.io/burocracia-cero/image.png">
 <meta name="theme-color" content="#1B4D3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4D3E'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23fff7e8' font-family='Georgia,serif' font-weight='bold'%3E0%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/estilo.css?v=0.6.0">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -34,11 +34,18 @@
   <section id="traductor" aria-labelledby="titulo-traductor">
     <h1 id="titulo-traductor">¿Has recibido una carta que no entiendes?</h1>
     <p class="frase-principal">Pega tu carta y te la explicamos en palabras sencillas.</p>
+    <ol class="recorrido recorrido-fijo" id="recorrido" aria-label="Pasos: 1 Pon tu carta, 2 Lee, 3 Actúa">
+      <li data-paso="1" class="actual" aria-current="step"><button type="button" id="paso-1" class="paso-boton"><span>1</span> Pon tu carta</button></li>
+      <li data-paso="2"><button type="button" id="paso-2" class="paso-boton" disabled><span>2</span> Lee</button></li>
+      <li data-paso="3"><span class="paso-num">3</span> Actúa</li>
+    </ol>
+    <div id="aviso-caso-guardado" aria-live="polite"></div>
     <div id="pantalla-entrada">
     <div class="tarjeta">
       <p class="aviso-legal"><strong>Orientación, no asesoramiento jurídico.</strong> Te ayudamos a entender tu carta. No decidimos por ti. Ante la duda, pregunta al organismo o busca ayuda presencial.</p>
-      <p class="aviso-privacidad">Antes de pegar tu carta, protege tus datos. Elimina o sustituye por [DATO OMITIDO] tu DNI y tu IBAN. Haz lo mismo con expedientes, direcciones y teléfonos. Quita también datos de terceras personas. Nunca pegues contraseñas ni códigos SMS. Tampoco pegues datos bancarios completos.</p>
-      <label for="carta">Pon aquí el texto de tu carta</label>
+      <p class="aviso-privacidad">Antes de pegar tu carta, protege tus datos. Elimina o sustituye por [DATO OMITIDO] tu DNI y tu IBAN. Haz lo mismo con expedientes (el número de tu trámite), direcciones y teléfonos. Si quieres, pulsa «Limpiar mi carta» y lo hacemos por ti. Quita también datos de terceras personas. Nunca pegues contraseñas ni códigos SMS. Tampoco pegues datos bancarios completos.</p>
+      <label for="carta">Pon aquí el texto de tu carta <button type="button" id="btn-ayuda-carta" class="ayuda-contextual" aria-expanded="false" aria-controls="ayuda-carta-linea" aria-label="Ayuda: qué poner en este campo">?</button></label>
+      <p class="meta oculto" id="ayuda-carta-linea">Pega solo el texto de tu carta. Sin contraseñas ni códigos. Luego pulsa «Explícame esta carta».</p>
       <textarea id="carta" rows="6" aria-describedby="ayuda-carta" placeholder="Ejemplo: «Se le requiere para que aporte la documentación…»"></textarea>
       <p class="meta" id="ayuda-carta">Puedes copiar un fragmento. No hace falta que pongas toda la carta. No hacen falta contraseñas, códigos ni datos bancarios.</p>
       <details class="detalle"><summary>¿Cuándo te llegó? Solo si quieres estimar el plazo</summary>
@@ -47,7 +54,9 @@
       <p class="meta" id="ayuda-fecha">Es solo una estimación. No incluye festivos. Si tu carta no dice cómo contar, verás dos posibilidades.</p></details>
       <button type="button" id="btn-traducir" class="btn-grande">Explícame esta carta</button>
       <button type="button" id="btn-pegar" class="secundario">Pegar mi carta</button>
-      <button type="button" id="btn-ejemplo" class="secundario">Cargar una carta de ejemplo</button>
+      <button type="button" id="btn-limpiar" class="secundario">Limpiar mi carta</button>
+      <button type="button" id="btn-deshacer-limpieza" class="secundario oculto">Deshacer limpieza</button>
+      <button type="button" id="btn-ejemplo" class="secundario">Probar con una carta de ejemplo</button>
       <p class="meta">Sin cuenta. Puedes empezar sin enviar tu carta a una inteligencia artificial. <button type="button" id="btn-ejemplo-hero" class="enlace-boton oscuro">Ver un ejemplo</button></p>
       <div class="barra-accesible" role="toolbar" aria-label="Ayudas de lectura">
         <button type="button" id="btn-letra" aria-pressed="false">A+ Letra más grande</button>
@@ -57,13 +66,13 @@
         <button type="button" id="btn-compartir">Compartir por WhatsApp</button>
       </div>
       <div id="estado-entrada" aria-live="polite"></div>
-      <div class="borrar-zona"><button type="button" id="btn-borrar" class="secundario borrar">Borrar todo</button></div>
+      <div class="guardar-zona">
+        <button type="button" id="btn-guardar-caso" class="secundario">Guardar en este dispositivo</button>
+        <button type="button" id="btn-borrar" class="secundario borrar">Borrar todo</button>
+        <p class="meta">Solo se guarda si pulsas «Guardar en este dispositivo». Se guarda solo en tu navegador; si borras datos del navegador, se pierde. Quien use este dispositivo podrá verlo. «Borrar todo» lo elimina.</p>
+      </div>
     </div>
     </div>
-    <ol class="recorrido" id="recorrido" aria-label="Recorrido guiado en dos pantallas">
-      <li data-paso="1" class="actual" aria-current="step"><span>1</span> Paso 1 de 2 · Pon tu carta</li>
-      <li data-paso="2"><span>2</span> Paso 2 de 2 · Lee y actúa</li>
-    </ol>
     <div id="pantalla-resultado" class="oculto">
       <div id="resultado" aria-live="polite"></div>
       <details class="detalle" id="funciones-avanzadas"><summary>¿Cómo funciona por dentro? (opcional)</summary>
@@ -91,7 +100,7 @@
     <div class="comparativa">
       <article class="mini-carta burocraces">
         <h3>Lo que dice la carta</h3>
-        <p>«Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago, se dicta <strong>providencia de apremio</strong>, requiriéndole para que en <strong>10 días hábiles</strong> efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al <strong>embargo</strong>…»</p>
+        <p>«Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago, se dicta <strong>providencia de apremio</strong> (orden de cobro forzoso), requiriéndole para que en <strong>10 días hábiles</strong> efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al <strong>embargo</strong>…»</p>
       </article>
       <div class="flecha" aria-hidden="true">→</div>
       <article class="mini-carta claro">
@@ -111,10 +120,11 @@
     </div>
   </details>
 
+  <p class="meta">¿No sabes por dónde empezar? Mira el <a href="mapa.html">mapa de la burocracia</a>: una página sencilla, sin prisas. Hoy reconocemos 11 tipos de carta por sus palabras clave. Si el tuyo no está, la herramienta lo dice y no inventa.</p>
   <section class="tres-caminos" aria-labelledby="titulo-caminos">
-    <h2 id="titulo-caminos">¿Necesitas otra cosa?</h2>
-    <p>Cuando ya sepas qué dice tu carta, puedes seguir por aquí, sin prisa.</p>
-    <div class="caminos dos">
+    <h2 id="titulo-caminos">Otras opciones, sin prisa</h2>
+    <p>El camino principal es tu carta, arriba. Esto es secundario: úsalo cuando ya sepas qué dice.</p>
+    <div class="caminos dos secundarios">
       <a class="camino" href="#escritos"><strong>Quiero preparar una respuesta</strong><span>Si vienes de explicar tu carta, el tipo de escrito ya viene elegido para ti.</span><span class="sello">Información pendiente de revisión</span><em>Preparar mi respuesta →</em></a>
       <a class="camino" href="#ayudas-seccion"><strong>Quiero saber qué ayuda puedo solicitar</strong><span>Consulta ayudas con su fuente oficial y su fecha de comprobación.</span><span class="sello">Información revisada · Consulta la fuente oficial</span><em>Ver las ayudas →</em></a>
     </div>
@@ -161,6 +171,11 @@
       <button type="button" id="btn-buscar-ayuda" class="secundario">Buscar</button>
       <div id="estado-ayudas" aria-live="polite"></div>
     </div>
+    <div class="tarjeta">
+      <h3>Cómo pedir cita en Servicios Sociales de tu ayuntamiento</h3>
+      <p>No hay una única web para toda España. Cada ayuntamiento organiza sus citas. Busca «Servicios Sociales» en la web oficial de tu ayuntamiento. También puedes llamar al 010 si tu municipio lo tiene. Lleva tu carta y pregunta qué documentos piden. No des contraseñas ni códigos a nadie.</p>
+      <p class="meta">Orientación genérica, sin requisitos inventados. La ficha local de Fuenlabrada sí tiene fuente y fecha comprobadas.</p>
+    </div>
     <div id="ayudas" class="grid"></div>
   </details>
 
@@ -178,7 +193,7 @@
   <details class="seccion-plegable" id="privacidad"><summary><h2 id="titulo-privacidad">¿Cómo funciona por dentro? Privacidad y límites</h2></summary>
     <div class="tarjeta">
       <ul>
-        <li><strong>Sin cuentas, sin analítica, sin cookies de seguimiento.</strong> En modo por reglas, el código de esta página no envía tus textos ni los datos de los formularios a ningún servidor, y no los guarda al cerrar la pestaña. La excepción es BYOK (tu propia clave): si la activas, tu carta se envía a Groq, la empresa configurada. La letra grande y la lectura en voz alta tampoco guardan nada.</li>
+        <li><strong>Sin cuentas, sin analítica, sin cookies de seguimiento.</strong> En modo por reglas, el código de esta página no envía tus textos ni los datos de los formularios a ningún servidor, y no los guarda salvo que pulses «Guardar en este dispositivo»: entonces tu caso queda solo en ese dispositivo, podrá verlo quien lo use, y «Borrar todo» lo elimina. La excepción es BYOK (tu propia clave): si la activas, tu carta se envía a Groq, la empresa configurada. La letra grande y la lectura en voz alta tampoco guardan nada.</li>
         <li><strong>Compartir nunca incluye tu carta.</strong> El botón de WhatsApp solo comparte un texto genérico sobre la herramienta, sin el contenido ni el resultado de tu carta. Revísalo antes de enviar, como siempre.</li>
         <li><strong>Pero no prometemos «privacidad absoluta».</strong> Cargar esta página conecta con el servidor que la aloja (como cualquier web, puede registrar tu IP y la visita). El código publicado permite revisar cómo funciona la herramienta y comprobar qué datos procesa; eso no garantiza por sí solo la privacidad. El alojamiento y las dependencias externas pueden tener sus propios tratamientos de datos.</li>
         <li><strong>Dependencias externas:</strong> solo si confirmas la IA local (inteligencia artificial en tu navegador) se descarga un programa de terceros. Ese programa se llama WebLLM. Llega desde <code>esm.run</code>, una página de descargas. También se descarga un modelo desde sus servidores; esos servidores verán tu conexión y el modelo puede quedar en la caché de tu navegador. Tu carta no se envía por el código de esta página, pero ese código de terceros se ejecuta en tu navegador: por eso la IA es experimental y opcional.</li>
@@ -192,17 +207,26 @@
       </ul>
     </div>
   </details>
+<details class="seccion-plegable" id="contribuir"><summary><h2>Cómo contribuir y reportar errores</h2></summary>
+    <p>¿Ves un error? Cuéntanoslo cuando haya contacto publicado. Hoy el contacto está pendiente de decidir, así que no hay correo que darte sin inventarlo.</p>
+    <ol>
+      <li>Propón mejoras con fuente oficial y fecha de comprobación.</li>
+      <li>No envíes cartas con datos personales de nadie.</li>
+      <li>Cada ficha nueva se revisa antes de publicarse.</li>
+    </ol>
+    <p>Licencia: pendiente de decidir. Mientras tanto, no des por concedido ningún permiso de reutilización.</p>
+  </details>
 </main>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.7 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
-  <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia de reutilización y contacto: pendientes de decisión de Óscar; mientras tanto no des por concedido ningún permiso de reutilización.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.6.0 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia: pendiente de decidir. Contacto: pendiente de decidir. Última revisión de esta página: 30/12/2026. Mientras tanto no des por concedido ningún permiso de reutilización.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>
-<script src="datos/datos.js"></script>
-<script src="datos/esquema.js"></script>
-<script src="assets/provider.js"></script>
-<script src="assets/vista.js"></script>
-<script src="assets/render.js"></script>
-<script src="assets/app.js"></script>
+<script src="datos/datos.js?v=0.6.0"></script>
+<script src="datos/esquema.js?v=0.6.0"></script>
+<script src="assets/provider.js?v=0.6.0"></script>
+<script src="assets/vista.js?v=0.6.0"></script>
+<script src="assets/render.js?v=0.6.0"></script>
+<script src="assets/app.js?v=0.6.0"></script>
 </body>
 </html>
