@@ -1,4 +1,4 @@
-# Guion de pruebas manuales en iPhone — Burocracia Cero v0.4.4
+# Guion de pruebas manuales en iPhone — Burocracia Cero v0.5.0
 
 Guion de solo lectura y observación para probar la web publicada
 (<https://prismanews.github.io/burocracia-cero/>) en iPhone con Safari,
@@ -7,7 +7,7 @@ pegados. No modifica el repositorio ni altera el bloqueo jurídico de las
 seis plantillas.
 
 Objetivo: verificar el comportamiento real en iOS frente a las fronteras
-de v0.4.4 — reglas como vía principal, privacidad honesta,
+de v0.5.0 — reglas como vía principal, privacidad honesta,
 `endpointSeguro()` en `assets/provider.js` y propagación de
 `truncada`/`finishReason` con aviso visible en `assets/app.js`.
 
@@ -21,15 +21,15 @@ de v0.4.4 — reglas como vía principal, privacidad honesta,
   presupuesto mínimo. El proveedor BYOK actual es Groq
   (`api.groq.com`); una clave de otro proveedor debe dar error claro.
 - **Registro:** anotar en cada bloque **OK**, **FALLO** o **PARCIAL**, la
-  versión/fecha visible en el pie (beta pública ciudadana v0.4.4,
+  versión/fecha visible en el pie (beta pública ciudadana v0.5.0,
   30/12/2026) y cualquier mensaje de error, sin copiar secretos.
 
 ## Matriz de pruebas
 
 | Bloque | Acción en Safari (iPhone) | Qué comprobar | Criterio de fallo / alerta |
 | --- | --- | --- | --- |
-| 1. Portapapeles | Copiar el texto sintético; pulsar «Pegar mi carta» y después «Borrar todo». | El texto entra limpio, sin saltos rotos. «Borrar todo» limpia carta, fecha, clave BYOK, modo IA, campos de plantilla, borrador y buscador, sin rastro visible. | Queda texto tras borrar, o el pegado/teclado se bloquea en iOS. |
-| 2. Voz (TTS) | Traducir por reglas y pulsar «Escuchar la explicación» (antes de traducir debe decir «Escuchar presentación»). | Locución en español; letra grande o contraste alto no cortan ni desincronizan el control. | Silencio prolongado sin aviso, caída de pestaña o bloqueo de la interfaz. |
+| 1. Portapapeles | Copiar el texto sintético; pulsar «Vamos a entender tu carta» y después «Borrar todo». | El texto entra limpio, sin saltos rotos. «Borrar todo» limpia carta, fecha, clave BYOK, modo IA, campos de plantilla, borrador y buscador, sin rastro visible. | Queda texto tras borrar, o el pegado/teclado se bloquea en iOS. |
+| 2. Voz (TTS) | Pulsar «Explícame esta carta» y después «Escuchar en voz alta». | Locución en español; letra grande o contraste alto no cortan ni desincronizan el control. | Silencio prolongado sin aviso, caída de pestaña o bloqueo de la interfaz. |
 | 3. WhatsApp | Pulsar «Compartir por WhatsApp» tras traducir la carta de prueba. | Se abre la hoja/app con texto genérico de la herramienta, sin el cuerpo de la carta ni el resumen. | El mensaje incluye texto pegado o la interpretación de la carta. |
 | 4. Calendario (.ics) | Introducir fecha de notificación de prueba y generar/descargar el `.ics`. | iOS ofrece vista previa o guardar el evento, con aviso orientativo (sin festivos) y respeto del día siguiente o de la ambigüedad de modalidad. | Descarga corrupta, fecha invertida o ausencia de advertencia de cómputo. |
 | 5. BYOK | Elegir modo BYOK; probar primero endpoints inválidos (`http://`, `localhost`, IP literal) y luego el válido con clave de prueba. | Rechaza endpoints no HTTPS o no públicos sin volcar el cuerpo de error; la clave no persiste tras cerrar la pestaña; si la respuesta se corta (`finish_reason: "length"`), aparece el aviso visible de respuesta truncada. | Acepta `http://` o IP, expone clave o cuerpo bruto, u oculta el truncamiento como explicación cerrada. |
@@ -52,16 +52,16 @@ de v0.4.4 — reglas como vía principal, privacidad honesta,
 ## Plantilla de acta (copiar y rellenar)
 
 ```markdown
-# Acta de pruebas manuales — iPhone (v0.4.4)
+# Acta de pruebas manuales — iPhone (v0.5.0)
 
 Fecha / hora: YYYY-MM-DD HH:MM
 Origen probado: https://prismanews.github.io/burocracia-cero/
-Pie visible: beta pública ciudadana v0.4.4 (30/12/2026)
+Pie visible: beta pública ciudadana v0.5.0 (30/12/2026)
 Dispositivo / navegador: iPhone · iOS X.Y · Safari (pestaña privada: sí/no)
 Persona revisora: <rol o inicial>
 Datos de prueba: texto sintético sin DNI, IBAN, teléfono ni expediente real.
 
-| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.4.4? |
+| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.5.0? |
 | --- | --- | --- | --- |
 | Portapapeles |  | Pegado limpio; «Borrar todo» vacía la vista sin rastro. |  |
 | Voz (TTS) |  | Locución activa; sin corte con letra grande o contraste alto. |  |
