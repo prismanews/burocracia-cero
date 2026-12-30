@@ -184,3 +184,5 @@ validador editorial sigue saliendo con código 1 y 6 errores.
    comprobación, versión e historial coherentes con autor. El
    validador hace cumplir todo eso sin levantar el bloqueo jurídico.
 5. **Pruebas**: 241 comprobaciones (`node pruebas/pruebas.js`).
+
+Sitio publicado con GitHub Pages desde la rama `main`: https://prismanews.github.io/burocracia-cero/
