@@ -75,6 +75,7 @@ function renderizarCatalogoPublico(modelos, contenedor) {
     else pFuente.appendChild(el(doc, "span", "no consta enlace válido en la ficha"));
     art.appendChild(pFuente);
     if (v.textoCaducidadLegal) art.appendChild(el(doc, "p", v.textoCaducidadLegal, "meta"));
+    if (f.controlEditorialEtiqueta) art.appendChild(el(doc, "p", f.controlEditorialEtiqueta, "meta"));
     if (f.responsableRevision)
       art.appendChild(el(doc, "p", "Responsable: " + f.responsableRevision, "meta"));
     art.appendChild(el(doc, "p", (f.requisitosEtiqueta || "Requisitos") + ":", "meta"));

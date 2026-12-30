@@ -301,7 +301,7 @@ function generarICS(fechaLimite,titulo){
 /* Compartir: texto genérico de la herramienta. Nunca incluye la carta,
    el resultado, importes ni organismos detectados. */
 function textoCompartir(url){
-  return "¿Te ha llegado una carta oficial que no entiendes? Burocracia Cero te la explica en español claro: qué te piden, qué plazo tienes y qué puedes hacer. Gratis y sin cuenta."+(url?" "+url:"");
+  return "¿Te ha llegado una carta oficial que no entiendes? Burocracia Cero te la explica en español claro: qué te piden, qué plazo menciona y qué puedes hacer. Gratis y sin cuenta."+(url?" "+url:"");
 }
 function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
 
@@ -360,7 +360,7 @@ function marcarPaso(n){
   });
 }
 $("btn-escuchar-pagina").addEventListener("click",e=>{
-  hablar(textoParaEscuchar||"Burocracia Cero. Si te ha llegado una carta oficial que no entiendes, pégala en esta página y te la explicamos en español claro: qué te piden, qué plazo tienes y qué puedes hacer. Es gratis, sin cuenta, y tu carta se analiza en tu propio dispositivo. Es una orientación, no asesoramiento jurídico.",e.currentTarget);
+  hablar(textoParaEscuchar||"Burocracia Cero. Si te ha llegado una carta oficial que no entiendes, pégala en esta página y te la explicamos en español claro: qué te piden, qué plazo menciona y qué puedes hacer. Es gratis, sin cuenta, y tu carta se analiza en tu propio dispositivo. Es una orientación, no asesoramiento jurídico.",e.currentTarget);
 });
 $("btn-compartir").addEventListener("click",compartirWhatsApp);
 const btnPie=$("btn-compartir-pie"); if(btnPie) btnPie.addEventListener("click",compartirWhatsApp);
@@ -387,7 +387,7 @@ $("btn-traducir").addEventListener("click",()=>{
     return "<li><strong>"+p.cantidad+" "+esc(p.etiquetaModalidad)+"</strong>"+limite+
       (p.fragmento?'<br><span class="meta">En el texto: «'+esc(p.fragmento)+'»</span>':"")+"</li>";
   }).join(""):"";
-  ultimoResultado=r; marcarPaso(3);
+  ultimoResultado=r; marcarPaso(3); $("btn-escuchar-pagina").textContent="🔊 Escuchar explicación";
   const fechaImportante=r.fechaLimite
     ? formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (hace "+Math.abs(r.diasRestantes)+" días según el cálculo orientativo)":r.diasRestantes===0?" (hoy, según el cálculo orientativo)":" (quedan "+r.diasRestantes+" días, cálculo orientativo)"):"")
     : (r.plazos.length?"La carta menciona plazo ("+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"), pero sin la fecha en que te llegó no se puede estimar el día límite.":"No se ha detectado una fecha límite escrita. Búscala en la carta: suele decir «en el plazo de…».");
@@ -443,9 +443,15 @@ $("btn-traducir").addEventListener("click",()=>{
   const titulo=$("resultado-titulo"); if(titulo) titulo.focus();
 });
 $("btn-borrar").addEventListener("click",()=>{
-  $("carta").value="";$("fecha-notificacion").value="";marcarPaso(1);
-  $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  estado($("resultado"),"Texto borrado de esta pestaña.","ok");$("carta").focus();
+  $("carta").value="";$("fecha-notificacion").value="";$("clave-byok").value="";
+  $("modo-ia").value="rules";$("zona-byok").classList.add("oculto");iaConfirmada=false;
+  document.querySelectorAll("#campos input,#campos textarea").forEach(c=>c.value="");
+  $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
+  $("busca-ayuda").value="";marcarPaso(1);
+  $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";
+  $("btn-escuchar-pagina").textContent="🔊 Escuchar presentación";
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  estado($("resultado"),"Todo borrado de esta pestaña: carta, clave, formularios y borrador.","ok");$("carta").focus();
 });
 function cargarEjemplo(traducir){
   $("carta").value="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
@@ -470,7 +476,7 @@ $("btn-ia").addEventListener("click",async()=>{
   if(modo!=="rules"&&!iaConfirmada){
     const detalle=modo==="local"
       ?"Se descargará código de terceros (WebLLM desde esm.run) y un modelo desde sus repositorios/CDN; esos servidores verán tu conexión y el modelo puede quedar en caché. Puede ocupar cientos de MB y fallar en iPhone."
-      :"El texto de tu carta se enviará al proveedor de tu clave API. Tu clave solo vive en esta pestaña y no se guarda.";
+      :"El texto de tu carta se enviará a Groq (api.groq.com), el proveedor configurado; una clave de otro proveedor no servirá. Tu clave solo vive en esta pestaña y no se guarda.";
     salida.innerHTML='<div class="aviso" role="alert"><strong>Antes de seguir:</strong><ul><li>'+esc(detalle)+'</li><li>La IA solo explica: nunca inventa derechos ni plazos ni sustituye la fuente oficial. Su respuesta es un borrador asistido.</li><li>La herramienta funciona igual sin IA.</li></ul><button type="button" id="btn-ia-confirmar">Entiendo, continuar</button> <button type="button" id="btn-ia-cancelar" class="secundario">Cancelar</button></div>';
     $("btn-ia-cancelar").addEventListener("click",()=>{salida.innerHTML="";estado(salida,"Cancelado. No se ha descargado ni enviado nada.","ok");});
     $("btn-ia-confirmar").addEventListener("click",()=>{iaConfirmada=true;$("btn-ia").click();});
@@ -490,9 +496,11 @@ $("btn-ia").addEventListener("click",async()=>{
 
 /* --- Generador de escritos (borradores, no documentos listos) --- */
 const sel=$("plantilla");
+const opcionInicial=document.createElement("option");opcionInicial.value="";opcionInicial.textContent="Elige un escrito";sel.appendChild(opcionInicial);
 D.plantillas.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.titulo;sel.appendChild(o);});
 function pintarCampos(){
   const p=D.plantillas.find(x=>x.id===sel.value);
+  if(!p){$("plantilla-info").innerHTML="<p>Elige un tipo de escrito para ver cuándo usarlo, sus avisos y sus campos.</p>";$("campos").innerHTML="";estado($("estado-escrito"),"","");return;}
   $("plantilla-info").innerHTML=
     "<p><strong>Cuándo:</strong> "+esc(p.cuando)+"</p>"+
     '<p class="aviso"><strong>Aviso de esta plantilla:</strong> '+esc(p.aviso)+"</p>"+
@@ -521,6 +529,7 @@ function huecosSinCompletar(){
 }
 $("btn-generar").addEventListener("click",()=>{
   const p=D.plantillas.find(x=>x.id===sel.value);
+  if(!p){estado($("estado-escrito"),"Elige primero un tipo de escrito.","error");sel.focus();return;}
   let texto=p.cuerpo; const vacios=[];
   p.campos.forEach(([id,et])=>{
     const v=$("campo-"+id).value.trim();
@@ -575,16 +584,27 @@ function pintarAyudas(lista,mensaje){
 }
 const verificadas=window.BC_ESQUEMA?D.ayudas.filter(a=>window.BC_ESQUEMA.ayudaVisible(a)):[];
 pintarAyudas(verificadas);
-$("btn-buscar-ayuda").addEventListener("click",()=>{
+function buscarAyudas(){
   const q=normaliza($("busca-ayuda").value.trim());
-  const lista=verificadas.filter(a=>!q||normaliza(a.titulo+" "+a.descripcion+" "+a.claves.join(" ")).includes(q));
+  const lista=verificadas.filter(a=>!q||normaliza([a.id,a.titulo,a.descripcion,a.categoria,a.organismo,a.canalTramite,(a.claves||[]).join(" "),(a.requisitos||[]).map(r=>typeof r==="string"?r:(r&&r.texto)||"").join(" ")].join(" ")).includes(q));
   pintarAyudas(lista,q?lista.length+" ayuda(s) vigente(s) verificada(s) para «"+$("busca-ayuda").value.trim()+"».":"Mostrando todas las ayudas verificadas.");
-});
+}
+$("btn-buscar-ayuda").addEventListener("click",buscarAyudas);
+$("busca-ayuda").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();buscarAyudas();}});
 $("btn-cuestionario").addEventListener("click",()=>{
   const situacion=$("q-situacion").value;
   const lista=verificadas.filter(a=>a.claves.some(k=>situacion.includes(k))||situacion==="todo");
   pintarAyudas(lista,lista.length+" ayuda(s) vigente(s) verificada(s) según tu situación. Comprueba requisitos en la fuente oficial: aparecer aquí no garantiza tener derecho.");
   $("ayudas").scrollIntoView({behavior:"smooth"});
 });
+/* Casos frecuentes: cada uno lleva a su módulo, no son adorno. */
+document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("click",()=>{
+  const caso=btn.dataset.caso;
+  if(caso==="ejemplo"){cargarEjemplo(true);return;}
+  if(caso==="traductor"){document.getElementById("traductor").scrollIntoView({behavior:"smooth"});$("carta").focus();return;}
+  if(caso==="bono-social"){$("busca-ayuda").value="bono social";buscarAyudas();document.getElementById("ayudas-seccion").scrollIntoView({behavior:"smooth"});return;}
+  sel.value=caso;pintarCampos();document.getElementById("escritos").scrollIntoView({behavior:"smooth"});sel.focus();
+}));
+
 }
 if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,generarICS,textoCompartir,enlaceWhatsApp};

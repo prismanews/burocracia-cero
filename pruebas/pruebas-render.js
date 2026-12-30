@@ -44,6 +44,11 @@ module.exports = function pruebasRender() {
   const ficha = D.ayudas[0];
   const aprobada = vista.construirModeloVistaFicha(ficha, FECHAS);
   ok(aprobada.vista.bucket === "catalogo_activo", "render: ficha real aprobada -> catálogo activo");
+  const pubFecha = nuevoContenedor();
+  render.renderizarCatalogoPublico([aprobada], pubFecha);
+  ok(pubFecha.textContent.includes("verificado el 2026-12-30") &&
+     pubFecha.textContent.includes("próxima revisión 2027-01-26"),
+     "render: fecha de comprobación y próxima revisión visibles");
   ok(Object.isFrozen(aprobada) && Object.isFrozen(aprobada.vista),
     "render: modelo de vista inmutable");
 

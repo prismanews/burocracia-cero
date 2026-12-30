@@ -580,5 +580,23 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes("datos/esquema.js") && html.includes("assets/provider.js"), "esquema y provider cargados");
   const fs2 = require("fs"), path2 = require("path");
   ok(fs2.existsSync(path2.join(__dirname, "..", "CONTRIBUTING.md")), "checklist PR presente");
+  /* Cierre pre-beta: textos y coherencia con la publicación. */
+  ok(!html.includes("sin publicar") && html.includes("Beta pública ciudadana"),
+     "pre-beta: pie coherente con publicación");
+  ok(!html.includes("qué plazo tienes") && !html.includes("en 10 segundos") &&
+     !html.includes("Plantillas abiertas"),
+     "pre-beta: promesas de plazo/tiempo rebajadas");
+  ok(html.includes("Groq") && html.includes("solo se envía si activas BYOK") &&
+     !html.includes("la garantiza que el código es abierto"),
+     "pre-beta: privacidad BYOK matizada y proveedor nombrado");
+  ok(html.includes("Licencia de reutilización y contacto: pendientes de decisión de Óscar") &&
+     html.includes("github.com/prismanews/burocracia-cero"),
+     "pre-beta: repo enlazado, licencia/contacto sin inventar");
+  ok(html.includes("<noscript>") && html.includes('data-caso="bono-social"') &&
+     html.includes("Escuchar presentación"),
+     "pre-beta: noscript, casos accionables, escuchar presentación");
+  ok(appJs.includes("Elige un escrito") && appJs.includes("clave-byok\").value=\"\"") &&
+     appJs.includes('e.key==="Enter"'),
+     "pre-beta: selector sin preselección, borrar todo, Enter en buscador");
   console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.4.4)");
 })();
