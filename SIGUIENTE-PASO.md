@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 30/12/2026, noche. Versión: v0.6.4 (ficha de orientación ciudadana imprimible).
+Actualizado: 30/12/2026, noche. Versión: v0.6.5 (ficha imprimible con contexto mínimo).
 
 ## En una frase
 
@@ -20,6 +20,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): sobrio con un golpe visual. Papel cálido, verde botella en títulos, botón principal naranja teja con texto oscuro (AA), sello «0» junto a la marca y tipografía del sistema sin descargar fuentes de terceros. Fraunces/Atkinson autoalojadas quedan como mejora si Óscar sube los woff2.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
 - v0.6.0 (30/12/2026): bloques 1–5 de uso real; 349 comprobaciones; tipos futuros solo estructura pendiente de revisión en `TIPOS-CARTA.md`; prueba con 5–10 personas reales pendiente.
+- v0.6.5 (30/12/2026): ficha con contexto mínimo (organismo, fecha de la carta si consta, catálogo y fecha de generación, sin hash), ausencia adaptada a cada campo, A4 con márgenes y papel sin botones ni navegación; 366 comprobaciones.
 - v0.6.4 (30/12/2026): «Llévate tu carta explicada», ficha imprimible/PDF generada en local, sin texto original ni importes, seis secciones y solo la ficha en impresión; 362 comprobaciones.
 - v0.6.3 (30/12/2026): semáforo rojo reencuadrado («Esta carta es seria: busca ayuda presencial», riesgo del apremio, no duda de la herramienta), ejemplo etiquetado «Esto es un ejemplo de prueba», título del resultado AA en oscuro y barra de pasos sin recorte en 390px/letra grande; 357 comprobaciones.
 - v0.6.2 (30/12/2026): pie en oscuro corregido tras captura iPhone de Óscar; token `--color-on-primary-dark`, ratios AA en `CONTRAST.md`, auditoría de superficies oscuras y 352 comprobaciones.
@@ -37,7 +38,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 362 comprobaciones OK (v0.6.4), y el validador editorial bloquea
+  estructural OK, 366 comprobaciones OK (v0.6.5), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir

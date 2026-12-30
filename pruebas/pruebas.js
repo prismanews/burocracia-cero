@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, fichaOrientacion, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, fichaOrientacion, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.4", "datos v0.6.4");
+ok(D.version === "0.6.5", "datos v0.6.5");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.4") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.5") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.4")&&
-     html.includes("assets/estilo.css?v=0.6.4")&&html.includes("assets/app.js?v=0.6.4")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.4"),
+     html.includes("Beta pública ciudadana v0.6.5")&&
+     html.includes("assets/estilo.css?v=0.6.5")&&html.includes("assets/app.js?v=0.6.5")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.5"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1001,5 +1001,35 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes('document.body.classList.add("imprimir-ficha")')&&
      appJs2.includes('document.body.classList.remove("imprimir-ficha")'),
      "v0.6.4: impresión solo de la ficha, letra grande y blanco y negro");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.4)");
+
+  /* v0.6.5: impresión nativa, ausencia adaptada y contexto mínimo */
+  ok(appJs2.includes("window.print()")&&cssFicha.includes("@media print")&&
+     cssFicha.includes("@page{size:A4;margin:18mm 16mm}")&&
+     cssFicha.includes("body.imprimir-ficha button,body.imprimir-ficha nav")&&
+     !/jspdf|html2pdf|pdfmake/i.test(appJs2+html),
+     "v0.6.5: impresión nativa A4 con márgenes, sin librerías PDF ni botones/navegación en papel");
+  const fichaSin=fichaOrientacion(analizar("Carta rara sin organismo, sin plazo y sin enlace. Fecha de nacimiento: 3 de mayo de 1980. Notificada el 20 de diciembre de 2026.",null,"2026-12-30"),{fecha:"2026-12-30"});
+  ok(fichaSin.contexto[0].includes("Organismo remitente: no identificado en el texto analizado")&&
+     fichaSin.contexto[1].includes("Fecha de la carta: no identificada en el texto analizado")&&
+     fichaSin.contexto[2]==="Catálogo consultado: v"+VERSION_BC+" · Ficha generada: 30 de diciembre de 2026"&&
+     fichaSin.secciones[3].texto.includes("No se ha identificado un plazo en el texto analizado")&&
+     fichaSin.secciones[5].texto.includes("Enlace oficial: no consta en el texto analizado")&&
+     fichaSin.secciones.every(x=>x.texto.trim().length>0)&&
+     !/hash|sha-?256/i.test(fichaSin.texto),
+     "v0.6.5: ausencia adaptada a cada campo, nunca en blanco, catálogo+fecha y sin hash");
+  const cartaConContexto="AGENCIA TRIBUTARIA. Fecha: 12 de diciembre de 2026. Providencia de apremio. Pague en el plazo de 10 días hábiles. Información: https://sede.agenciatributaria.gob.es/Sede/inicio.html?caso=12345";
+  const fichaCon=fichaOrientacion(analizar(cartaConContexto,null,"2026-12-30"),{fecha:"2026-12-30"});
+  ok(fichaCon.contexto[0]==="Organismo remitente: Hacienda / Agencia Tributaria"&&
+     fichaCon.contexto[1]==="Fecha de la carta: 12 de diciembre de 2026"&&
+     fichaCon.texto.includes("Enlace oficial que consta en tu carta: https://sede.agenciatributaria.gob.es/Sede/inicio.html")&&
+     !fichaCon.texto.includes("caso=12345")&&appJs2.includes('class="ficha-contexto"'),
+     "v0.6.5: contexto con organismo, fecha de la carta y enlace oficial sin parámetros del caso");
+  ok(extraerFechaCarta("Fuenlabrada, a 5 de diciembre de 2026\nRequerimiento")&&
+     iso(extraerFechaCarta("Fecha: 05/12/2026. Requerimiento"))==="2026-12-05"&&
+     extraerFechaCarta("Notificada el 20 de diciembre de 2026. Plazo de 10 días.")===null&&
+     extraerFechaCarta("Fecha de nacimiento: 3 de mayo de 1980")===null&&
+     extraerFechaCarta("Comparecer el 15 de enero de 2027")===null&&
+     extraerEnlaceOficial("Visite https://ejemplo.com/ayuda")===null,
+     "v0.6.5: fecha de la carta solo si consta como documento; enlace solo oficial, nada por deducción");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.5)");
 })();

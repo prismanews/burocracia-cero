@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.4
+# Burocracia Cero — v0.6.5
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (362 comprobaciones en v0.6.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (366 comprobaciones en v0.6.5; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -381,3 +381,17 @@ qué verificar y dónde comprobarlo), fecha y versión, y pie orientativo.
 Por defecto no incluye el texto original, nombres, DNI ni importes.
 Si viene del ejemplo, se etiqueta como ejemplo de prueba. Sin sello de
 caso resuelto ni puntuación de fiabilidad. 362 comprobaciones.
+
+## Cambios v0.6.4 → v0.6.5 (ficha redonda, 2026-12-30)
+
+Impresión nativa confirmada: `@media print` en `assets/estilo.css` y
+`window.print()`, sin librerías de PDF. A4 con márgenes de 18×16 mm;
+en papel solo sale la ficha, sin botones ni navegación. Bloque de
+contexto mínimo arriba: organismo remitente, fecha de la carta (solo
+si consta como fecha del documento, nunca deducida de notificación,
+nacimiento o plazo) y «Catálogo consultado: v0.6.5 · Ficha generada:
+fecha», sin hash para el ciudadano. Lo que no consta se dice con texto
+adaptado a cada campo (plazo, organismo, fecha, enlace oficial): nunca
+en blanco ni rellenado por deducción. Enlace oficial solo si consta en
+el texto y es de dominio oficial, sin parámetros del caso.
+366 comprobaciones.
