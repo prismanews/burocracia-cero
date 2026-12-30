@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.1 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.2 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -482,7 +482,7 @@ $("btn-traducir").addEventListener("click",()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   });
   mostrarPantalla(2);
-  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
+  document.getElementById("pantalla-resultado").scrollIntoView({behavior:"smooth",block:"start"});
   const titulo=$("resultado-titulo"); if(titulo) titulo.focus({preventScroll:true});
 });
 $("btn-borrar").addEventListener("click",()=>{
@@ -497,15 +497,23 @@ $("btn-borrar").addEventListener("click",()=>{
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   estado($("estado-entrada"),"Todo borrado de esta pestaña: carta, clave, formularios y borrador.","ok");$("carta").focus();
 });
+function verEjemplo(){
+  const seccion=abrirSeccion("ejemplo-seccion");
+  seccion.scrollIntoView({behavior:"smooth",block:"start"});
+  $("titulo-ejemplo").focus({preventScroll:true});
+}
 function cargarEjemplo(traducir){
   $("carta").value="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
   mostrarPantalla(1);
-  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
   if(traducir){$("btn-traducir").click();}
-  else{estado($("estado-entrada"),"Ejemplo cargado. Pulsa «Explícame esta carta» para ver la explicación.","ok");}
+  else{
+    estado($("estado-entrada"),"Ejemplo cargado en la caja de arriba. Pulsa «Explícame esta carta» para ver la explicación.","ok");
+    $("btn-traducir").scrollIntoView({behavior:"smooth",block:"center"});
+    $("btn-traducir").focus({preventScroll:true});
+  }
 }
 $("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
-$("btn-ejemplo-hero").addEventListener("click",()=>cargarEjemplo(true));
+$("btn-ejemplo-hero").addEventListener("click",verEjemplo);
 $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
 
 /* --- Explicación asistida: provider rules/byok/local desacoplado.

@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.1
+# Burocracia Cero — v0.5.2
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (291 comprobaciones en v0.5.1; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (294 comprobaciones en v0.5.2; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -194,3 +194,16 @@ Calma fuera, trazabilidad dentro. La carta manda, no el menú: primera pantalla 
 ## Cambios v0.5.0 → v0.5.1 (dos pantallas, menos scroll, 2026-12-30)
 
 A petición de Óscar tras probarla en el móvil («algo complicado con tanto scroll»): reducir el desplazamiento, no la información. El recorrido pasa a dos pantallas —Paso 1 de 2: pon tu carta (aviso de privacidad con [DATO OMITIDO] visible antes de pegar, caja y «Explícame esta carta»); Paso 2 de 2: lee y actúa (resultado compacto: en pocas palabras / ¿qué tienes que hacer? / plazo siempre visible, nunca en un desplegable; acciones juntas Copiar resumen, Escuchar, Guardar recordatorio, Preparar una respuesta; «Borrar texto y resultado» separado y con confirmación; «← Volver a mi carta» sin perder el texto)—. Lo secundario (qué conviene comprobar, lista paso a paso, trazabilidad, glosario, opciones avanzadas) va plegado, y las secciones de ejemplo, escritos, ayudas, principios y privacidad se abren con un toque (los enlaces internos las despliegan solos). Cabecera y barra de lectura más compactas. Sin cambios en reglas, plazos, datos de ayudas, historial ni en el bloqueo jurídico de las seis plantillas. 291 comprobaciones.
+
+## Cambios v0.5.1 → v0.5.2 (tipografía coherente y ejemplo claro, 2026-12-30)
+
+Tras la prueba de Óscar («se ve raro, con mucha diferencia en los tamaños de
+letra y saltos; cuando quieres un ejemplo no sé si te lleva al sitio
+correcto»): una sola escala tipográfica en `em` sobre el cuerpo (18 px), para
+que «Letra más grande» escale la página entera y ningún texto principal quede
+más pequeño que el cuerpo (antes el subtítulo y el resultado medían menos que
+el texto normal, porque mezclaban `rem` con un cuerpo mayor). Y el ejemplo
+ahora hace lo que dice: «Ver un ejemplo» en la portada abre y lleva a la
+sección del ejemplo antes/después; «Explicar este ejemplo» lo traduce y
+aterriza en el resultado; «Cargar una carta de ejemplo» lo deja en la caja y
+señala el botón de explicar. 294 comprobaciones.

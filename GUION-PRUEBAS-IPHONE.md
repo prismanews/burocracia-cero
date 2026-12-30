@@ -1,4 +1,4 @@
-# Guion de pruebas manuales en iPhone — Burocracia Cero v0.5.1
+# Guion de pruebas manuales en iPhone — Burocracia Cero v0.5.2
 
 Guion de solo lectura y observación para probar la web publicada
 (<https://prismanews.github.io/burocracia-cero/>) en iPhone con Safari,
@@ -7,7 +7,7 @@ pegados. No modifica el repositorio ni altera el bloqueo jurídico de las
 seis plantillas.
 
 Objetivo: verificar el comportamiento real en iOS frente a las fronteras
-de v0.5.1 — reglas como vía principal, privacidad honesta,
+de v0.5.2 — reglas como vía principal, privacidad honesta,
 `endpointSeguro()` en `assets/provider.js` y propagación de
 `truncada`/`finishReason` con aviso visible en `assets/app.js`.
 
@@ -21,7 +21,7 @@ de v0.5.1 — reglas como vía principal, privacidad honesta,
   presupuesto mínimo. El proveedor BYOK actual es Groq
   (`api.groq.com`); una clave de otro proveedor debe dar error claro.
 - **Registro:** anotar en cada bloque **OK**, **FALLO** o **PARCIAL**, la
-  versión/fecha visible en el pie (beta pública ciudadana v0.5.1,
+  versión/fecha visible en el pie (beta pública ciudadana v0.5.2,
   30/12/2026) y cualquier mensaje de error, sin copiar secretos.
 
 ## Matriz de pruebas
@@ -52,16 +52,16 @@ de v0.5.1 — reglas como vía principal, privacidad honesta,
 ## Plantilla de acta (copiar y rellenar)
 
 ```markdown
-# Acta de pruebas manuales — iPhone (v0.5.1)
+# Acta de pruebas manuales — iPhone (v0.5.2)
 
 Fecha / hora: YYYY-MM-DD HH:MM
 Origen probado: https://prismanews.github.io/burocracia-cero/
-Pie visible: beta pública ciudadana v0.5.1 (30/12/2026)
+Pie visible: beta pública ciudadana v0.5.2 (30/12/2026)
 Dispositivo / navegador: iPhone · iOS X.Y · Safari (pestaña privada: sí/no)
 Persona revisora: <rol o inicial>
 Datos de prueba: texto sintético sin DNI, IBAN, teléfono ni expediente real.
 
-| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.5.1? |
+| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.5.2? |
 | --- | --- | --- | --- |
 | Portapapeles |  | Pegado limpio; «Borrar todo» vacía la vista sin rastro. |  |
 | Voz (TTS) |  | Locución activa; sin corte con letra grande o contraste alto. |  |

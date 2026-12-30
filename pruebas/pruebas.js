@@ -1,5 +1,5 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.1 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.2 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.1", "datos v0.5.1");
+ok(D.version === "0.5.2", "datos v0.5.2");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -605,7 +605,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.indexOf("BYOK") > html.indexOf('id="btn-traducir"') &&
      !html.slice(0, html.indexOf('id="traductor"')).includes("BYOK"),
      "v0.5: nada técnico antes del recorrido");
-  ok(html.includes("Explícame esta carta") && html.includes("Probar con una carta de ejemplo") &&
+  ok(html.includes("Explícame esta carta") && html.includes("Cargar una carta de ejemplo") &&
      html.includes("Información pendiente de revisión") && html.includes("Consulta la fuente oficial"),
      "v0.5: verbos humanos y sellos precisos");
   const appJs2 = fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
@@ -633,5 +633,16 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.1: resultado compacto, plazo visible, borrar con confirmación");
   ok(appJs2.indexOf("plazo-bloque") < appJs2.indexOf("Qué conviene comprobar y dónde"),
      "v0.5.1: el plazo nunca va dentro de un desplegable");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.1)");
+  /* v0.5.2 tipografía coherente y ejemplo con destino claro */
+  const css = fs.readFileSync(path.join(__dirname,"..","assets","estilo.css"),"utf8");
+  ok(css.includes("v0.5.2: una sola escala tipográfica") && css.includes("body{font-size:18px") &&
+     css.includes(".hero-sub{font-size:1.15em") && css.includes(".meta{font-size:.9em"),
+     "v0.5.2: escala tipográfica única en em, letra grande escala todo");
+  ok(appJs2.includes('abrirSeccion("ejemplo-seccion")') &&
+     appJs2.includes('$("btn-ejemplo-hero").addEventListener("click",verEjemplo)') &&
+     html.includes(">Ver un ejemplo<") && html.includes(">Explicar este ejemplo<"),
+     "v0.5.2: Ver un ejemplo lleva al ejemplo, Explicar lo traduce");
+  ok(appJs2.includes('getElementById("pantalla-resultado").scrollIntoView'),
+     "v0.5.2: el resultado aterriza en el resultado, no arriba del todo");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.2)");
 })();

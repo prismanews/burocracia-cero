@@ -34,7 +34,7 @@
       <button type="button" id="btn-pegar" class="btn-grande">Vamos a entender tu carta</button>
     </div>
     <p class="hero-nota">No necesitas saber de informática.<br>Puedes empezar sin enviar tu documento a una inteligencia artificial.</p>
-    <p class="hero-ejemplo"><button type="button" id="btn-ejemplo-hero" class="enlace-boton claro-enlace">Ver un ejemplo sin usar mi carta</button></p>
+    <p class="hero-ejemplo"><button type="button" id="btn-ejemplo-hero" class="enlace-boton claro-enlace">Ver un ejemplo</button></p>
   </div>
   <div class="hero-dibujo" aria-hidden="true">
     <svg viewBox="0 0 320 240" aria-hidden="true" focusable="false">
@@ -82,7 +82,7 @@
       <input id="fecha-notificacion" type="date" aria-describedby="ayuda-fecha">
       <p class="meta" id="ayuda-fecha">Es solo una estimación: no incluye festivos y, si la carta no dice cómo se cuentan los días, te mostraremos las dos posibilidades.</p></details>
       <button type="button" id="btn-traducir" class="btn-grande">Explícame esta carta</button>
-      <button type="button" id="btn-ejemplo" class="secundario">Probar con una carta de ejemplo</button>
+      <button type="button" id="btn-ejemplo" class="secundario">Cargar una carta de ejemplo</button>
       <div id="estado-entrada" aria-live="polite"></div>
       <div class="borrar-zona"><button type="button" id="btn-borrar" class="secundario borrar">Borrar todo</button></div>
     </div>
@@ -117,7 +117,7 @@
     </div>
   </section>
 
-  <details class="seccion-plegable" id="ejemplo-seccion"><summary><h2 id="titulo-ejemplo">Un ejemplo, en palabras sencillas</h2></summary>
+  <details class="seccion-plegable" id="ejemplo-seccion"><summary><h2 id="titulo-ejemplo" tabindex="-1">Un ejemplo, en palabras sencillas</h2></summary>
     <div class="comparativa">
       <article class="mini-carta burocraces">
         <h3>Lo que dice la carta</h3>
@@ -127,7 +127,7 @@
       <article class="mini-carta claro">
         <h3>Lo que significa</h3>
         <p><strong>Te reclaman una deuda ya en cobro forzoso.</strong> Tienes un plazo corto para pagar o moverte. El embargo es una advertencia si no actúas, y puede haber otro plazo distinto para recurrir.</p>
-        <button type="button" id="btn-probar-ejemplo">Probar este ejemplo</button>
+        <button type="button" id="btn-probar-ejemplo">Explicar este ejemplo</button>
       </article>
     </div>
     <ul class="casos" aria-label="Casos frecuentes">
@@ -209,7 +209,7 @@
   </details>
 </main>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.1 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.2 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
   <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia de reutilización y contacto: pendientes de decisión de Óscar; mientras tanto no des por concedido ningún permiso de reutilización.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>

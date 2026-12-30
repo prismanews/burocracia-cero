@@ -205,3 +205,44 @@ button.borrar{color:#8d1f1f;border-color:#c9a0a0;background:#fff}
   .borrar-zona button{width:auto}
 }
 @media print{details.seccion-plegable{border:0;padding:0}}
+
+/* v0.5.2: una sola escala tipográfica. Todo en em sobre el cuerpo (18px),
+   para que «Letra más grande» escale la página entera y no queden textos
+   más pequeños que el cuerpo ni saltos raros entre bloques. */
+body{font-size:18px;line-height:1.55}
+body.letra-grande{font-size:22px}
+.marca{font-size:1.05em}
+.hero h1{font-size:2.35em;line-height:1.12}
+.hero-sub{font-size:1.15em;line-height:1.45}
+.hero-nota{font-size:1em}
+.claro-enlace,.hero-ejemplo button{font-size:1em}
+.btn-grande{font-size:1.1em}
+.barra-accesible button{font-size:.95em}
+h2{font-size:1.55em;line-height:1.2}
+h3{font-size:1.2em;line-height:1.3}
+details.seccion-plegable>summary h2{font-size:1.3em}
+.meta{font-size:.9em;line-height:1.5}
+body.letra-grande .meta{font-size:.9em}
+.aviso-privacidad{font-size:.95em;line-height:1.5}
+.sello{font-size:.88em}
+.camino strong{font-size:1.2em}
+.camino span,.camino em{font-size:1em}
+.recorrido li{font-size:.95em}
+.mini-carta,.mini-carta.claro{font-size:1em}
+.semaforo{font-size:1.05em}
+.resultado-simple h3{font-size:1.3em}
+.resultado-simple dt{font-size:1.05em}
+.resultado-simple dd{font-size:1em}
+.plazo-bloque dt{font-size:1.1em}
+details.detalle summary{font-size:1em}
+pre.documento{font-size:1em}
+footer{font-size:.95em;line-height:1.55}
+#traductor,#ejemplo-seccion{scroll-margin-top:14px}
+@media (max-width:560px){
+  body{font-size:18px}
+  body.letra-grande{font-size:22px}
+  .hero h1{font-size:1.9em}
+  .hero-sub{font-size:1.1em}
+  h2{font-size:1.4em}
+  details.seccion-plegable>summary h2{font-size:1.2em}
+}
