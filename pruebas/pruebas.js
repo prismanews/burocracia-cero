@@ -767,9 +767,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
 
   /* v0.5.7 cierre: fuentes honestas y contraste documentado */
   ok(html.includes("Fuentes del sistema, sin peticiones externas") &&
-     html.includes("Usamos las fuentes ya instaladas en tu dispositivo") &&
-     html.includes("Las originales Fraunces y Atkinson podrían autoalojarse") &&
-     html.includes("font-display: swap y reserva del sistema") &&
+     html.includes("Usamos fuentes del sistema para no hacer peticiones externas; las originales se pueden autoalojar") &&
+     html.includes("Fraunces y Atkinson se cargarían con font-display: swap") &&
+     html.includes("Siempre con reserva del sistema si fallan") &&
      html.includes('href="CONTRAST.md"'),
      "v0.5.7: fuentes del sistema explicadas y enlace a CONTRAST.md en el desplegable técnico");
   const contrastMd=fs.readFileSync(path.join(__dirname,"..","CONTRAST.md"),"utf8");

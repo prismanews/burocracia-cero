@@ -69,6 +69,9 @@ exacta, se sustituye y se recalcula. Ratios por combinación, no solo
 | foco #E4572E / superficie oscura #1E2421 | 4,29:1 | Sí (no textual, ≥3:1) |
 | foco oscuro actual #F08A5D / fondo | 7,25:1 | Sí (no textual, ≥3:1) |
 | foco oscuro actual / superficie | 6,39:1 | Sí (no textual, ≥3:1) |
+| foco #E4572E / fondo #12110F | 5,12:1 | Sí (no textual, ≥3:1) |
+| foco oscuro actual #F08A5D / fondo #12110F | 7,64:1 | Sí (no textual, ≥3:1) |
+| botón acción #C2441F / superficie oscura | 3,11:1 | Sí (elemento grande, ≥3:1) |
 
 El foco claro #E4572E ya cumpliría sobre oscuro (4,86:1 y 4,29:1);
 el token oscuro actual #F08A5D lo supera con más margen (7,25:1 y
@@ -78,6 +81,8 @@ el token oscuro actual #F08A5D lo supera con más margen (7,25:1 y
 
 | Combinación | Ratio | AA |
 |---|---|---|
+| título #1A1A1A / papel #FAF7F2 | 16,29:1 | Sí |
+| apoyo #5A5A5A / papel | 6,45:1 | Sí |
 | verde botella #1B4D3E / papel #FAF7F2 | 9,02:1 | Sí |
 | teja oscuro #C2441F / papel | 4,75:1 | Sí |
 | texto #1A1A1A / papel | 16,29:1 | Sí |
