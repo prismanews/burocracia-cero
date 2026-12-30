@@ -1,5 +1,5 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.0 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.1 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.0", "datos v0.5.0");
+ok(D.version === "0.5.1", "datos v0.5.1");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -618,5 +618,20 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes("Ver de dónde sale esta información") &&
      appJs2.includes("no certifica el plazo"),
      "v0.5: acciones humanas y trazabilidad detrás");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.0)");
+  /* v0.5.1 dos pantallas: menos scroll, plazo visible, borrar separado */
+  ok(html.includes('id="pantalla-entrada"') && html.includes('id="pantalla-resultado"') &&
+     html.includes("Paso 1 de 2") && html.includes("Paso 2 de 2"),
+     "v0.5.1: recorrido en dos pantallas");
+  ok(html.indexOf("[DATO OMITIDO]") > -1 && html.indexOf("[DATO OMITIDO]") < html.indexOf('id="carta"'),
+     "v0.5.1: aviso de privacidad antes de pegar");
+  ok(html.includes('class="seccion-plegable" id="escritos"') &&
+     html.includes('class="seccion-plegable" id="ayudas-seccion"') &&
+     html.includes('class="seccion-plegable" id="privacidad"'),
+     "v0.5.1: secciones secundarias plegadas");
+  ok(appJs2.includes("mostrarPantalla(2)") && appJs2.includes("btn-volver") &&
+     appJs2.includes("plazo-bloque") && appJs2.includes("window.confirm"),
+     "v0.5.1: resultado compacto, plazo visible, borrar con confirmación");
+  ok(appJs2.indexOf("plazo-bloque") < appJs2.indexOf("Qué conviene comprobar y dónde"),
+     "v0.5.1: el plazo nunca va dentro de un desplegable");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.1)");
 })();

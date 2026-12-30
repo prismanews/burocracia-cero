@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.0
+# Burocracia Cero — v0.5.1
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (286 comprobaciones en v0.5.0; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (291 comprobaciones en v0.5.1; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -190,3 +190,7 @@ Sitio publicado con GitHub Pages desde la rama `main`: https://prismanews.github
 ## Cambios v0.4.4 → v0.5.0 (portada humana, 2026-12-30)
 
 Calma fuera, trazabilidad dentro. La carta manda, no el menú: primera pantalla con un solo botón («Vamos a entender tu carta»), «No necesitas saber de informática» y ejemplo como enlace discreto. Recorrido en tres pasos (pon aquí tu carta → «Explícame esta carta» → explicación en bloques: en pocas palabras / qué te están pidiendo / ¿hay un plazo? / qué puedes hacer ahora / qué conviene comprobar / dónde comprobarlo). Plazo solo en tres estados honestos («La carta indica este plazo», «No hemos encontrado un plazo claro», «Conviene comprobarlo cuanto antes»); el recordatorio .ics es una ayuda, no certifica el cómputo. Caminos secundarios después del recorrido, con sellos en llano («Información revisada», «Información pendiente de revisión», «Consulta la fuente oficial»); lo técnico (BYOK, IA local) tras «Opciones avanzadas (opcional)» y la trazabilidad tras «Ver de dónde sale esta información». Sin cambios en reglas, datos de ayudas ni en el bloqueo jurídico de las seis plantillas. Ver `PLAN-V0.5-PORTADA-HUMANA.md`.
+
+## Cambios v0.5.0 → v0.5.1 (dos pantallas, menos scroll, 2026-12-30)
+
+A petición de Óscar tras probarla en el móvil («algo complicado con tanto scroll»): reducir el desplazamiento, no la información. El recorrido pasa a dos pantallas —Paso 1 de 2: pon tu carta (aviso de privacidad con [DATO OMITIDO] visible antes de pegar, caja y «Explícame esta carta»); Paso 2 de 2: lee y actúa (resultado compacto: en pocas palabras / ¿qué tienes que hacer? / plazo siempre visible, nunca en un desplegable; acciones juntas Copiar resumen, Escuchar, Guardar recordatorio, Preparar una respuesta; «Borrar texto y resultado» separado y con confirmación; «← Volver a mi carta» sin perder el texto)—. Lo secundario (qué conviene comprobar, lista paso a paso, trazabilidad, glosario, opciones avanzadas) va plegado, y las secciones de ejemplo, escritos, ayudas, principios y privacidad se abren con un toque (los enlaces internos las despliegan solos). Cabecera y barra de lectura más compactas. Sin cambios en reglas, plazos, datos de ayudas, historial ni en el bloqueo jurídico de las seis plantillas. 291 comprobaciones.

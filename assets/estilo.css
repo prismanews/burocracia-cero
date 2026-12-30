@@ -169,3 +169,39 @@ main section:first-child{margin-top:22px}
   .caminos.dos{grid-template-columns:1fr}
   section{scroll-margin-top:24px}
 }
+
+/* v0.5.1: dos pantallas, menos scroll */
+.hero{padding:24px 18px 20px}
+.hero h1{font-size:2.3rem}
+.hero-sub{margin-top:10px}
+.hero-acciones{margin:16px 0 4px}
+.barra-accesible{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:4px 8px}
+.barra-accesible button{white-space:nowrap;min-height:44px;margin:2px}
+main{padding-top:8px}
+main section{margin:20px 0}
+.aviso-privacidad{background:#fff4d6;border-left:6px solid #8d6508;border-radius:10px;padding:12px 14px;margin:0 0 6px;font-size:.98rem}
+.recorrido{margin:10px 0}
+.tarjeta{margin:10px 0}
+details.seccion-plegable{background:#fff;border:1px solid #eadfc8;border-radius:18px;padding:4px 18px;margin:14px 0;scroll-margin-top:16px}
+details.seccion-plegable>summary{cursor:pointer;min-height:56px;display:flex;align-items:center;list-style:none}
+details.seccion-plegable>summary::-webkit-details-marker{display:none}
+details.seccion-plegable>summary::after{content:"▸";margin-left:auto;font-size:1.4rem;color:#a34a24;font-weight:800}
+details.seccion-plegable[open]>summary::after{content:"▾"}
+details.seccion-plegable>summary h2{font-size:1.45rem;margin:0}
+.tres-caminos{margin:14px 0}
+.caminos{gap:10px;margin:10px 0}
+.camino{padding:16px}
+.plazo-bloque{background:#fff4d6;border:2px solid #8d6508;border-radius:14px;padding:14px 16px}
+.plazo-bloque dt{font-size:1.15rem}
+.resultado-acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resultado-acciones button,.resultado-acciones .boton{margin:0;text-align:center}
+.borrar-zona{margin-top:22px;padding-top:14px;border-top:2px dashed #d8c3a5;text-align:right}
+button.borrar{color:#8d1f1f;border-color:#c9a0a0;background:#fff}
+.volver{margin:0 0 10px}
+@media (max-width:560px){
+  .hero h1{font-size:1.95rem}
+  .hero-sub{font-size:1.12rem}
+  .resultado-acciones button,.resultado-acciones .boton{width:auto}
+  .borrar-zona button{width:auto}
+}
+@media print{details.seccion-plegable{border:0;padding:0}}
