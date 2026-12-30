@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://prismanews.github.io/burocracia-cero/image.png">
 <meta name="theme-color" content="#1B4D3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4D3E'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23fff7e8' font-family='Georgia,serif' font-weight='bold'%3E0%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/estilo.css?v=0.6.6">
+<link rel="stylesheet" href="assets/estilo.css?v=0.6.7">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -42,28 +42,35 @@
     <div id="aviso-caso-guardado" aria-live="polite"></div>
     <div id="pantalla-entrada">
     <div class="tarjeta">
-      <p class="aviso-legal"><strong>Orientación, no asesoramiento jurídico.</strong> Te ayudamos a entender tu carta. No decidimos por ti. Ante la duda, pregunta al organismo o busca ayuda presencial.</p>
-      <p class="guia-paso"><strong>Empieza aquí:</strong> pega el texto de tu carta en la caja y pulsa el botón grande. En modo básico, tu carta se lee en tu dispositivo y no se envía a ninguna IA.</p>
-      <p class="aviso-privacidad">Antes de pegar tu carta, protege tus datos. Elimina o sustituye por [DATO OMITIDO] tu DNI y tu IBAN. Haz lo mismo con expedientes (el número de tu trámite), direcciones y teléfonos. Si quieres, pulsa «Ocultar mis datos personales» y lo hacemos por ti. Quita también datos de terceras personas. Nunca pegues contraseñas ni códigos SMS. Tampoco pegues datos bancarios completos.</p>
-      <label for="carta">Pon aquí el texto de tu carta <button type="button" id="btn-ayuda-carta" class="ayuda-contextual" aria-expanded="false" aria-controls="ayuda-carta-linea" aria-label="Ayuda: qué poner en este campo">?</button></label>
-      <p class="meta oculto" id="ayuda-carta-linea">Pega solo el texto de tu carta. Sin contraseñas ni códigos. Luego pulsa «Explícame esta carta».</p>
-      <textarea id="carta" rows="6" aria-describedby="ayuda-carta" placeholder="Ejemplo: «Se le requiere para que aporte la documentación…»"></textarea>
-      <p class="meta" id="ayuda-carta">Puedes copiar un fragmento. No hace falta que pongas toda la carta. No hacen falta contraseñas, códigos ni datos bancarios.</p>
+      <p class="aviso-legal"><strong>Orientación, no asesoramiento jurídico.</strong> Te ayudamos a entender tu carta. No decidimos por ti.</p>
+      <div class="entrada-cabecera">
+        <label for="carta">Pon aquí el texto de tu carta <button type="button" id="btn-ayuda-carta" class="ayuda-contextual" aria-expanded="false" aria-controls="ayuda-carta-linea" aria-label="Ayuda: qué poner en este campo">?</button></label>
+        <button type="button" id="btn-ejemplo" class="secundario ejemplo-anclado">Probar con una carta de ejemplo</button>
+      </div>
+      <p class="meta oculto" id="ayuda-carta-linea">Pega solo el texto de tu carta. Sin contraseñas ni códigos. Luego pulsa «Explicar mi carta».</p>
+      <p class="aviso-privacidad">Antes de pegar: quita DNI, IBAN, expedientes (el número de tu trámite), dirección y teléfono, o sustitúyelos por [DATO OMITIDO]. Nunca contraseñas, códigos SMS ni datos bancarios completos.</p>
+      <p class="distintivo-ejemplo oculto" id="distintivo-ejemplo" role="note">Ejemplo ficticio cargado. No es tu carta.</p>
+      <textarea id="carta" rows="5" aria-describedby="ayuda-carta privacidad-modo-entrada" placeholder="Ejemplo: «Se le requiere para que aporte la documentación…»"></textarea>
+      <p class="meta" id="ayuda-carta">Puedes copiar un fragmento. No hace falta que pongas toda la carta.</p>
+      <p class="privacidad-modo" id="privacidad-modo-entrada" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.</p>
       <details class="detalle"><summary>¿Cuándo te llegó? Solo si quieres estimar el plazo</summary>
       <label for="fecha-notificacion">Fecha de notificación</label>
       <input id="fecha-notificacion" type="date" aria-describedby="ayuda-fecha">
       <p class="meta" id="ayuda-fecha">Es solo una estimación. No incluye festivos. Si tu carta no dice cómo contar, verás dos posibilidades.</p></details>
-      <button type="button" id="btn-traducir" class="btn-grande">Explícame esta carta</button>
-      <p class="guia-paso">¿Prefieres probar sin tus datos? Toca este botón y verás el resultado al momento.</p>
-      <button type="button" id="btn-ejemplo" class="secundario">Ver un ejemplo explicado al momento</button>
+      <button type="button" id="btn-traducir" class="btn-grande" disabled aria-describedby="ayuda-explicar">Explicar mi carta</button>
+      <p class="meta" id="ayuda-explicar">Pega al menos un párrafo de tu carta para poder explicarla. Sin cuenta.</p>
+      <div class="etapas-posteriores" aria-label="Pasos posteriores, disponibles tras ver la explicación">
+        <button type="button" class="secundario" disabled>Preparar ficha A4</button>
+        <button type="button" class="secundario" disabled>Imprimir o guardar PDF</button>
+      </div>
+      <p class="meta">La ficha y la impresión se activan después de ver tu explicación.</p>
       <button type="button" id="btn-pegar" class="secundario">Pegar desde el portapapeles</button>
       <button type="button" id="btn-limpiar" class="secundario">Ocultar mis datos personales</button>
       <button type="button" id="btn-deshacer-limpieza" class="secundario oculto">Deshacer: mostrar mis datos otra vez</button>
-      <p class="meta">Sin cuenta. Puedes empezar sin enviar tu carta a una inteligencia artificial. <button type="button" id="btn-ejemplo-hero" class="enlace-boton oscuro">Leer el antes y el después del ejemplo</button></p>
       <div class="barra-accesible" role="toolbar" aria-label="Ayudas de lectura">
         <button type="button" id="btn-letra" aria-pressed="false">A+ Letra más grande</button>
         <button type="button" id="btn-contraste" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg> Contraste alto</button>
-        <button type="button" id="btn-escuchar-pagina"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar en voz alta</button>
+        <button type="button" id="btn-escuchar-pagina"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar explicación</button>
         <button type="button" id="btn-parar-voz" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Parar voz</button>
         <button type="button" id="btn-compartir">Compartir por WhatsApp</button>
       </div>
@@ -87,12 +94,13 @@
         <option value="local">Inteligencia artificial en tu navegador (IA local, experimental: descarga un modelo)</option>
         <option value="byok">Usar tu propia clave de un servicio de IA (BYOK, avanzado: tu texto se envía a Groq, la empresa configurada)</option>
       </select>
+      <p class="privacidad-modo" id="privacidad-modo-avanzado" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.</p>
       <div id="zona-byok" class="oculto">
         <label for="clave-byok">Tu clave de Groq, la empresa configurada (solo vive en esta pestaña; no se guarda)</label>
         <input id="clave-byok" type="password" autocomplete="off" placeholder="Pega tu clave solo si sabes lo que haces">
         <p class="meta">Si activas BYOK (tu propia clave), tu carta <strong>sí sale de tu dispositivo</strong>. Va a Groq (api.groq.com), la empresa configurada. Una clave de otra empresa no servirá. No pegues datos sensibles. Esta herramienta no recibe ni guarda tu clave.</p>
       </div>
-      <button type="button" id="btn-ia" class="secundario">Explicar con el modo elegido</button>
+      <button type="button" id="btn-ia" class="secundario">Explicar con este modo</button>
       <div id="salida-ia" aria-live="polite"></div>
       </details>
     </div>
@@ -120,7 +128,7 @@
       <article class="mini-carta claro">
         <h3>Lo que significa</h3>
         <p><strong>Te reclaman una deuda ya en cobro forzoso.</strong> Tienes un plazo corto para pagar o moverte. El embargo es una advertencia si no actúas, y puede haber otro plazo distinto para recurrir.</p>
-        <button type="button" id="btn-probar-ejemplo">Explicar este ejemplo</button>
+        <button type="button" id="btn-probar-ejemplo">Ver el ejemplo explicado</button>
       </article>
     </div>
     <ul class="casos" aria-label="Casos frecuentes">
@@ -129,7 +137,7 @@
     <h3>Ejemplos ficticios de prueba</h3>
     <p>No son casos reales. Son textos inventados para probar sin miedo.</p>
     <div class="comparativa">
-      <article class="mini-carta claro"><h3>Ejemplo ficticio: un requerimiento</h3><p>Te piden un documento que falta en tu solicitud. Tienes un plazo para entregarlo.</p><button type="button" id="btn-ejemplo-requerimiento">Probar este ejemplo ficticio</button></article>
+      <article class="mini-carta claro"><h3>Ejemplo ficticio: un requerimiento</h3><p>Te piden un documento que falta en tu solicitud. Tienes un plazo para entregarlo.</p><button type="button" id="btn-ejemplo-requerimiento">Probar con un requerimiento de ejemplo</button></article>
       <article class="mini-carta claro"><h3>Ejemplo ficticio: una ayuda para la luz</h3><p>Quieres saber si puedes pedir el bono social. Mira qué requisitos se comprueban.</p><button type="button" id="btn-ejemplo-bono">Ver la ayuda de ejemplo</button></article>
     </div>
   </details>
@@ -164,7 +172,7 @@
       <div class="noprint">
         <button type="button" id="btn-copiar">Copiar borrador</button>
         <button type="button" id="btn-descargar" class="secundario">Descargar borrador (.txt)</button>
-        <button type="button" id="btn-imprimir" class="secundario">Imprimir borrador / guardar PDF</button>
+        <button type="button" id="btn-imprimir" class="secundario">Imprimir o guardar el borrador</button>
       </div>
     </div>
   </details>
@@ -235,15 +243,15 @@
 </main>
 <div id="ficha-imprimible" class="solo-impresion" aria-hidden="true"></div>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.6.6 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.6.7 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
   <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Código <a href="LICENSE">MIT</a> · Textos <a href="LICENSE-TEXTOS.md">CC BY-SA 4.0</a>. Contacto: <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">ovalero@gmail.com</a>. Última revisión de esta página: 30/12/2026.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>
-<script src="datos/datos.js?v=0.6.6"></script>
-<script src="datos/esquema.js?v=0.6.6"></script>
-<script src="assets/provider.js?v=0.6.6"></script>
-<script src="assets/vista.js?v=0.6.6"></script>
-<script src="assets/render.js?v=0.6.6"></script>
-<script src="assets/app.js?v=0.6.6"></script>
+<script src="datos/datos.js?v=0.6.7"></script>
+<script src="datos/esquema.js?v=0.6.7"></script>
+<script src="assets/provider.js?v=0.6.7"></script>
+<script src="assets/vista.js?v=0.6.7"></script>
+<script src="assets/render.js?v=0.6.7"></script>
+<script src="assets/app.js?v=0.6.7"></script>
 </body>
 </html>

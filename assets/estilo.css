@@ -571,3 +571,46 @@ body.contraste-alto .guia-paso,body.contraste-alto .como-funciona .tres-pasos li
   background:#fff;color:#000;border-color:#000}
 body.contraste-alto .guia-paso strong,
 body.contraste-alto .como-funciona .tres-pasos strong{color:#000}
+
+/* v0.6.7: secuencia exacta y copia única de botones.
+   Ejemplo anclado junto al campo, etapas posteriores atenuadas
+   hasta ver la explicación y privacidad junto al modo activo. */
+.entrada-cabecera{display:flex;align-items:center;justify-content:space-between;
+  gap:var(--space-3);flex-wrap:wrap;margin:var(--space-3) 0}
+.entrada-cabecera label{margin:0}
+.ejemplo-anclado{flex:0 1 auto}
+.distintivo-ejemplo{display:inline-block;background:var(--color-surface);color:var(--color-text);
+  border:2px dashed var(--color-warning);border-radius:var(--radius-pill);
+  padding:var(--space-1) var(--space-3);margin:0 0 var(--space-2);font-weight:700}
+.privacidad-modo{background:var(--color-surface);color:var(--color-text);
+  border-left:6px solid var(--color-primary);border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-4);margin:var(--space-3) 0}
+.etapas-posteriores{display:flex;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-3) 0 0}
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}
+.opcion-voz{display:inline-flex;align-items:center;gap:var(--space-2);
+  min-height:var(--touch-target);padding:var(--space-2) var(--space-3);
+  border:2px solid var(--color-border);border-radius:var(--radius-md);
+  background:var(--color-surface);color:var(--color-text);font-weight:700}
+.vista-previa-ficha{background:var(--color-surface);color:var(--color-text);
+  border:2px solid var(--color-primary);border-radius:var(--radius-lg);
+  padding:var(--space-4);margin:var(--space-4) 0}
+.vista-previa-ficha .ficha-papel{color:var(--color-text)}
+.vista-previa-ficha h2,.vista-previa-ficha h3{color:var(--color-primary)}
+@media (max-width:560px){
+  .entrada-cabecera{align-items:stretch}
+  .ejemplo-anclado{width:100%}
+  .etapas-posteriores button{flex:1 1 100%}
+}
+body.contraste-alto .privacidad-modo,body.contraste-alto .vista-previa-ficha,
+body.contraste-alto .opcion-voz,body.contraste-alto .distintivo-ejemplo{
+  background:#fff;color:#000;border-color:#000}
+
+/* Chequeo preventivo iPhone Safari: la ficha y sus ancestros no
+   pueden heredar recortes, alturas, posiciones fijas ni transiciones
+   que corten el papel o dejen páginas en blanco en iOS. */
+@media print{
+  html,body,body.imprimir-ficha,body.imprimir-ficha #ficha-imprimible,
+  body.imprimir-ficha .ficha-papel,body.imprimir-ficha .ficha-papel *{
+    overflow:visible!important;max-height:none!important;height:auto!important;
+    position:static!important;transition:none!important;animation:none!important}
+}

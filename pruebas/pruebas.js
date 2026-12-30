@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, fichaOrientacion, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, fichaOrientacion, privacidadModo, nombreModo, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.6", "datos v0.6.6");
+ok(D.version === "0.6.7", "datos v0.6.7");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -93,7 +93,7 @@ ok(!compartir.includes("342") && !compartir.includes("apremio") && !compartir.in
   "compartir nunca incluye carta, importe ni organismo");
 ok(enlaceWhatsApp("https://ejemplo.org/").startsWith("https://wa.me/?text="), "enlace WhatsApp");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-ok(html.includes("¿Has recibido una carta que no entiendes?") && html.includes("Pega tu carta y te la explicamos en palabras sencillas") && html.includes("Explícame esta carta"), "v0.5: portada humana, un botón principal");
+ok(html.includes("¿Has recibido una carta que no entiendes?") && html.includes("Pega tu carta y te la explicamos en palabras sencillas") && html.includes("Explicar mi carta"), "v0.5: portada humana, un botón principal");
 ok(html.includes('property="og:image" content="https://prismanews.github.io/burocracia-cero/image.png"') && html.includes('name="twitter:image" content="https://prismanews.github.io/burocracia-cero/image.png"') && !html.includes("burocracia-cero/og.png"), "Open Graph/Twitter con image.png absoluta de GitHub Pages");
 ok(html.includes("Quiero preparar una respuesta") && html.includes("Quiero saber qué ayuda puedo solicitar") && html.includes("Nuestros principios"), "v0.5: caminos en lenguaje de persona");
 ok(html.includes('id="btn-contraste"') && html.includes('id="btn-letra"'), "letra grande y contraste alto");
@@ -576,7 +576,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   let modoMalo = false;
   try { provider.crearProveedor("magia"); } catch(e) { modoMalo = true; }
   ok(modoMalo, "modo de proveedor no válido rechazado");
-  ok(html.includes("¿Cómo funciona por dentro? (opcional)") && html.includes("sin enviar tu carta a una inteligencia artificial"), "v0.5: IA tras puerta discreta, núcleo sin IA");
+  ok(html.includes("¿Cómo funciona por dentro? (opcional)") && html.includes("no se envía a ninguna IA"), "v0.5: IA tras puerta discreta, núcleo sin IA");
   ok(html.includes("datos/esquema.js") && html.includes("assets/provider.js"), "esquema y provider cargados");
   const fs2 = require("fs"), path2 = require("path");
   ok(fs2.existsSync(path2.join(__dirname, "..", "CONTRIBUTING.md")), "checklist PR presente");
@@ -593,7 +593,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes("github.com/prismanews/burocracia-cero"),
      "pre-beta: repo enlazado, licencia decidida y contacto decidido");
   ok(html.includes("<noscript>") && html.includes('data-caso="bono-social"') &&
-     html.includes("Escuchar en voz alta"),
+     html.includes("Escuchar explicación"),
      "pre-beta: noscript, casos accionables, escuchar presentación");
   ok(appJs.includes("Elige un escrito") && appJs.includes("clave-byok\").value=\"\"") &&
      appJs.includes('e.key==="Enter"'),
@@ -605,7 +605,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.indexOf("BYOK") > html.indexOf('id="btn-traducir"') &&
      !html.slice(0, html.indexOf('id="traductor"')).includes("BYOK"),
      "v0.5: nada técnico antes del recorrido");
-  ok(html.includes("Explícame esta carta") && html.includes("Ver un ejemplo explicado al momento") &&
+  ok(html.includes("Explicar mi carta") && html.includes("Probar con una carta de ejemplo") &&
      html.includes("Información pendiente de revisión") && html.includes("Consulta la fuente oficial"),
      "v0.5: verbos humanos y sellos precisos");
   const appJs2 = fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
@@ -639,9 +639,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      css.includes(".frase-principal{font-size:1.15em") && css.includes(".meta{font-size:.9em"),
      "v0.5.2: escala tipográfica única en em, letra grande escala todo");
   ok(appJs2.includes('abrirSeccion("ejemplo-seccion")') &&
-     appJs2.includes('$("btn-ejemplo-hero").addEventListener("click",verEjemplo)') &&
-     html.includes(">Leer el antes y el después del ejemplo<") && html.includes(">Explicar este ejemplo<"),
-     "v0.5.2: Ver un ejemplo lleva al ejemplo, Explicar lo traduce");
+     !html.includes("btn-ejemplo-hero") &&
+     html.includes(">Ver el ejemplo explicado<"),
+     "v0.5.2/v0.6.7: ejemplo sin enlaces secundarios que obliguen a buscarlo");
   ok(appJs2.includes('getElementById("pantalla-resultado").scrollIntoView'),
      "v0.5.2: el resultado aterriza en el resultado, no arriba del todo");
   /* v0.5.3 respuesta sugerida automática: no elegir entre tipos */
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.6") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.7") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -861,7 +861,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes("recuperarCaso()")&&!appJs2.includes("setInterval"),
      "v0.6.0: guardar visible y expreso, recuperar al volver, borrar elimina; sin autoguardado");
   ok(html.includes("Ocultar mis datos personales")&&html.includes("Deshacer: mostrar mis datos otra vez")&&
-     html.includes("Ver un ejemplo explicado al momento")&&
+     html.includes("Probar con una carta de ejemplo")&&
      appJs2.includes("Limpiar y seguir")&&appJs2.includes("Seguir sin limpiar")&&
      appJs2.includes("Leyendo tu carta…")&&appJs2.includes("btn-deshacer-borrar"),
      "v0.6.0: limpiar con deshacer, ejemplo botón, aviso suave no bloqueante y Leyendo tu carta");
@@ -888,7 +888,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes("busca ayuda presencial"),
      "v0.6.0: errores explican y dan salida");
   /* v0.6.0 bloque 3: cognitiva */
-  ok(appJs2.includes("Léeme esto despacio")&&appJs2.includes("hablarDespacio(bloquesParaEscuchar)")&&
+  ok(appJs2.includes("Escuchar despacio")&&appJs2.includes("hablarDespacio(bloquesParaEscuchar)")&&
      appJs2.includes("u.rate=0.85")&&html.includes('id="btn-ayuda-carta"')&&
      html.includes("expedientes (el número de tu trámite)")&&
      html.includes("providencia de apremio</strong> (orden de cobro forzoso)"),
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.6")&&
-     html.includes("assets/estilo.css?v=0.6.6")&&html.includes("assets/app.js?v=0.6.6")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.6"),
+     html.includes("Beta pública ciudadana v0.6.7")&&
+     html.includes("assets/estilo.css?v=0.6.7")&&html.includes("assets/app.js?v=0.6.7")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.7"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -991,7 +991,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.6.4: plazo con procedencia y cómputo a comprobar, sin inventar día límite ni puntuación");
   const fichaEjemplo=fichaOrientacion(analizar(TEXTO_EJEMPLO_APREMIO,null,"2026-12-30"),{esEjemplo:true,fecha:"2026-12-30"});
   ok(fichaEjemplo.texto.includes("Ejemplo de prueba, no es tu carta")&&
-     appJs2.includes("Imprimir mi carta explicada")&&appJs2.includes('id="btn-ficha"'),
+     appJs2.includes("Preparar ficha A4")&&appJs2.includes('id="btn-ficha"'),
      "v0.6.4: ficha del ejemplo etiquetada y botón claro en el resultado");
   const cssFicha=fs.readFileSync(path.join(__dirname,"..","assets","estilo.css"),"utf8");
   ok(html.includes('id="ficha-imprimible"')&&
@@ -1037,8 +1037,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(!fs.existsSync(path.join(__dirname,"..","manual.html"))&&
      !html.includes("manual.html")&&!/manual de usuario|para torpes/i.test(html+appJs2),
      "v0.6.6: no hay manual ni página manual.html");
-  ok(html.includes("Empieza aquí:")&&html.includes("pega el texto de tu carta en la caja")&&
-     html.includes("¿Prefieres probar sin tus datos?")&&
+  ok(html.includes("Pon aquí el texto de tu carta")&&html.includes("Probar con una carta de ejemplo")&&
+     html.includes("Pega al menos un párrafo de tu carta")&&
      appJs2.includes("Lee estos tres bloques.")&&
      appJs2.includes("Elige solo lo que necesites ahora:")&&
      html.includes("elige el tipo de escrito, completa tus datos")&&
@@ -1046,16 +1046,16 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.6.6: una frase clara encima de donde hay que tocar en cada paso");
   ok(html.includes("Pegar desde el portapapeles")&&html.includes("Ocultar mis datos personales")&&
      html.includes("Borrar mi carta y lo guardado")&&
-     appJs2.includes("Imprimir mi carta explicada")&&
+     appJs2.includes("Preparar ficha A4")&&
      appJs2.includes("Copiar resumen sin datos personales")&&
      appJs2.includes("Descargar imagen sin datos personales")&&
      appJs2.includes("Escuchar explicación")&&
      !html.includes(">Limpiar mi carta<")&&!html.includes(">Borrar todo<")&&
      !appJs2.includes("Copiar tarjeta sin datos"),
      "v0.6.6: botones que dicen la acción sin necesitar explicación");
-  ok(html.indexOf('id="btn-ejemplo"')<html.indexOf('id="btn-pegar"')&&
+  ok(html.indexOf('id="btn-ejemplo"')<html.indexOf('id="carta"')&&
      appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true))')&&
-     html.includes("Ver un ejemplo explicado al momento"),
+     html.includes("Probar con una carta de ejemplo"),
      "v0.6.6: ejemplo visible junto al botón principal y resultado al instante");
   ok(html.includes('id="como-funciona"')&&html.includes("Cómo funciona esto")&&
      html.includes("1. Pon la carta")&&html.includes("2. Lee lo importante")&&
@@ -1063,10 +1063,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes("no sustituye a un abogado")&&
      html.indexOf('id="como-funciona"')>html.indexOf('id="btn-traducir"'),
      "v0.6.6: tarjeta única de tres pasos, discreta tras el campo de la carta");
-  const privacidadModalidad="en modo básico, tu carta se lee en tu dispositivo y no se envía a ninguna IA";
+  const privacidadModalidad="tu carta se lee en tu dispositivo y no se envía a ninguna IA";
   ok(html.includes(privacidadModalidad)&&hoja.includes(privacidadModalidad)&&
-     html.includes("La IA externa es opcional y solo envía tu texto si tú la activas")&&
-     hoja.includes("La IA externa es opcional y solo envía tu texto si tú la activas")&&
+     appJs2.includes("se envía a Groq")&&hoja.includes("La IA externa es opcional y solo envía tu texto si tú la activas")&&
      html.includes("el alojamiento registra la visita")&&hoja.includes("el alojamiento registra la visita")&&
      !/no guardamos nada en ningún servidor/i.test(html+hoja),
      "v0.6.6: privacidad por modalidad, sin frase absoluta");
@@ -1076,5 +1075,65 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      hoja.includes("Orientación, no asesoramiento jurídico")&&
      fs.existsSync(path.join(__dirname,"..","hoja-asociaciones.pdf")),
      "v0.6.6: hoja A4 para asociaciones con QR local, enlace, límites y contacto; PDF local");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.6)");
+
+  /* v0.6.7: secuencia exacta y copia única de botones */
+  ok(html.indexOf("Probar con una carta de ejemplo")<html.indexOf('id="carta"')&&
+     html.includes('class="entrada-cabecera"')&&html.includes("ejemplo-anclado")&&
+     !html.includes("btn-ejemplo-hero")&&
+     appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true))'),
+     "v0.6.7 aceptación 1: ejemplo anclado encima del campo, etiqueta literal, rellena y explica al instante");
+  ok(html.includes('id="btn-traducir" class="btn-grande" disabled')&&
+     html.includes(">Explicar mi carta</button>")&&
+     html.includes("<button type=\"button\" class=\"secundario\" disabled>Preparar ficha A4</button>")&&
+     html.includes("<button type=\"button\" class=\"secundario\" disabled>Imprimir o guardar PDF</button>")&&
+     appJs2.includes('id="btn-ficha">Preparar ficha A4</button>')&&
+     appJs2.includes('id="btn-imprimir-ficha" class="secundario" disabled>Imprimir o guardar PDF</button>')&&
+     appJs2.includes('previa.classList.remove("oculto")')&&
+     appJs2.includes('$("btn-imprimir-ficha").disabled=false')&&
+     appJs2.indexOf('$("btn-imprimir-ficha").disabled=false')<appJs2.indexOf('window.print();\n  });\n  $("btn-copiar-resumen")'),
+     "v0.6.7 aceptación 2: verbos por etapa y posteriores deshabilitados hasta ver explicación y vista previa");
+  ok(html.includes('id="privacidad-modo-entrada"')&&html.includes('id="privacidad-modo-avanzado"')&&
+     appJs2.includes("actualizarPrivacidadModo()")&&appJs2.includes("privacidadModo(modo)")&&
+     privacidadModo("rules").includes("no se envía a ninguna IA")&&
+     privacidadModo("byok").includes("se envía a Groq")&&
+     privacidadModo("local").includes("descarga código y un modelo de terceros")&&
+     [privacidadModo("rules"),privacidadModo("local"),privacidadModo("byok")].every(x=>x.includes("El alojamiento registra la visita"))&&
+     fichaOrientacion(analizar(ejemplo,null,"2026-12-30"),{modo:"byok",fecha:"2026-12-30"}).texto.includes(privacidadModo("byok"))&&
+     !/no guardamos nada en ningún servidor|privacidad absoluta garantizada/i.test(html+appJs2),
+     "v0.6.7 aceptación 3: privacidad junto al modo activo, cambia con el modo y coincide con la ficha A4");
+  const botonesUnicos=html+appJs2;
+  ok(!/Explícame esta carta|Explicar este ejemplo|Explicar con el modo elegido|Ver un ejemplo explicado al momento|Leer el antes y el después|Probar este ejemplo ficticio|Imprimir mi carta explicada|Imprimir borrador \/ guardar PDF|Borrar texto y resultado|Escuchar en voz alta|Léeme esto despacio/.test(botonesUnicos)&&
+     botonesUnicos.includes("Explicar con este modo")&&botonesUnicos.includes("Ver el ejemplo explicado")&&
+     botonesUnicos.includes("Imprimir o guardar el borrador")&&
+     (botonesUnicos.match(/Borrar mi carta y lo guardado/g)||[]).length>=2&&
+     (botonesUnicos.match(/Escuchar explicación/g)||[]).length>=2&&
+     botonesUnicos.includes('id="voz-despacio"> Escuchar despacio'),
+     "v0.6.7: un verbo por acción, borrar con alcance real y despacio como opción");
+  ok(html.includes('id="distintivo-ejemplo"')&&html.includes("Ejemplo ficticio cargado. No es tu carta.")&&
+     appJs2.includes('distintivo.classList.toggle("oculto",!esTextoEjemplo($("carta").value))')&&
+     !/aria-label="[^"]*(Explícame|Escuchar en voz alta|Léeme|Borrar texto)/.test(botonesUnicos)&&
+     !/title="[^"]*(Explícame|Escuchar en voz alta|Léeme|Borrar texto)/.test(botonesUnicos),
+     "v0.6.7: distintivo discreto de ejemplo ficticio y aria/title sin nombres viejos");
+
+  /* Chequeo preventivo iPhone Safari, en este orden */
+  const cargarEjemploSrc=appJs2.slice(appJs2.indexOf("function cargarEjemplo"),appJs2.indexOf('$("btn-ejemplo").addEventListener'));
+  ok(cargarEjemploSrc.includes('$("carta").value=TEXTO_EJEMPLO_APREMIO')&&
+     cargarEjemploSrc.includes('dispatchEvent(new Event("input"')&&
+     cargarEjemploSrc.includes('dispatchEvent(new Event("change"')&&
+     cargarEjemploSrc.indexOf('dispatchEvent(new Event("input"')<cargarEjemploSrc.indexOf("actualizarEtapas()")&&
+     cargarEjemploSrc.includes('if(traducir){$("btn-traducir").click();}'),
+     "iPhone Safari 1: ejemplo rellena modelo, dispara input/change y mismo flujo manual en el mismo gesto");
+  const cssPrint=css.slice(css.indexOf("Chequeo preventivo iPhone Safari"));
+  ok(cssPrint.includes("@media print")&&cssPrint.includes("overflow:visible!important")&&
+     cssPrint.includes("max-height:none!important")&&cssPrint.includes("position:static!important")&&
+     cssPrint.includes("transition:none!important")&&cssPrint.includes("animation:none!important")&&
+     cssPrint.includes("body.imprimir-ficha #ficha-imprimible")&&cssPrint.includes(".ficha-papel *"),
+     "iPhone Safari 2: print sin overflow/max-height/sticky/fixed/transiciones que corten la ficha");
+  const imprimirFichaSrc=appJs2.slice(appJs2.indexOf('$("btn-imprimir-ficha").addEventListener'),appJs2.indexOf('$("btn-copiar-resumen")'));
+  ok(appJs2.indexOf('$("ficha-imprimible").innerHTML=htmlFicha')<appJs2.indexOf('$("btn-imprimir-ficha").disabled=false')&&
+     imprimirFichaSrc.includes('document.body.classList.add("imprimir-ficha")')&&
+     imprimirFichaSrc.includes("window.print();")&&
+     !/setTimeout|confirm\(|alert\(/.test(imprimirFichaSrc),
+     "iPhone Safari 3: ficha ya poblada y window.print directo, sin timeout largo ni modales");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.7)");
 })();

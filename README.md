@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.6
+# Burocracia Cero — v0.6.7
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (373 comprobaciones en v0.6.6; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (381 comprobaciones en v0.6.7; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -420,3 +420,28 @@ visita. Hoja suelta A4 para asociaciones y centros de mayores en
 `hoja-asociaciones.html` (imprimible, QR generado en local) y PDF
 local `hoja-asociaciones.pdf`, con tres pasos, enlace, límites y
 contacto. Sin página `manual.html`. 373 comprobaciones.
+
+
+## Cambios v0.6.6 → v0.6.7 (secuencia y copia única, 2026-12-30)
+
+Ejemplo anclado en la entrada, encima del campo, con etiqueta
+literal «Probar con una carta de ejemplo», visible sin buscarlo y
+sin enlaces secundarios: rellena el modelo, dispara input/change y
+explica por el mismo flujo que la entrada manual en el mismo gesto.
+Verbos por etapa: «Explicar mi carta» (deshabilitado hasta pegar un
+párrafo válido), «Preparar ficha A4» e «Imprimir o guardar PDF»
+(desactivados en la entrada y, en el resultado, imprimir solo se
+activa tras preparar y ver la vista previa; nadie imprime antes de
+ver la explicación). Privacidad junto al modo activo, en entrada y
+en avanzadas, que cambia al cambiar de modo y coincide literalmente
+con la ficha A4, sin absolutos. Copia única: «Ver el ejemplo
+explicado», «Explicar con este modo», «Imprimir o guardar el
+borrador», «Borrar mi carta y lo guardado» en entrada y resultado,
+«Escuchar explicación» con «Escuchar despacio» como opción, y
+distintivo discreto «Ejemplo ficticio cargado» frente a carta propia
+sin cambiar el verbo. Aria-label/title sin nombres viejos.
+Chequeo preventivo iPhone Safari con tests estáticos: ejemplo con
+eventos y mismo flujo, `@media print` sin overflow/max-height/
+sticky/fixed/transiciones en ficha o ancestros, y `window.print()`
+directo con la ficha ya poblada, sin timeout largo ni modales.
+381 comprobaciones.

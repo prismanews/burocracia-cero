@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.6 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.7 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -422,6 +422,15 @@ function tarjetaResumen(r){
 /* Ficha de orientación ciudadana para llevar impresa. Se genera en el
    dispositivo y, por defecto, no incluye el texto original, nombres,
    DNI ni importes: solo la explicación orientativa y qué verificar. */
+/* Privacidad por modalidad: mismo texto junto al modo activo y en
+   la ficha A4. Sin absolutos: el alojamiento registra la visita y la
+   IA externa solo envía si la persona la activa. */
+function privacidadModo(modo){
+  if(modo==="byok") return "Privacidad en este modo: si explicas con este modo, tu carta se envía a Groq, la empresa configurada. El alojamiento registra la visita.";
+  if(modo==="local") return "Privacidad en este modo: tu carta se lee en tu navegador y no se envía a una IA externa por esta herramienta. Se descarga código y un modelo de terceros; esos servidores registran la conexión. El alojamiento registra la visita.";
+  return "Privacidad en este modo: tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.";
+}
+function nombreModo(modo){return modo==="byok"?"IA externa con tu clave":modo==="local"?"IA en tu navegador":"básico";}
 const NO_IDENTIFICADO="No identificado en el texto analizado — comprobar en el encabezado o pie de la notificación";
 function fichaOrientacion(r,opciones){
   const o=opciones||{};
@@ -482,8 +491,9 @@ function fichaOrientacion(r,opciones){
     "\nNo es asesoramiento jurídico."+
     (o.esEjemplo?"\nEjemplo de prueba, no es tu carta.":"");
   const pie="Información orientativa. La carta original y el organismo competente siguen siendo la referencia.\n"+
+    privacidadModo(o.modo||"rules")+"\n"+
     "Recuerda: la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial.";
-  return {encabezado,contexto,secciones,pie,esEjemplo:!!o.esEjemplo,
+  return {encabezado,contexto,secciones,pie,privacidad:privacidadModo(o.modo||"rules"),esEjemplo:!!o.esEjemplo,
     texto:encabezado+"\n\n"+contexto.join("\n")+"\n\n"+secciones.map(x=>x.titulo+"\n"+x.texto).join("\n\n")+"\n\n"+pie};
 }
 function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
@@ -493,7 +503,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.6";
+const VERSION_BC="0.6.7";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -578,6 +588,23 @@ function mostrarPantalla(n){
   marcarPaso(n===1?1:2);
   const p2=$("paso-2"); if(p2&&ultimoResultado) p2.disabled=false;
 }
+function actualizarPrivacidadModo(){
+  const modo=$("modo-ia")?$("modo-ia").value:"rules";
+  const texto="<strong>Modo activo: "+esc(nombreModo(modo))+".</strong> "+esc(privacidadModo(modo).replace("Privacidad en este modo: ",""));
+  ["privacidad-modo-entrada","privacidad-modo-avanzado"].forEach(id=>{
+    const el=$(id); if(el) el.innerHTML=texto;
+  });
+}
+function actualizarEtapas(){
+  const valido=$("carta").value.trim().length>=30;
+  const distintivo=$("distintivo-ejemplo");
+  if(distintivo) distintivo.classList.toggle("oculto",!esTextoEjemplo($("carta").value));
+  const btn=$("btn-traducir"); if(btn) btn.disabled=!valido;
+  const ayuda=$("ayuda-explicar");
+  if(ayuda) ayuda.textContent=valido
+    ?"Pulsa «Explicar mi carta» para ver qué dice, qué te piden y qué plazo aparece."
+    :"Pega al menos un párrafo de tu carta para poder explicarla. Sin cuenta.";
+}
 function abrirSeccion(id){
   const el=document.getElementById(id);
   if(el&&el.tagName==="DETAILS") el.open=true;
@@ -614,7 +641,7 @@ function hablarDespacio(bloques){
 function pararVoz(){
   if("speechSynthesis" in window) detenerVoz(window.speechSynthesis);
   document.querySelectorAll("[data-texto]").forEach(b=>{b.textContent=b.dataset.texto;});
-  const bp=$("btn-escuchar-pagina"); if(bp) bp.innerHTML=bp.dataset.etiqueta||"Escuchar en voz alta";
+  const bp=$("btn-escuchar-pagina"); if(bp) bp.innerHTML=bp.dataset.etiqueta||"Escuchar explicación";
 }
 function compartirWhatsApp(){
   window.open(enlaceWhatsApp(location.href.split("#")[0]),"_blank","noopener");
@@ -628,8 +655,8 @@ $("btn-pegar").addEventListener("click",async()=>{
   try{
     const t=await navigator.clipboard.readText();
     if(t&&t.trim().length>=30&&!$("carta").value.trim()){
-      $("carta").value=t;
-      estado($("estado-entrada"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Explícame esta carta».","ok");
+      $("carta").value=t;actualizarEtapas();
+      estado($("estado-entrada"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Explicar mi carta».","ok");
     }else if(!$("carta").value.trim()){
       estado($("estado-entrada"),"No hemos encontrado texto para pegar. Pega tu carta a mano en la caja.","error");
     }
@@ -680,11 +707,11 @@ $("btn-limpiar").addEventListener("click",()=>{
 });
 $("btn-deshacer-limpieza").addEventListener("click",()=>{
   if(textoAntesDeLimpiar===null) return;
-  $("carta").value=textoAntesDeLimpiar;textoAntesDeLimpiar=null;
+  $("carta").value=textoAntesDeLimpiar;textoAntesDeLimpiar=null;actualizarEtapas();
   $("btn-deshacer-limpieza").classList.add("oculto");
   estado($("estado-entrada"),"Limpieza deshecha. Tu carta vuelve a estar como antes.","ok");$("carta").focus();
 });
-$("carta").addEventListener("input",()=>{avisoSensiblesPara="";resultadoEsEjemplo=false;});
+$("carta").addEventListener("input",()=>{avisoSensiblesPara="";resultadoEsEjemplo=false;actualizarEtapas();});
 /* Guardar caso: solo si la persona pulsa el botón. Nada sale. */
 function recogerCaso(){
   const campos={};
@@ -708,7 +735,7 @@ function recuperarCaso(){
   try{crudo=localStorage.getItem(CLAVE_CASO);}catch(e){}
   const caso=crudo?deserializarCaso(crudo):null;
   if(!caso||!caso.carta.trim()) return;
-  $("carta").value=caso.carta;$("fecha-notificacion").value=caso.fechaNotificacion||"";
+  $("carta").value=caso.carta;actualizarEtapas();$("fecha-notificacion").value=caso.fechaNotificacion||"";
   if(caso.plantillaId){sel.value=caso.plantillaId;pintarCampos();
     for(const [id,valor] of Object.entries(caso.campos||{})){
       const campo=$("campo-"+id); if(campo) campo.value=valor;
@@ -751,7 +778,7 @@ $("btn-traducir").addEventListener("click",()=>{
 function explicarCarta(texto){
   const fecha=$("fecha-notificacion").value||null;
   if(texto.length<30){
-    estado($("estado-entrada"),"Pega un poco más de texto: con dos líneas no se puede clasificar nada con honestidad. Prueba a pegar el párrafo donde te piden algo, o pulsa «Ver un ejemplo explicado al momento».","error");
+    estado($("estado-entrada"),"Pega un poco más de texto: con dos líneas no se puede clasificar nada con honestidad. Prueba a pegar el párrafo donde te piden algo, o pulsa «Probar con una carta de ejemplo».","error");
     $("carta").focus(); return;
   }
   if(fecha){
@@ -817,19 +844,21 @@ function explicarCarta(texto){
       <button type="button" id="btn-otros-escritos" class="secundario">Ver los escritos disponibles</button>
      </div>`}
     </div>
-    <p class="guia-paso"><strong>Elige solo lo que necesites ahora:</strong> imprimir la ficha, escuchar la explicación o guardarla en este dispositivo.</p>
+    <p class="guia-paso"><strong>Elige solo lo que necesites ahora:</strong> preparar tu ficha A4, escuchar la explicación o guardarla en este dispositivo.</p>
     <div class="resultado-acciones noprint">
-     <button type="button" id="btn-ficha">Imprimir mi carta explicada</button>
+     <button type="button" id="btn-ficha">Preparar ficha A4</button>
+     <button type="button" id="btn-imprimir-ficha" class="secundario" disabled>Imprimir o guardar PDF</button>
      <button type="button" id="btn-copiar-resumen" class="secundario">Copiar explicación en texto</button>
      <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar resumen sin datos personales</button>
      <button type="button" id="btn-imagen-tarjeta" class="secundario">Descargar imagen sin datos personales</button>
      <button type="button" id="btn-guardar-caso-resultado" class="secundario">Guardar en este dispositivo</button>
-     <button type="button" id="btn-leeme-despacio" class="secundario">Léeme esto despacio</button>
      <button type="button" id="btn-ver-ayudas-resultado" class="secundario">Ver ayudas para comprobar</button>
      <button type="button" id="btn-escuchar-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar explicación</button>
+     <label class="opcion-voz"><input type="checkbox" id="voz-despacio"> Escuchar despacio</label>
      <button type="button" id="btn-parar-voz-resultado" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg> Parar voz</button>
      ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Guardar recordatorio del plazo</button>':""}
     </div>
+    <div id="vista-previa-ficha" class="vista-previa-ficha oculto" aria-live="polite"></div>
     <div class="ahora-que-cierre">
      <h4>¿Y ahora qué hago?</h4>
      <p class="accion-principal"><strong>${esc(accion.titulo)}.</strong> ${esc(accion.detalle)}</p>
@@ -837,7 +866,7 @@ function explicarCarta(texto){
      <p class="meta">${esc(selloGenerado())}</p>
     </div>
     <div class="borrar-zona noprint">
-     <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar texto y resultado</button>
+     <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar mi carta y lo guardado</button>
     </div>
     <p class="meta">¿Alguien con una carta parecida? <button type="button" id="btn-compartir-resultado" class="enlace-boton oscuro">Compartir por WhatsApp</button> — solo va un texto genérico: nunca tu carta ni este resultado.</p>
    </div>
@@ -874,17 +903,22 @@ function explicarCarta(texto){
     abrirSeccion("escritos").scrollIntoView({behavior:"smooth",block:"start"});
     sel.focus({preventScroll:true});
   });
-  $("btn-escuchar-resultado").addEventListener("click",e=>hablar(textoParaEscuchar,e.currentTarget));
-  $("btn-leeme-despacio").addEventListener("click",()=>hablarDespacio(bloquesParaEscuchar));
+  $("btn-escuchar-resultado").addEventListener("click",e=>{
+    if($("voz-despacio").checked){hablarDespacio(bloquesParaEscuchar);return;}
+    hablar(textoParaEscuchar,e.currentTarget);
+  });
   $("btn-guardar-caso-resultado").addEventListener("click",guardarCaso);
   $("btn-ver-ayudas-resultado").addEventListener("click",()=>{marcarPaso(3);
     abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth",block:"start"});});
   $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
 
+  /* Dos pasos exactos: primero preparar y ver la ficha; solo
+     entonces se activa imprimir. Nadie imprime antes de ver la
+     explicación ni la vista previa. */
   $("btn-ficha").addEventListener("click",()=>{
-    const ficha=fichaOrientacion(r,{esEjemplo});
-    const zona=$("ficha-imprimible");
-    zona.innerHTML='<article class="ficha-papel" aria-label="Ficha de orientación ciudadana">'+
+    const modo=$("modo-ia").value;
+    const ficha=fichaOrientacion(r,{esEjemplo,modo});
+    const htmlFicha='<article class="ficha-papel" aria-label="Ficha de orientación ciudadana">'+
       '<header><p class="ficha-marca">BUROCRACIA CERO</p><h2>Mi carta, explicada</h2>'+
       '<p>Ficha de orientación ciudadana · '+esc(new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}))+' · v'+VERSION_BC+'</p>'+
       '<p><strong>No es asesoramiento jurídico.</strong></p>'+
@@ -892,6 +926,15 @@ function explicarCarta(texto){
       '<div class="ficha-contexto">'+ficha.contexto.map(x=>'<p>'+esc(x)+'</p>').join("")+'</div>'+
       ficha.secciones.map(x=>'<section><h3>'+esc(x.titulo)+'</h3><p>'+esc(x.texto)+'</p></section>').join("")+
       '<footer><p>'+esc(ficha.pie).replace(/\n/g,"<br>")+'</p></footer></article>';
+    $("ficha-imprimible").innerHTML=htmlFicha;
+    const previa=$("vista-previa-ficha");
+    previa.innerHTML='<h4>Vista previa de tu ficha A4</h4><p class="meta">Revísala aquí. Cuando esté bien, pulsa «Imprimir o guardar PDF».</p>'+htmlFicha;
+    previa.classList.remove("oculto");
+    $("btn-imprimir-ficha").disabled=false;
+    previa.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("btn-imprimir-ficha").addEventListener("click",()=>{
+    if($("btn-imprimir-ficha").disabled) return;
     document.body.classList.add("imprimir-ficha");
     window.print();
   });
@@ -956,7 +999,7 @@ $("btn-borrar").addEventListener("click",()=>{
   try{localStorage.removeItem(CLAVE_CASO);}catch(e){}
   $("aviso-caso-guardado").innerHTML="";
   $("carta").value="";$("fecha-notificacion").value="";$("clave-byok").value="";
-  $("modo-ia").value="rules";$("zona-byok").classList.add("oculto");iaConfirmada=false;
+  $("modo-ia").value="rules";$("zona-byok").classList.add("oculto");iaConfirmada=false;actualizarPrivacidadModo();actualizarEtapas();
   sel.value="";pintarCampos();
   document.querySelectorAll("#campos input,#campos textarea").forEach(c=>c.value="");
   $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
@@ -969,7 +1012,7 @@ $("btn-borrar").addEventListener("click",()=>{
     const b=$("btn-deshacer-borrar"); if(b) b.remove();},5000);
   $("btn-deshacer-borrar").addEventListener("click",()=>{
     if(!casoAntesDeBorrar) return;
-    $("carta").value=casoAntesDeBorrar.carta;$("fecha-notificacion").value=casoAntesDeBorrar.fechaNotificacion||"";
+    $("carta").value=casoAntesDeBorrar.carta;actualizarEtapas();$("fecha-notificacion").value=casoAntesDeBorrar.fechaNotificacion||"";
     if(casoAntesDeBorrar.plantillaId){sel.value=casoAntesDeBorrar.plantillaId;pintarCampos();
       for(const [id,valor] of Object.entries(casoAntesDeBorrar.campos||{})){
         const campo=$("campo-"+id); if(campo) campo.value=valor;}}
@@ -985,18 +1028,22 @@ function verEjemplo(){
   $("titulo-ejemplo").focus({preventScroll:true});
 }
 function cargarEjemplo(traducir){
+  /* Mismo flujo que la entrada manual: valor, eventos input/change,
+     etapas dependientes habilitadas en el mismo gesto y explicación
+     por el mismo botón. No solo textarea.value. */
   $("carta").value=TEXTO_EJEMPLO_APREMIO;
-  resultadoEsEjemplo=true;
+  $("carta").dispatchEvent(new Event("input",{bubbles:true}));
+  $("carta").dispatchEvent(new Event("change",{bubbles:true}));
+  resultadoEsEjemplo=true;actualizarEtapas();
   mostrarPantalla(1);
   if(traducir){$("btn-traducir").click();}
   else{
-    estado($("estado-entrada"),"Ejemplo cargado en la caja de arriba. Pulsa «Explícame esta carta» para ver la explicación.","ok");
+    estado($("estado-entrada"),"Ejemplo cargado en la caja de arriba. Pulsa «Explicar mi carta» para ver la explicación.","ok");
     $("btn-traducir").scrollIntoView({behavior:"smooth",block:"center"});
     $("btn-traducir").focus({preventScroll:true});
   }
 }
 $("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
-$("btn-ejemplo-hero").addEventListener("click",verEjemplo);
 $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
 $("btn-ejemplo-requerimiento").addEventListener("click",()=>{
   $("carta").value="Ejemplo ficticio. Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte el documento que falta en su solicitud. Si no lo aporta, se le tendrá por desistido.";
@@ -1013,6 +1060,7 @@ $("btn-ejemplo-bono").addEventListener("click",()=>{
    Principio rector: la IA explica, nunca inventa derechos/plazos ni sustituye la fuente. --- */
 let iaConfirmada=false;
 $("modo-ia").addEventListener("change",()=>{
+  actualizarPrivacidadModo();
   $("zona-byok").classList.toggle("oculto",$("modo-ia").value!=="byok");
   iaConfirmada=false;$("salida-ia").innerHTML="";
 });
@@ -1172,7 +1220,7 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
   if(caso==="bono-social"){$("busca-ayuda").value="bono social";buscarAyudas();abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth"});return;}
   sel.value=caso;pintarCampos();abrirSeccion("escritos").scrollIntoView({behavior:"smooth"});sel.focus();
 }));
-recuperarCaso();
+actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,fichaOrientacion,extraerFechaCarta,extraerEnlaceOficial,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
