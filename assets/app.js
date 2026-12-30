@@ -1,0 +1,590 @@
+"use strict";
+/* Burocracia Cero v0.4.4 — traductor por reglas, generador y catálogo
+   funcionan en el navegador. La IA local es opcional, experimental y
+   solo descarga código/modelo de terceros tras confirmación expresa.
+   Ningún resultado de esta página es asesoramiento jurídico. */
+
+function normaliza(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* Fechas siempre como fecha civil local (sin hora), para que la hora del
+   dispositivo no desplace el cálculo un día. */
+function fechaCivil(valor){
+  if(!valor) return null;
+  if(valor instanceof Date){
+    if(isNaN(valor)) return null;
+    return new Date(valor.getFullYear(),valor.getMonth(),valor.getDate());
+  }
+  const m=String(valor).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m){
+    const d=new Date(+m[1],+m[2]-1,+m[3]);
+    return (d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3])?d:null;
+  }
+  const d=new Date(valor);
+  return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+function diasEntre(desde,hasta){
+  const a=fechaCivil(desde),b=fechaCivil(hasta);
+  if(!a||!b) return null;
+  return Math.round((b-a)/86400000);
+}
+function formatoFecha(d){
+  const f=fechaCivil(d); if(!f) return "";
+  return f.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+
+const ORGANISMOS=[
+ ["Hacienda / Agencia Tributaria",["agencia tributaria","hacienda","aeat"]],
+ ["Seguridad Social",["seguridad social","tgss","inss"]],
+ ["SEPE (empleo)",["sepe","servicio publico de empleo"]],
+ ["Ayuntamiento / policía local",["ayuntamiento","policia local","multa de trafico","denuncia de trafico"]],
+ ["Comunidad autónoma",["comunidad de madrid","consejeria"]],
+ ["Juzgado",["juzgado","diligencias previas","procedimiento judicial"]],
+ ["Empresa / banco",["banco","compania","operadora","factura"]]
+];
+/* peso = prioridad si varias señales conviven. Una mención condicional
+   («en caso contrario, se procederá al embargo») no equivale a que el
+   embargo ya sea efectivo: se marca como condicional y pierde peso. */
+const TIPOS=[
+ {id:"apremio",etiqueta:"Providencia de apremio",patrones:["providencia de apremio"],peso:90,nivel:"rojo",
+  explicacion:"Parece un cobro forzoso de una deuda, normalmente con recargos.",
+  paso:"Comprueba qué deuda es, si ya estaba pagada y qué plazo exacto da la notificación. Valora con ayuda cualificada si pagar, pedir fraccionamiento o recurrir; no decidas solo por este resumen."},
+ {id:"embargo",etiqueta:"Embargo",patrones:["embargo","embargar"],peso:85,nivel:"rojo",
+  explicacion:"Se menciona una posible retención de dinero o bienes por una deuda.",
+  paso:"Comprueba si el embargo ya es efectivo o solo una advertencia futura, qué deuda es y qué cantidades podrían ser inembargables. Busca ayuda urgente (Servicios Sociales / justicia gratuita)."},
+ {id:"resolucion-desestimatoria",etiqueta:"Resolución desestimatoria",patrones:["resolucion desestimatoria","se desestima","desestimar"],peso:75,nivel:"ambar",
+  explicacion:"Parece que han denegado lo pedido.",
+  paso:"Mira el motivo, si cabe recurso y su plazo exacto en la notificación; a veces basta aportar el documento que faltaba."},
+ {id:"resolucion-estimatoria",etiqueta:"Resolución estimatoria",patrones:["resolucion estimatoria","se estima la solicitud","se concede","conceder la prestacion"],peso:75,nivel:"verde",
+  explicacion:"Parece que han dado la razón o concedido lo pedido.",
+  paso:"Comprueba importes, fechas y condiciones. Guarda la resolución y revisa si impone alguna obligación posterior."},
+ {id:"requerimiento",etiqueta:"Requerimiento",patrones:["requerimiento","se le requiere","requiriendole"],peso:70,nivel:"ambar",
+  explicacion:"Parece que piden documentos o corregir una solicitud.",
+  paso:"Adjunta solo lo que piden, por el canal indicado, y guarda el justificante. Si no respondes, pueden cerrar tu solicitud."},
+ {id:"subsanacion",etiqueta:"Subsanación",patrones:["subsan"],peso:70,nivel:"ambar",
+  explicacion:"Parece que falta algo en una solicitud y dan plazo para completarlo.",
+  paso:"Completa lo pedido dentro del plazo y guarda el justificante de registro."},
+ {id:"sancion",etiqueta:"Sanción",patrones:["sancion","sancionador"],peso:65,nivel:"ambar",
+  explicacion:"Se menciona una sanción impuesta o propuesta.",
+  paso:"Revisa hechos, pruebas, si es propuesta o firme y el plazo de alegaciones o recurso antes de pagar."},
+ {id:"denuncia",etiqueta:"Denuncia / multa",patrones:["denuncia","multa","boletin de denuncia"],peso:60,nivel:"ambar",
+  explicacion:"Parece que atribuyen una infracción, por ejemplo una multa.",
+  paso:"Decide con la notificación delante: pagar con descuento o alegar. En algunos procedimientos pagar puede cerrar la vía de alegar."},
+ {id:"liquidacion",etiqueta:"Liquidación",patrones:["liquidacion"],peso:60,nivel:"ambar",
+  explicacion:"Parece que calculan una cantidad a pagar.",
+  paso:"Comprueba periodo, concepto e importe. Si no cuadra, pregunta por la revisión dentro del plazo indicado."},
+ {id:"citacion",etiqueta:"Citación",patrones:["citacion","se le cita","comparecer"],peso:55,nivel:"ambar",
+  explicacion:"Parece una citación para comparecer un día concreto.",
+  paso:"Apunta día, hora, lugar y qué debes llevar. Si no puedes ir, avisa antes por escrito y guarda constancia."},
+ {id:"notificacion",etiqueta:"Notificación",patrones:["notificacion"],peso:20,nivel:"gris",
+  explicacion:"Comunicación oficial. Desde su entrega suelen contar los plazos.",
+  paso:"Lee qué piden exactamente y busca la fecha límite y la vía de respuesta en el propio documento."}
+];
+const MARCAS_CONDICIONALES=[
+ "en caso contrario","si no","de no ","en caso de","podra","podria",
+ "se procedera","se procederia","advertiendole","advirtiendole",
+ "podra interponer","podra recurrir","en el supuesto","llegado el caso"
+];
+
+function contexto(textoNorm,pos,radio){
+  return textoNorm.slice(Math.max(0,pos-radio),pos+radio);
+}
+function esCondicional(textoNorm,pos){
+  const c=contexto(textoNorm,pos,110);
+  return MARCAS_CONDICIONALES.some(m=>c.includes(m));
+}
+function detectarTipos(texto){
+  const t=normaliza(texto); const hallazgos=[];
+  for(const tipo of TIPOS){
+    let mejor=null;
+    for(const patron of tipo.patrones){
+      const p=normaliza(patron); let desde=0;
+      while(true){
+        const pos=t.indexOf(p,desde); if(pos<0) break;
+        const condicional=esCondicional(t,pos);
+        const candidato={tipo,patron,pos,condicional,
+          puntos:tipo.peso+(pos<300?8:0)-(condicional?45:0)};
+        if(!mejor||candidato.puntos>mejor.puntos) mejor=candidato;
+        desde=pos+p.length;
+      }
+    }
+    if(mejor) hallazgos.push(mejor);
+  }
+  return hallazgos.sort((a,b)=>b.puntos-a.puntos);
+}
+function detectarOrganismos(texto){
+  const t=normaliza(texto); const lista=[];
+  for(const [nombre,claves] of ORGANISMOS){
+    const pos=Math.min(...claves.map(k=>{const i=t.indexOf(k);return i<0?Infinity:i;}));
+    if(pos!==Infinity) lista.push({nombre,pos});
+  }
+  return lista.sort((a,b)=>a.pos-b.pos).map(x=>x.nombre);
+}
+
+const NUMEROS={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20,treinta:30,sesenta:60,noventa:90};
+const RE_NUM="(\\d{1,3}|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|sesenta|noventa)";
+function numero(s){return /^\d+$/.test(s)?+s:NUMEROS[s];}
+
+function extraerPlazos(texto){
+  const t=normaliza(texto); const plazos=[]; const vistos=new Set();
+  const anade=(p,pos)=>{
+    const clave=p.cantidad+"|"+p.unidad+"|"+p.modalidad+"|"+Math.floor(pos/40);
+    if(vistos.has(clave)) return; vistos.add(clave);
+    p.fragmento=String(texto).slice(Math.max(0,pos-55),pos+75).replace(/\s+/g," ").trim();
+    plazos.push(p);
+  };
+  let m;
+  const reDias=new RegExp(RE_NUM+"\\s*dias?\\s*(habiles|naturales)?","g");
+  while((m=reDias.exec(t))){
+    const cantidad=numero(m[1]); if(!cantidad) continue;
+    const modalidad=m[2]==="habiles"?"habiles":(m[2]==="naturales"?"naturales":"no-especificado");
+    anade({cantidad,unidad:"días",modalidad,
+      etiquetaModalidad:modalidad==="habiles"?"días hábiles":modalidad==="naturales"?"días naturales":"días (el texto no dice si hábiles o naturales)",
+      habiles:modalidad==="habiles"},m.index);
+  }
+  const reMeses=new RegExp(RE_NUM+"\\s*mes(?:es)?\\b","g");
+  while((m=reMeses.exec(t))){
+    const cantidad=numero(m[1]); if(!cantidad) continue;
+    anade({cantidad,unidad:cantidad===1?"mes":"meses",modalidad:"meses",etiquetaModalidad:cantidad===1?"mes":"meses",meses:cantidad},m.index);
+  }
+  const reAnos=new RegExp(RE_NUM+"\\s*anos?\\b","g");
+  while((m=reAnos.exec(t))){
+    const cantidad=numero(m[1]); if(!cantidad) continue;
+    anade({cantidad,unidad:cantidad===1?"año":"años",modalidad:"anos",etiquetaModalidad:cantidad===1?"año":"años",meses:cantidad*12},m.index);
+  }
+  return plazos;
+}
+function extraerPlazo(texto){return extraerPlazos(texto)[0]||null;}
+
+function extraerImportes(texto){
+  const r=[];const re=/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*(?:€|euros?)/gi;let m;
+  while((m=re.exec(texto))&&r.length<5) r.push(m[0]);
+  return r;
+}
+
+/* Cómputo orientativo, empezando el día siguiente a la notificación.
+   - Meses/años: de fecha a fecha; si el mes destino no tiene ese día
+     (31 de enero + 1 mes), vence el último día de ese mes (28/29 feb).
+   - Días hábiles: excluye sábados y domingos, NO festivos (no hay
+     calendario oficial cargado): la fecha real puede ser posterior.
+   - Días naturales: cuentan todos los días.
+   - Sin modalidad: no se asume ninguna; el llamador muestra ambas.
+   Si el último día cae en fin de semana/festivo, en muchos procedimientos
+   se prorroga al siguiente hábil, pero no en todos: hay que confirmarlo. */
+function sumarPlazo(desde,plazo){
+  const inicio=fechaCivil(desde); if(!inicio||!plazo) return null;
+  if(plazo.meses){
+    const destino=new Date(inicio.getFullYear(),inicio.getMonth()+plazo.meses,1);
+    const ultimoDia=new Date(destino.getFullYear(),destino.getMonth()+1,0).getDate();
+    return new Date(destino.getFullYear(),destino.getMonth(),Math.min(inicio.getDate(),ultimoDia));
+  }
+  const d=new Date(inicio); let n=plazo.cantidad;
+  const habiles=plazo.modalidad==="habiles"||plazo.habiles===true;
+  while(n>0){
+    d.setDate(d.getDate()+1);
+    if(!habiles||(d.getDay()!==0&&d.getDay()!==6)) n--;
+  }
+  return d;
+}
+function limitesDePlazo(fechaNotificacion,plazo){
+  if(!fechaNotificacion||!plazo) return {};
+  if(plazo.modalidad==="no-especificado"){
+    return {
+      limiteNaturales:sumarPlazo(fechaNotificacion,{...plazo,modalidad:"naturales",habiles:false}),
+      limiteHabiles:sumarPlazo(fechaNotificacion,{...plazo,modalidad:"habiles",habiles:true})
+    };
+  }
+  return {limite:sumarPlazo(fechaNotificacion,plazo)};
+}
+
+function analizar(texto,fechaNotificacion,hoy){
+  const t=normaliza(texto);
+  const organismos=detectarOrganismos(texto);
+  const organismo=organismos[0]||"No identificado con seguridad";
+  const hallazgos=detectarTipos(texto);
+  const principal=hallazgos[0]||null;
+  const tipo=principal?principal.tipo:null;
+  const plazos=extraerPlazos(texto).map(p=>({...p,...limitesDePlazo(fechaNotificacion,p)}));
+  const plazo=plazos[0]||null;
+  const importes=extraerImportes(texto);
+
+  /* Fecha límite principal: la más temprana de las calculadas, solo como
+     señal de urgencia orientativa. Si la modalidad no consta, se usa la
+     interpretación natural (la más temprana) para no dar falsa calma. */
+  let fechaLimite=null;
+  for(const p of plazos){
+    for(const f of [p.limite,p.limiteNaturales,p.limiteHabiles]){
+      if(f&&(!fechaLimite||f<fechaLimite)) fechaLimite=f;
+    }
+  }
+  const diasRestantes=fechaLimite?diasEntre(hoy||new Date(),fechaLimite):null;
+
+  let nivel=tipo?tipo.nivel:"gris";
+  if(principal&&principal.condicional&&nivel==="rojo") nivel="ambar";
+  let motivo="";
+  if(diasRestantes!==null){
+    if(diasRestantes<0){nivel="rojo";motivo="Según la fecha de notificación indicada, algún plazo mencionado podría haber vencido. Aun así, pregunta cuanto antes: a veces cabe recurso, reapertura o el cómputo es otro.";}
+    else if(diasRestantes<=5){nivel="rojo";motivo="Quedan pocos días según el cálculo orientativo más prudente.";}
+    else if(diasRestantes<=15&&nivel==="verde"){nivel="ambar";motivo="Hay un plazo corriendo: no lo dejes para el final.";}
+  }
+
+  const advertencias=[
+    "No tomes decisiones de pago o de recurso basándote únicamente en este resultado: es una clasificación por palabras clave, no una lectura jurídica completa."
+  ];
+  if(hallazgos.length>1) advertencias.push("El texto contiene señales de varios tipos de documento ("+hallazgos.map(h=>h.tipo.etiqueta.toLowerCase()).join(", ")+"). La clasificación principal es la señal más fuerte, no una certeza.");
+  if(principal&&principal.condicional) advertencias.push("La señal principal aparece en un contexto condicional («si no…», «en caso contrario…»): puede ser una advertencia de algo futuro, no un hecho ya efectivo.");
+  if(plazos.length>1) advertencias.push("Se han detectado varios plazos. Pueden corresponder a trámites distintos (pagar, alegar, recurrir…): no los mezcles.");
+  if(plazos.some(p=>p.modalidad==="no-especificado")) advertencias.push("Algún plazo no dice si es en días hábiles o naturales: se muestran ambas interpretaciones y ninguna debe darse por segura.");
+  if(plazos.some(p=>p.modalidad==="habiles")) advertencias.push("El cálculo en días hábiles excluye sábados y domingos pero no festivos, porque no hay calendario oficial cargado: la fecha real puede ser posterior.");
+  if(fechaLimite&&(fechaLimite.getDay()===0||fechaLimite.getDay()===6)) advertencias.push("La fecha orientativa cae en fin de semana: en muchos procedimientos el plazo se prorroga al siguiente día hábil, pero no en todos. Confírmalo.");
+
+  let certezaNivel="baja",certeza;
+  if(tipo&&!principal.condicional&&hallazgos.length===1&&organismos.length){
+    certezaNivel="media";
+    certeza="Media: una sola señal clara y organismo reconocido, pero sigue siendo clasificación por reglas, no lectura jurídica completa.";
+  }else if(tipo){
+    certeza="Baja-media: hay señales, pero con ambigüedad (varios tipos, contexto condicional u organismo no claro). Lee el documento entero.";
+  }else{
+    certeza="Baja: no se reconoció el tipo; hace falta leer el documento entero o pedir ayuda presencial.";
+  }
+
+  const SI_NO={
+    "apremio":"La deuda puede seguir en cobro forzoso, con recargos, y llegar a un embargo. No lo dejes dormir: pregunta cuanto antes qué opciones tienes.",
+    "embargo":"Pueden retener dinero o bienes hasta cubrir la deuda. Busca ayuda urgente para comprobar cantidades y límites.",
+    "resolucion-desestimatoria":"La denegación puede quedar firme y cerrarse el plazo para recurrir o aportar lo que faltaba.",
+    "resolucion-estimatoria":"Probablemente nada malo, pero comprueba condiciones y fechas: algunas concesiones exigen justificar después.",
+    "requerimiento":"Pueden cerrar tu solicitud como si la hubieras retirado (desistimiento).",
+    "subsanacion":"Pueden tenerte por desistido y archivar la solicitud.",
+    "sancion":"La sanción puede hacerse firme y exigirse con recargos; también puede perderse el descuento por pronto pago si lo había.",
+    "denuncia":"La multa puede hacerse firme, perder el descuento y acabar en cobro forzoso.",
+    "liquidacion":"La cantidad puede exigirse con recargos si vence el plazo de pago.",
+    "citacion":"No comparecer puede tener consecuencias según el procedimiento: avisa antes si no puedes ir.",
+    "notificacion":"Los plazos pueden seguir corriendo aunque no la leas. Localiza qué piden y hasta cuándo."
+  };
+  const siNo=SI_NO[r_tipoId(tipo)]||"No lo sabemos sin leer el documento entero: localiza qué piden, qué plazo dan y qué advierten si no respondes.";
+  function r_tipoId(t){return t?t.id:null;}
+  const glosario=(typeof window!=="undefined"&&window.BC_DATOS?window.BC_DATOS.glosario:[])
+    .filter(([k])=>t.includes(normaliza(k)));
+
+  return {organismo,organismos,
+    tipo:tipo?tipo.etiqueta:"Documento sin clasificar",
+    tipoId:tipo?tipo.id:null,condicional:!!(principal&&principal.condicional),
+    tiposDetectados:hallazgos.map(h=>({etiqueta:h.tipo.etiqueta,patron:h.patron,condicional:h.condicional})),
+    explicacion:tipo?tipo.explicacion:"No hemos reconocido el tipo de documento con las reglas actuales.",
+    nivel,siguientePaso:tipo?tipo.paso:"Lee el encabezado y busca: qué te piden, qué plazo dan y dónde responder o recurrir.",
+    plazo,plazos,importes,fechaLimite,diasRestantes,motivo,glosario,
+    certeza,certezaNivel,advertencias,siNo};
+}
+
+
+/* Calendario .ics generado en el dispositivo: recordatorio orientativo
+   el día de la fecha límite estimada, con aviso el día anterior. No es
+   la fecha legal segura: el propio evento lo dice. */
+function fechaICS(d){
+  const f=fechaCivil(d); if(!f) return "";
+  return f.getFullYear()+String(f.getMonth()+1).padStart(2,"0")+String(f.getDate()).padStart(2,"0");
+}
+function escaparICS(t){return String(t??"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");}
+function generarICS(fechaLimite,titulo){
+  const inicio=fechaICS(fechaLimite); if(!inicio) return null;
+  const finD=fechaCivil(fechaLimite); finD.setDate(finD.getDate()+1);
+  const ahora=new Date();
+  const sello=ahora.getUTCFullYear()+String(ahora.getUTCMonth()+1).padStart(2,"0")+String(ahora.getUTCDate()).padStart(2,"0")+"T"+String(ahora.getUTCHours()).padStart(2,"0")+String(ahora.getUTCMinutes()).padStart(2,"0")+String(ahora.getUTCSeconds()).padStart(2,"0")+"Z";
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Burocracia Cero//ES","CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT","UID:burocracia-cero-"+inicio+"@local","DTSTAMP:"+sello,
+    "DTSTART;VALUE=DATE:"+inicio,"DTEND;VALUE=DATE:"+fechaICS(finD),
+    "SUMMARY:"+escaparICS(titulo||"Fecha límite orientativa de tu carta"),
+    "DESCRIPTION:"+escaparICS("Recordatorio orientativo calculado por Burocracia Cero. Confirma el plazo real en tu notificación: festivos, modalidad (hábiles/naturales) y régimen del procedimiento pueden cambiarlo. No decidas pagos ni recursos solo por este recordatorio."),
+    "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Mañana vence el plazo orientativo de tu carta. Confírmalo en la notificación.","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+/* Compartir: texto genérico de la herramienta. Nunca incluye la carta,
+   el resultado, importes ni organismos detectados. */
+function textoCompartir(url){
+  return "¿Te ha llegado una carta oficial que no entiendes? Burocracia Cero te la explica en español claro: qué te piden, qué plazo tienes y qué puedes hacer. Gratis y sin cuenta."+(url?" "+url:"");
+}
+function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const D=window.BC_DATOS;
+function estado(el,mensaje,tipo){
+  if(!el) return;
+  el.innerHTML=mensaje?'<div class="'+(tipo==="error"?"error":"confirmacion")+'" role="'+(tipo==="error"?"alert":"status")+'">'+esc(mensaje)+"</div>":"";
+}
+
+let ultimoResultado=null, textoParaEscuchar="";
+function hablar(texto,btn){
+  if(!("speechSynthesis" in window)){
+    estado($("resultado"),"Este navegador no puede leer en voz alta. Prueba con la letra grande.","error");return;
+  }
+  if(window.speechSynthesis.speaking&&!window.speechSynthesis.paused){window.speechSynthesis.pause();if(btn)btn.textContent="▶ Seguir escuchando";return;}
+  if(window.speechSynthesis.paused){window.speechSynthesis.resume();if(btn)btn.textContent="⏸ Pausar lectura";return;}
+  const u=new SpeechSynthesisUtterance(texto);u.lang="es-ES";u.rate=0.95;
+  if(btn){btn.dataset.texto=btn.textContent;btn.textContent="⏸ Pausar lectura";
+    u.onend=u.onerror=()=>{btn.textContent=btn.dataset.texto;};}
+  window.speechSynthesis.speak(u);
+}
+function compartirWhatsApp(){
+  window.open(enlaceWhatsApp(location.href.split("#")[0]),"_blank","noopener");
+}
+
+/* --- Portada y barra accesible --- */
+$("btn-pegar").addEventListener("click",async()=>{
+  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
+  $("carta").focus();
+  try{
+    const t=await navigator.clipboard.readText();
+    if(t&&t.trim().length>=30&&!$("carta").value.trim()){
+      $("carta").value=t;
+      estado($("resultado"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Traducir a español claro».","ok");
+    }
+  }catch(e){/* sin permiso de portapapeles: pegar a mano, sin drama */}
+});
+$("btn-letra").addEventListener("click",()=>{
+  const grande=document.body.classList.toggle("letra-grande");
+  $("btn-letra").setAttribute("aria-pressed",grande?"true":"false");
+  $("btn-letra").textContent=grande?"A Letra normal":"A+ Letra más grande";
+});
+$("btn-contraste").addEventListener("click",()=>{
+  const alto=document.body.classList.toggle("contraste-alto");
+  $("btn-contraste").setAttribute("aria-pressed",alto?"true":"false");
+  $("btn-contraste").textContent=alto?"◐ Contraste normal":"◐ Contraste alto";
+});
+function marcarPaso(n){
+  document.querySelectorAll("#recorrido li").forEach(li=>{
+    const paso=+li.dataset.paso;
+    li.classList.toggle("actual",paso===n);
+    li.classList.toggle("hecho",paso<n);
+    if(paso===n) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");
+  });
+}
+$("btn-escuchar-pagina").addEventListener("click",e=>{
+  hablar(textoParaEscuchar||"Burocracia Cero. Si te ha llegado una carta oficial que no entiendes, pégala en esta página y te la explicamos en español claro: qué te piden, qué plazo tienes y qué puedes hacer. Es gratis, sin cuenta, y tu carta se analiza en tu propio dispositivo. Es una orientación, no asesoramiento jurídico.",e.currentTarget);
+});
+$("btn-compartir").addEventListener("click",compartirWhatsApp);
+const btnPie=$("btn-compartir-pie"); if(btnPie) btnPie.addEventListener("click",compartirWhatsApp);
+
+/* --- Traductor --- */
+$("btn-traducir").addEventListener("click",()=>{
+  const texto=$("carta").value.trim();
+  const fecha=$("fecha-notificacion").value||null;
+  if(texto.length<30){
+    estado($("resultado"),"Pega un poco más de texto: con dos líneas no se puede clasificar nada con honestidad.","error");
+    $("carta").focus(); return;
+  }
+  if(fecha){
+    const f=fechaCivil(fecha);
+    if(!f){estado($("resultado"),"La fecha de notificación no es válida. Corrigela o déjala en blanco.","error");$("fecha-notificacion").focus();return;}
+    if(diasEntre(new Date(),f)>0){estado($("resultado"),"La fecha de notificación está en el futuro: revisa el día indicado o déjala en blanco.","error");$("fecha-notificacion").focus();return;}
+  }
+  const r=analizar(texto,fecha);
+  const iconos={rojo:"🔴 Parece urgente",ambar:"🟠 Parece que hay que hacer algo",verde:"🟢 Parece favorable o informativo",gris:"⚪ No está claro"};
+  const plazoHtml=r.plazos.length?r.plazos.map(p=>{
+    let limite="";
+    if(p.limite) limite="<br>Contando desde tu fecha de notificación, la fecha límite <strong>orientativa</strong> sería el <strong>"+esc(formatoFecha(p.limite))+"</strong>.";
+    if(p.limiteNaturales&&p.limiteHabiles) limite="<br>Como no consta la modalidad, orientativamente: si fueran naturales, el <strong>"+esc(formatoFecha(p.limiteNaturales))+"</strong>; si fueran hábiles (sin festivos), el <strong>"+esc(formatoFecha(p.limiteHabiles))+"</strong>. Ninguna de las dos es segura sin confirmarlo en la notificación.";
+    return "<li><strong>"+p.cantidad+" "+esc(p.etiquetaModalidad)+"</strong>"+limite+
+      (p.fragmento?'<br><span class="meta">En el texto: «'+esc(p.fragmento)+'»</span>':"")+"</li>";
+  }).join(""):"";
+  ultimoResultado=r; marcarPaso(3);
+  const fechaImportante=r.fechaLimite
+    ? formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (hace "+Math.abs(r.diasRestantes)+" días según el cálculo orientativo)":r.diasRestantes===0?" (hoy, según el cálculo orientativo)":" (quedan "+r.diasRestantes+" días, cálculo orientativo)"):"")
+    : (r.plazos.length?"La carta menciona plazo ("+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"), pero sin la fecha en que te llegó no se puede estimar el día límite.":"No se ha detectado una fecha límite escrita. Búscala en la carta: suele decir «en el plazo de…».");
+  textoParaEscuchar="Qué es: "+r.tipo+". "+r.explicacion+" Qué tienes que hacer: "+r.siguientePaso+" Fecha importante: "+fechaImportante+" Qué pasa si no haces nada: "+r.siNo+" Recuerda: es una orientación, no asesoramiento jurídico. No decidas pagos ni recursos solo por esta explicación.";
+  $("resultado").innerHTML=`
+   <div class="semaforo ${r.nivel}"><strong>${iconos[r.nivel]}</strong>${r.motivo?"<br>"+esc(r.motivo):""}
+   <br><span class="meta">Semáforo orientativo por reglas: puede equivocarse con documentos complejos.</span></div>
+   <div class="resultado-simple">
+    <h3 tabindex="-1" id="resultado-titulo">Tu carta, en claro</h3>
+    <dl>
+     <div><dt>Qué es</dt><dd><strong>${esc(r.tipo)}</strong>${r.condicional?" (mención condicional: puede no ser efectiva todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}</dd></div>
+     <div><dt>Qué tienes que hacer</dt><dd>${esc(r.siguientePaso)}</dd></div>
+     <div><dt>Fecha importante</dt><dd>${esc(fechaImportante)}${r.fechaLimite?" Confirma siempre el cómputo en la notificación.":""}</dd></div>
+     <div><dt>Qué pasa si no haces nada</dt><dd>${esc(r.siNo)}</dd></div>
+    </dl>
+    <div class="resultado-acciones noprint">
+     <button type="button" id="btn-escuchar-resultado">🔊 Escuchar explicación</button>
+     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Añadir fecha al calendario</button>':""}
+     <a class="boton" href="#escritos">Preparar mi respuesta ↓</a>
+     <button type="button" id="btn-compartir-resultado" class="whatsapp">¿Alguien con una carta parecida? Compartir por WhatsApp</button>
+    </div>
+    <p class="meta">Al compartir solo va un texto genérico sobre Burocracia Cero: nunca tu carta ni este resultado.</p>
+   </div>
+   <div class="ahora-que">
+    <h4>¿Y ahora qué?</h4>
+    <p>Marca lo que vayas haciendo. Solo vive en esta pestaña: no se guarda ni se envía.</p>
+    <label><input type="checkbox"> He confirmado el plazo y la fecha en la carta original</label>
+    <label><input type="checkbox"> He reunido los documentos que me piden (o las pruebas, si reclamo)</label>
+    <label><input type="checkbox"> He preparado mi respuesta o pedido ayuda presencial</label>
+    <label><input type="checkbox"> Al presentarla, guardaré el justificante con fecha y hora</label>
+   </div>
+   <details class="detalle">
+    <summary>Ver explicación completa y por qué no es segura al 100 %</summary>
+    ${r.organismos.length>1?`<p><strong>También se menciona:</strong> ${esc(r.organismos.slice(1).join(", "))}</p>`:""}
+    ${r.tiposDetectados.length?`<p class="meta"><strong>Señales detectadas:</strong> ${r.tiposDetectados.map(s=>esc(s.etiqueta)+" («"+esc(s.patron)+"»"+(s.condicional?", condicional":"")+")").join(" · ")}</p>`:""}
+    <h4>Plazos que menciona la carta</h4>
+    ${r.plazos.length?`<ul>${plazoHtml}</ul>`:"<p>No se ha detectado un plazo escrito.</p>"}
+    <div class="aviso"><strong>Antes de decidir:</strong><ul>${r.advertencias.map(a=>"<li>"+esc(a)+"</li>").join("")}</ul></div>
+    <p class="meta"><strong>Nivel de certeza:</strong> ${esc(r.certeza)} Esto orienta, no sustituye asesoramiento jurídico ni administrativo.</p>
+   </details>
+   ${r.glosario.length?`<details class="detalle"><summary>Palabras difíciles de tu carta</summary><ul>${r.glosario.map(([k,v])=>`<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul></details>`:""}`;
+  $("btn-escuchar-resultado").addEventListener("click",e=>hablar(textoParaEscuchar,e.currentTarget));
+  $("btn-compartir-resultado").addEventListener("click",compartirWhatsApp);
+  const btnIcs=$("btn-ics");
+  if(btnIcs) btnIcs.addEventListener("click",()=>{
+    const ics=generarICS(r.fechaLimite,"Fecha límite orientativa: "+r.tipo);
+    if(!ics) return;
+    const b=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);
+    a.download="burocracia-cero-fecha-limite.ics";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  });
+  const titulo=$("resultado-titulo"); if(titulo) titulo.focus();
+});
+$("btn-borrar").addEventListener("click",()=>{
+  $("carta").value="";$("fecha-notificacion").value="";marcarPaso(1);
+  $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  estado($("resultado"),"Texto borrado de esta pestaña.","ok");$("carta").focus();
+});
+function cargarEjemplo(traducir){
+  $("carta").value="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
+  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
+  if(traducir){$("btn-traducir").click();}
+  else{estado($("resultado"),"Ejemplo cargado. Pulsa «Traducir a español claro» para ver cómo se detectan dos plazos distintos y el embargo condicional.","ok");}
+}
+$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
+$("btn-ejemplo-hero").addEventListener("click",()=>cargarEjemplo(true));
+$("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
+
+/* --- Explicación asistida: provider rules/byok/local desacoplado.
+   Principio rector: la IA explica, nunca inventa derechos/plazos ni sustituye la fuente. --- */
+let iaConfirmada=false;
+$("modo-ia").addEventListener("change",()=>{
+  $("zona-byok").classList.toggle("oculto",$("modo-ia").value!=="byok");
+  iaConfirmada=false;$("salida-ia").innerHTML="";
+});
+$("btn-ia").addEventListener("click",async()=>{
+  const texto=$("carta").value.trim();const salida=$("salida-ia");const modo=$("modo-ia").value;
+  if(texto.length<30){estado(salida,"Pega primero el texto de la carta.","error");$("carta").focus();return;}
+  if(modo!=="rules"&&!iaConfirmada){
+    const detalle=modo==="local"
+      ?"Se descargará código de terceros (WebLLM desde esm.run) y un modelo desde sus repositorios/CDN; esos servidores verán tu conexión y el modelo puede quedar en caché. Puede ocupar cientos de MB y fallar en iPhone."
+      :"El texto de tu carta se enviará al proveedor de tu clave API. Tu clave solo vive en esta pestaña y no se guarda.";
+    salida.innerHTML='<div class="aviso" role="alert"><strong>Antes de seguir:</strong><ul><li>'+esc(detalle)+'</li><li>La IA solo explica: nunca inventa derechos ni plazos ni sustituye la fuente oficial. Su respuesta es un borrador asistido.</li><li>La herramienta funciona igual sin IA.</li></ul><button type="button" id="btn-ia-confirmar">Entiendo, continuar</button> <button type="button" id="btn-ia-cancelar" class="secundario">Cancelar</button></div>';
+    $("btn-ia-cancelar").addEventListener("click",()=>{salida.innerHTML="";estado(salida,"Cancelado. No se ha descargado ni enviado nada.","ok");});
+    $("btn-ia-confirmar").addEventListener("click",()=>{iaConfirmada=true;$("btn-ia").click();});
+    return;
+  }
+  const btn=$("btn-ia");btn.disabled=true;
+  salida.innerHTML='<div class="tarjeta" role="status">Preparando explicación…</div>';
+  try{
+    const proveedor=window.BC_PROVIDER.crearProveedor(modo,{clave:$("clave-byok").value.trim()});
+    const analisis=analizar(texto,$("fecha-notificacion").value||null);
+    const r=await proveedor.resumir(texto,analisis,p=>{salida.innerHTML='<div class="tarjeta" role="status">Preparando IA local: '+esc(p.text||"")+"</div>";});
+    salida.innerHTML='<div class="tarjeta"><h3>'+(r.borradorAsistido?"Explicación asistida (borrador)":"Explicación por reglas")+'</h3>'+(r.truncada?'<p class="aviso" role="alert"><strong>Respuesta truncada:</strong> el proveedor la cortó por longitud; no la tomes como explicación completa.</p>':"")+'<p>'+esc(r.texto).replace(/\n/g,"<br>")+'</p><p class="meta">'+esc(r.principio)+' Contrasta plazos, importes y obligaciones con el documento original y la fuente oficial. No decidas pagos ni recursos solo por esta explicación.</p></div>';
+  }catch(e){
+    estado(salida,"No ha podido completarse ("+(e.message||e)+"). El traductor por reglas sigue siendo la vía principal.","error");
+  }finally{btn.disabled=false;}
+});
+
+/* --- Generador de escritos (borradores, no documentos listos) --- */
+const sel=$("plantilla");
+D.plantillas.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.titulo;sel.appendChild(o);});
+function pintarCampos(){
+  const p=D.plantillas.find(x=>x.id===sel.value);
+  $("plantilla-info").innerHTML=
+    "<p><strong>Cuándo:</strong> "+esc(p.cuando)+"</p>"+
+    '<p class="aviso"><strong>Aviso de esta plantilla:</strong> '+esc(p.aviso)+"</p>"+
+    '<p class="meta">Plantilla v'+esc(p.version||D.version)+" · Revisada el "+esc(p.fechaRevision||D.fechaRevision)+
+    " · Estado: "+esc(p.estadoRevision||"pendiente de revisión")+
+    (p.normativa?"<br>Referencia orientativa: "+esc(p.normativa):"")+
+    (p.fuenteUrl&&/^https:\/\/[^\s]+$/.test(p.fuenteUrl)
+      ?'<br>Fuente oficial comprobada el '+esc(p.fechaComprobacionFuente||"")+': <a href="'+esc(p.fuenteUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(p.fuenteNombre||p.fuenteUrl)+"</a> (alcance: "+esc(p.alcanceFuente||"")+")"
+      :"<br>Fuente oficial: pendiente de comprobar")+
+    "<br>Ámbito: "+esc(p.ambito||"")+" · Revisor: "+esc(p.revisor||"")+
+    (p.subcasos?"<br><strong>Subcasos:</strong> "+p.subcasos.map(esc).join(" · "):"")+
+    (p.exclusiones?"<br><strong>No lo uses si:</strong> "+p.exclusiones.map(esc).join(" "):"")+
+    (p.viasPosteriores?"<br><strong>Después:</strong> "+p.viasPosteriores.map(esc).join(" "):"")+
+    (p.justificacionDni?"<br>DNI/NIE: "+esc(p.justificacionDni):"")+
+    "<br>Es un borrador para revisar, no un documento listo para presentar ni asesoramiento jurídico.</p>";
+  $("campos").innerHTML=p.campos.map(([id,et])=>
+    `<label for="campo-${id}">${esc(et)}</label>`+
+    (["hechos","pruebas","documentos","fundamentos","relacion","gastos","pendientes","desperfectos","peticion","reclamacionPrevia"].includes(id)
+      ?`<textarea id="campo-${id}" rows="3"></textarea>`
+      :`<input id="campo-${id}" type="text" autocomplete="off">`)).join("");
+  estado($("estado-escrito"),"","");
+}
+sel.addEventListener("change",pintarCampos);pintarCampos();
+function huecosSinCompletar(){
+  return ($("documento").textContent.match(/\[[^\]]+\]/g)||[]);
+}
+$("btn-generar").addEventListener("click",()=>{
+  const p=D.plantillas.find(x=>x.id===sel.value);
+  let texto=p.cuerpo; const vacios=[];
+  p.campos.forEach(([id,et])=>{
+    const v=$("campo-"+id).value.trim();
+    if(!v) vacios.push(et);
+    texto=texto.split("{"+id+"}").join(v||"["+et+"]");
+  });
+  $("documento").textContent=texto;
+  $("zona-documento").classList.remove("oculto");
+  if(vacios.length){
+    estado($("estado-escrito"),"Borrador generado con "+vacios.length+" hueco(s) sin completar: "+vacios.join("; ")+". Complétalos en el formulario y vuelve a generar, o edita el texto tras copiarlo. No lo presentes con corchetes.","error");
+  }else{
+    estado($("estado-escrito"),"Borrador generado sin huecos. Revísalo entero, comprueba plazo y destinatario, y guarda el justificante al presentarlo.","ok");
+  }
+  $("zona-documento").scrollIntoView({behavior:"smooth"});
+  $("documento-titulo").focus();
+});
+$("btn-copiar").addEventListener("click",async()=>{
+  const huecos=huecosSinCompletar();
+  try{
+    await navigator.clipboard.writeText($("documento").textContent);
+    $("btn-copiar").textContent="¡Copiado!";
+    estado($("estado-escrito"),huecos.length?"Copiado, pero quedan "+huecos.length+" hueco(s) entre corchetes por completar.":"Copiado. Revísalo antes de presentarlo.",huecos.length?"error":"ok");
+  }catch(e){
+    estado($("estado-escrito"),"No se pudo copiar automáticamente: selecciona el texto del borrador y cópialo a mano.","error");
+  }
+});
+$("btn-descargar").addEventListener("click",()=>{
+  const huecos=huecosSinCompletar();
+  const b=new Blob([$("documento").textContent],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="borrador-burocracia-cero.txt";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  estado($("estado-escrito"),huecos.length?"Descargado con "+huecos.length+" hueco(s) sin completar: no lo presentes así.":"Borrador descargado. Revísalo antes de presentarlo.",huecos.length?"error":"ok");
+});
+$("btn-imprimir").addEventListener("click",()=>{
+  const huecos=huecosSinCompletar();
+  if(huecos.length) estado($("estado-escrito"),"Ojo: el borrador tiene "+huecos.length+" hueco(s) sin completar. Se imprimirá solo el borrador.","error");
+  window.print();
+});
+
+/* --- Catálogo de ayudas: modelo -> contrato -> vista -> pintado ---
+   Modelo datos.js; contrato esquema.js decide publicación; vista.js
+   convierte a etiquetas/textos; aquí solo se pinta HTML y se busca.
+   Sin esquema/vista cargados no se muestra ninguna: nada de fallback
+   por estado almacenado, que duplicaría la validación editorial. */
+function pintarAyudas(lista,mensaje){
+  const modelos=(window.BC_VISTA&&window.BC_RENDER)
+    ?lista.map(a=>window.BC_VISTA.construirModeloVistaFicha(a)):[];
+  const pintadas=window.BC_RENDER
+    ?window.BC_RENDER.renderizarCatalogoPublico(modelos,$("ayudas")):0;
+  if(mensaje) estado($("estado-ayudas"),mensaje,pintadas?"ok":"error");
+}
+const verificadas=window.BC_ESQUEMA?D.ayudas.filter(a=>window.BC_ESQUEMA.ayudaVisible(a)):[];
+pintarAyudas(verificadas);
+$("btn-buscar-ayuda").addEventListener("click",()=>{
+  const q=normaliza($("busca-ayuda").value.trim());
+  const lista=verificadas.filter(a=>!q||normaliza(a.titulo+" "+a.descripcion+" "+a.claves.join(" ")).includes(q));
+  pintarAyudas(lista,q?lista.length+" ayuda(s) vigente(s) verificada(s) para «"+$("busca-ayuda").value.trim()+"».":"Mostrando todas las ayudas verificadas.");
+});
+$("btn-cuestionario").addEventListener("click",()=>{
+  const situacion=$("q-situacion").value;
+  const lista=verificadas.filter(a=>a.claves.some(k=>situacion.includes(k))||situacion==="todo");
+  pintarAyudas(lista,lista.length+" ayuda(s) vigente(s) verificada(s) según tu situación. Comprueba requisitos en la fuente oficial: aparecer aquí no garantiza tener derecho.");
+  $("ayudas").scrollIntoView({behavior:"smooth"});
+});
+}
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,generarICS,textoCompartir,enlaceWhatsApp};

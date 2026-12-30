@@ -1,0 +1,186 @@
+# Burocracia Cero — v0.4.4
+
+**La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
+
+Prototipo local construido el 2026-12-30 a petición de Óscar (versión ambiciosa por módulos) y corregido el mismo día a v0.2.0 aplicando la auditoría que trajo Óscar y a v0.3.0 aplicando las mejoras de viralidad y la crítica de producto que eligió Óscar (identidad cálida, tres caminos, accesibilidad, recorrido guiado, «¿Y ahora qué?» y principios). Publicado por decisión expresa de Óscar el 2026-12-30 en https://prismanews.github.io/burocracia-cero/ . Las seis plantillas siguen siendo borradores pendientes de revisión jurídica profesional (bloqueo editorial activo). Relacionado con Te Corresponde (congelado v0.1.0, sin publicar): no mezclar ambos proyectos.
+
+## Módulos
+
+1. **Entiende tu carta** (`assets/app.js`): clasificación por reglas verificables con señales detectadas a la vista (organismo, tipos posibles, menciones condicionales), semáforo orientativo con motivo, todos los plazos detectados con su modalidad (hábiles / naturales / no especificada / meses), cálculo orientativo de fechas límite, glosario de burocracés y nivel de certeza declarado (nunca «alta»). Aviso permanente: no decidir pagos ni recursos solo por este resultado. Funciona sin IA.
+2. **IA local opcional**: dos pasos. Primero muestra las dependencias (código WebLLM desde `esm.run`, modelo desde repositorios/CDN de ese proyecto, conexión visible para esos servidores, posible caché del modelo en el navegador) y solo descarga si la persona confirma. Experimental; puede fallar en iPhone. Sin clave API.
+3. **Crea tu borrador de escrito**: 6 plantillas (alegaciones a multa, vuelo, fianza, baja de servicio, subsanación, consumo), cada una con cuándo usarla, aviso reforzado, versión, fecha de revisión, estado («pendiente de revisión jurídica profesional»), referencia normativa orientativa, fuente oficial con alcance y fecha de comprobación, exclusiones propias, subcasos y vías posteriores (fase A editorial v0.4.4, ver `FASE-A-PLANTILLAS.md`). Genera borrador copiable, descargable e imprimible (al imprimir sale solo el borrador), avisando de los huecos sin completar.
+4. **Encuentra tus ayudas**: catálogo con solo fichas `verificado` (IMV, bono social eléctrico, Servicios Sociales de Fuenlabrada, heredadas de Te Corresponde con su fecha de verificación), buscador y cuestionario por situación. Regla heredada: sin fuente oficial y fecha, no se publica la ficha; aparecer no garantiza tener derecho.
+
+## Fuente de datos única
+
+Ayudas, plantillas y glosario viven **solo** en `datos/datos.js`. En v0.1.0 existían además `datos/ayudas.json` y `datos/plantillas.json` duplicados y no cargados: eliminados en v0.2.0. Si se actualiza una ficha, se actualiza en `datos.js` y sube la versión.
+
+## Plazos: cómo se calcula (y qué no)
+
+- Cómputo orientativo desde el día siguiente a la fecha de notificación indicada, por fecha civil (la hora del dispositivo no desplaza el resultado).
+- Meses/años de fecha a fecha, con ajuste de fin de mes (31 de enero + 1 mes = 28/29 de febrero).
+- Días hábiles: excluye sábados y domingos, **no festivos** (no hay calendario oficial cargado); la fecha real puede ser posterior.
+- Días naturales: cuentan todos los días.
+- Si el texto no dice la modalidad, se muestran **ambas** interpretaciones; no se asume ninguna.
+- Si se detectan varios plazos, se listan todos con su fragmento: pueden ser de trámites distintos.
+- El régimen de cada procedimiento puede computar distinto (notificación, prórroga si el último día es inhábil, etc.): confirmar siempre en la notificación.
+
+## Privacidad, con matices
+
+Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda al cerrar la pestaña. Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
+
+## Accesibilidad e interfaz
+
+Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confirmación con `role="alert/status"` y `aria-live`, foco al resultado y al borrador, diseño móvil, `prefers-reduced-motion` e impresión solo del borrador.
+
+## Cómo verlo y probarlo
+
+- Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (274 comprobaciones en v0.4.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+
+## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
+
+1. **Plazos**: meses con ajuste de fin de mes; modalidad hábiles/naturales/no especificada distinguida y mostrada; ambas interpretaciones si no consta; varios plazos listados con fragmento; números en letra; días restantes por fecha civil; avisos de festivos y de fin de semana; fecha futura/inválida rechazada con error visible.
+2. **Clasificador**: puntuación de señales en vez de primera coincidencia; menciones condicionales detectadas («en caso contrario, se procederá al embargo» ya no equivale a embargo efectivo); tipos y organismos múltiples mostrados; certeza nunca alta; aviso fuerte de no decidir pagos/recursos solo con el resultado.
+3. **Privacidad**: fuera las promesas absolutas; dependencias externas y caché del modelo explicadas antes de descargar la IA (confirmación en dos pasos).
+4. **Datos**: fuente única `datos/datos.js`; JSON duplicados eliminados.
+5. **Plantillas**: versión, fecha, estado de revisión y referencia orientativa por plantilla; avisos reforzados; lenguaje de «borrador», nunca «listo para presentar»; aviso de huecos al generar/copiar/descargar/imprimir.
+6. **Interfaz**: errores y confirmaciones visibles, impresión solo del borrador, accesibilidad (salto, foco, roles, tamaño táctil, movimiento reducido) y pruebas automatizadas.
+
+## Cambios v0.2.0 → v0.3.0 (viralidad + producto)
+
+1. **Portada de acción inmediata**: «¿Te ha llegado una carta que no entiendes?» con botones «Pegar mi carta» (intenta leer el portapapeles solo tras el toque y con permiso; si no, pegar a mano) y «Ver un ejemplo» (carga y traduce). Aviso jurídico resumido en una línea desplegable, detalle completo en Privacidad.
+2. **Ejemplo antes/después** visible sin pegar nada, con casos frecuentes y botón para probarlo.
+3. **Tres caminos**: me ha llegado una carta / quiero responder o reclamar / necesito una ayuda.
+4. **Identidad cálida**: terracota/crema, serif en titulares, ilustración carta→bocadillo, microcopy «Respira. Vamos por partes».
+5. **Tarjeta de resultado sencilla** primero (qué es / qué tienes que hacer / fecha importante / qué pasa si no haces nada); explicación completa, señales, plazos, advertencias y glosario en desplegables.
+6. **Recorrido guiado** 1 Pega → 2 Entiéndela → 3 Decide, con estado visible y `aria-current`; y bloque **«¿Y ahora qué?»** con lista marcable que solo vive en la pestaña.
+7. **Accesibilidad**: letra más grande, contraste alto, escuchar explicación (síntesis de voz del navegador, con parar), botones ≥52 px. Sin guardar preferencias.
+8. **Compartir por WhatsApp** con texto genérico de la herramienta: nunca la carta, el resultado, importes ni organismos (probado).
+9. **Open Graph/Twitter** con `og.png` 1200×630 propio. Al publicar, conviene poner `og:image` como URL absoluta.
+10. **Calendario .ics** generado en el dispositivo desde la fecha límite orientativa, con aviso el día anterior y cautela dentro del evento.
+11. **Principios** visibles: clara antes que lista, no te dejamos solo, privada por diseño, cautelosa con tu dinero, para todas las edades, abierta y revisable.
+
+## Pendiente antes de publicar (decisión de Óscar)
+
+- **Revisión jurídica profesional** de plantillas, reglas de plazos y calendario de festivos si se quiere cargar uno oficial.
+- Ampliar ayudas solo con verificación y fecha; proceso de propuestas comunitarias (Issues/PR) con revisión.
+- Probar IA local en dispositivos reales (incluido su iPhone); decidir si se mantiene y si se fija versión de la dependencia.
+- Responsable/contacto y aviso legal definitivos.
+
+## Cambios v0.3.0 → v0.4.0 (consolidación y confianza)
+
+**Principio rector: la IA explica, nunca inventa derechos ni plazos ni sustituye la fuente oficial.** El núcleo determinista (reglas, plazos, plantillas) es el motor principal; la IA es opcional, relegada a «Funciones avanzadas», y su salida se marca como borrador asistido sin sobrescribir plazos ni importes.
+
+1. **Esquema y validador** (`datos/esquema.js`, sin dependencias): ayudas con `organismo`, `ambito`, `vigenciaDesde/Hasta`, `estado` (`vigente`/`pendiente_revision`/`caducada`), `requisitos` y `advertencia`; plantillas con `ambito`, `revisor`, `exclusiones` e `historial`. Caducidad editorial: ayuda caducada, pendiente, con vigencia vencida o sin reverificar a tiempo no se muestra como vigente. Sin fecha fija en el validador: se evalúa contra el día de uso.
+2. **Proveedor desacoplado** (`assets/provider.js`): interfaz única `rules` (principal, sin red) / `byok` (clave solo en la pestaña, no se guarda; el texto sí sale hacia el proveedor del usuario, avisado) / `local` (WebLLM bajo demanda tras confirmación). Prompt con el principio rector: no afirmar derechos, no calcular fechas, «no consta en el texto» si no consta.
+3. **Refinamiento**: portada declara «sin necesidad de IA»; primer paso del traductor simplificado (fecha opcional plegada); voz con pausa/reanudar; «¿Y ahora qué?» se mantiene como corazón del resultado.
+4. **Checklist de PR** en `CONTRIBUTING.md`: fuente oficial, vigencia, exclusiones e historial obligatorios.
+5. **Pruebas**: 64 comprobaciones (`node pruebas/pruebas.js`), incluidas adversas de esquema/provider con fechas relativas.
+
+## Cambios v0.4.0 → v0.4.1 (validador refinado)
+
+1. **Fecha de referencia inyectable**: `condicionPublicacionAyuda(a, fecha)`, `ayudaVisible(a, fecha)` y `filtrarAyudasPublicables(lista, fecha)`; sin fecha fija clavada, por defecto hoy civil local. CLI: `node datos/validar.js [--fecha=AAAA-MM-DD] [--editorial]`, salida 1 si falla.
+2. **Fechas reales**: `esIsoDate` rechaza `2026-02-31`, meses imposibles y tipos no texto.
+3. **Estructural ≠ editorial**: pasar `validarAyudaEstructural`/`validarPlantillaEstructural` no hace publicable una ficha. La capa editorial exige `responsableRevision` y `fechaRevisionEditorial` (ayudas) y revisión jurídica no pendiente (plantillas: hoy son borradores y así se declaran).
+4. **Tipos estrictos**: objetos no-array, textos no vacíos, `requisitos`/`claves`/`exclusiones` listas de textos, `ambitoNivel` estatal/autonomico/municipal, URL https válida sin credenciales, historial con fechas reales.
+5. **Vigente vencida excluida sin mutar datos**: si `vigenciaHasta` o `proximaRevision` pasaron respecto a la fecha de referencia, la condición calculada es `caducada`/`necesita_revision` y no se muestra como vigente; el estado almacenado no se toca.
+6. **Pruebas adversas**: 91 comprobaciones (`node pruebas/pruebas.js`).
+
+## Cambios v0.4.1 → v0.4.2 (cuatro estados de publicación)
+
+1. **Cuatro estados explícitos** en `condicionPublicacionAyuda` (alias `evaluarPublicacionAyuda`): `estados.estructuraValida`, `estados.vigentePorFechas`, `estados.editorialRevisado` y `estados.aprobadoPublicacion`, más `requiereRevision` (exactamente la negación de `aprobadoPublicacion`), `diagnostico` separado por cubetas (`estructura`/`vigencia`/`editorial`/`estado`, para saber qué estado falla y por qué) y `motivos` como lista plana compatible. Bordes: vigencia o revisión que vence justo en la fecha de referencia aún cuenta como vigente ese día. Compatibilidad: `publicable`, `estadoCalculado` y `motivos` se mantienen. Una ficha puede pasar estructura y editorial pero no vigencia (vencida), o estructura y vigencia pero no editorial (sin revisar): ya no se colapsa en un booleano.
+2. **Fuente comprobada auditable**: cada ayuda declara `fuenteComprobada`, `fuenteRevisadaUrl` (comparación exacta carácter a carácter con `fuenteUrl` publicada, sin normalizar: barra final, mayúsculas o parámetros cuentan como diferencia; si la URL cambia, hay que recomprobarla) y `resultadoRevision` (`confirmada`/`modificada`/`no_vigente`; solo `confirmada` publica). Las 3 ayudas actuales lo llevan migrado desde su verificación del 2026-12-26. La tarjeta muestra «Fuente comprobada».
+3. **Revisiones no futuras**: `fechaRevisionEditorial` y `fechaVerificacion` posteriores a la fecha de referencia no cuentan como revisión; igual para `fechaRevision` e `historial` de plantillas y `fechaRevision` del conjunto de datos.
+4. **`esIsoDate` con `setUTCFullYear`**: los años 0-99 ya no se mapean a 1900-1999.
+5. **Pruebas**: 128 comprobaciones (`node pruebas/pruebas.js`).
+
+## Cambios v0.4.2 → v0.4.3 (catálogo de ayudas)
+
+Contrato mínimo de ficha primero (`datos/CONTRATO-FICHA-AYUDA.md`), hecho
+cumplir por el validador, y después migración de las 3 fichas a ese contrato:
+
+1. **`tipo`**: `prestacion` (IMV, bono social) u `orientacion` (Servicios
+   Sociales de Fuenlabrada, ya no forzado al molde de prestación).
+2. **`canalTramite` separado de `organismo`**: bono social, organismo MITECO
+   y canal comercializadora de referencia con PVPC; el validador rechaza
+   organismos con canal mezclado («X / Y»).
+3. **`historial` por ficha** `{version, fecha, cambio, autor}`, cronológico
+   y sin fechas futuras.
+4. **Requisitos itemizados** (mínimo 2, sin duplicados), tomados de la
+   fuente citada y reverificados el 2026-12-30; en orientación, qué pedir
+   o comprobar, sin inventar requisitos cerrados.
+5. **Responsable identificable sin inventar persona**: rol + entidad
+   («Mantenimiento del catálogo — Burocracia Cero (rol editorial, sin
+   revisión jurídica)»); el validador rechaza genéricos como «Revisión
+   editorial del proyecto».
+6. **Fuentes específicas**: IMV enlaza la página oficial de requisitos y
+   simulador de la Seguridad Social, no la raíz; bono social, página de
+   requisitos de MITECO; Servicios Sociales, página municipal del programa
+   con centros y teléfonos en el canal.
+7. **Vigencia legal ≠ control editorial**: `vigenciaDesde/Hasta` siguen
+   `null` (no consta fecha; no se inventa) y `proximaRevision`
+   (2027-01-26) se presenta en la interfaz como control editorial, no
+   como caducidad legal. Sin reverificar para esa fecha, las fichas salen
+   del catálogo automáticamente. Procedimiento en
+   `CHECKLIST-REVERIFICACION.md`. `pendiente_revision` es estado de
+   bloqueo probado en tests aunque ninguna ficha actual lo usa.
+
+## Integración esquema-v043 (dentro de v0.4.3, sin romperla)
+
+Borrador `esquema-v043` pegado por Óscar, integrado adaptando las
+fichas reales y manteniendo compatibilidad v0.4.3:
+
+1. **Requisitos como objetos** `{texto, fuenteUrl, verificado}` en las
+   3 fichas (fuente = la oficial de cada ficha, reverificada el
+   2026-12-30). `verificado: true` exige fuente https; requisito sin
+   verificar, o legacy como texto, se lee pero no publica.
+2. **Historial v043** `{fecha, autor, resumen, referenciaAfectada}`
+   junto a `{version, cambio}` heredados, con entrada de migración.
+3. **Cinco estados** además de los cuatro anteriores:
+   `vigenciaLegalEvaluada` (solo vigencia legal contra
+   `fechaLegalRef`), `revisionEditorialVigente` (`resultadoRevision`
+   y `proximaRevision` contra `fechaEditorialRef`),
+   `trazabilidadCompleta`, más `avisos` y diagnóstico separado
+   (`requiereRevisionEditorial`, `requiereCompletarDatos`,
+   `requiereCorreccionEstructura`, `comparacionUrl: "estricta_literal"`).
+4. **`PENDIENTE_REVISION`** válido como marcador de trabajo,
+   bloquea publicación; `no_vigente` bloquea aunque el estado
+   almacenado sea `vigente`; `proximaRevision` vencida pide revisión
+   editorial sin ser caducidad legal.
+5. **Capas modelo/contrato/vista/pintado**: `datos.js` →
+   `esquema.js` (única validación, también de campos UI heredados
+   `titulo/descripcion/certeza/advertencia…`, con `certeza` ahora
+   obligatoria) → `assets/vista.js` (modelo de vista inmutable,
+   fechas inválidas nunca se pintan como constatadas) → `app.js`
+   (solo pinta; sin fallback por estado almacenado).
+6. **Divergencias deliberadas del borrador**: campos UI heredados
+   obligatorios y mínimo de 2 requisitos del contrato v0.4.3 se
+   mantienen; `canalTramite: null` sí se admite. API:
+   `validarEstructuraFichaV043` y `evaluarFichaV043` en `esquema.js`.
+7. **Pruebas**: 184 comprobaciones (`node pruebas/pruebas.js`,
+   incluidas regresión de vista, inmutabilidad con ficha congelada y
+   fechas válidas/imposibles) más el runner pegado adaptado
+   `node pruebas/pruebas-esquema-v043.js`.
+
+## Cambios v0.4.3 → v0.4.4 (fase A editorial de plantillas)
+
+Corrección editorial según `INSPECCION-PLANTILLAS-JURIDICAS.md`, detalle
+en `FASE-A-PLANTILLAS.md`. **El bloqueo jurídico se mantiene**: las 6
+plantillas siguen pendientes de revisión jurídica profesional y el
+validador editorial sigue saliendo con código 1 y 6 errores.
+
+1. **Fianza**: retirado el «plazo de diez días» como plazo legal; el
+   plazo pedido se rotula como petición propia y se cita el art. 36.4
+   LAU (interés legal tras un mes desde la entrega de llaves).
+2. **Multa y subsanación**: fases separadas, fecha de notificación,
+   fundamentos y relación punto por punto; alcance acotado (tráfico
+   DGT / art. 68 Ley 39/2015) sin generalizar plazos.
+3. **Vuelo, baja y consumo**: campos de distancia/horas y conceptos
+   separados con vía AESA; baja separada de la revocación bancaria;
+   subcasos de consumo y plazo concreto sin «plazo razonable».
+4. **Trazabilidad**: exclusiones propias, subcasos, vías posteriores,
+   justificación del DNI, fuente oficial con alcance y fecha de
+   comprobación, versión e historial coherentes con autor. El
+   validador hace cumplir todo eso sin levantar el bloqueo jurídico.
+5. **Pruebas**: 241 comprobaciones (`node pruebas/pruebas.js`).

@@ -1,0 +1,584 @@
+"use strict";
+/* Pruebas de Burocracia Cero v0.4.4 — ejecutar: node pruebas/pruebas.js */
+const assert = require("assert");
+global.window = {};
+require("../datos/datos.js");
+const D = global.window.BC_DATOS;
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, generarICS, textoCompartir, enlaceWhatsApp } =
+  require("../assets/app.js");
+
+const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
+  String(d.getDate()).padStart(2, "0")].join("-");
+let n = 0;
+const ok = (cond, msg) => { assert(cond, msg); n++; };
+
+/* --- Plazos: meses con ajuste de fin de mes --- */
+ok(iso(sumarPlazo("2026-01-31", { meses: 1, modalidad: "meses" })) === "2026-02-28",
+  "31 ene + 1 mes = 28 feb, no marzo");
+ok(iso(sumarPlazo("2024-01-31", { meses: 1, modalidad: "meses" })) === "2024-02-29",
+  "31 ene + 1 mes en bisiesto = 29 feb");
+ok(iso(sumarPlazo("2026-01-15", { meses: 1, modalidad: "meses" })) === "2026-02-15",
+  "meses de fecha a fecha");
+ok(iso(sumarPlazo("2026-03-31", { meses: 1, modalidad: "meses" })) === "2026-04-30",
+  "31 mar + 1 mes = 30 abr");
+
+/* --- Plazos: hábiles vs naturales vs sin modalidad --- */
+const pHab = extraerPlazos("en el plazo de 10 días hábiles")[0];
+ok(pHab.modalidad === "habiles" && pHab.etiquetaModalidad === "días hábiles", "detecta hábiles");
+const pNat = extraerPlazos("en el plazo de 10 días naturales")[0];
+ok(pNat.modalidad === "naturales" && pNat.etiquetaModalidad === "días naturales", "detecta naturales");
+const pSin = extraerPlazos("en el plazo de 10 días")[0];
+ok(pSin.modalidad === "no-especificado", "sin modalidad no se asume ninguna");
+ok(extraerPlazos("plazo de diez días hábiles")[0].cantidad === 10, "números en letra");
+/* Viernes 2026-12-25 (festivo, pero el cálculo no conoce festivos):
+   1 hábil desde el jueves 24 = viernes 25; 1 natural igual.
+   Desde viernes 25: 1 hábil = lunes 28; 1 natural = sábado 26. */
+ok(iso(sumarPlazo("2026-12-25", { cantidad: 1, modalidad: "habiles" })) === "2026-12-28",
+  "hábiles salta fin de semana");
+ok(iso(sumarPlazo("2026-12-25", { cantidad: 1, modalidad: "naturales" })) === "2026-12-26",
+  "naturales cuenta el sábado");
+const rSin = analizar("Notificación. Tiene un plazo de 10 días para responder a este requerimiento administrativo.", "2026-12-21", "2026-12-21");
+ok(rSin.plazos[0].limiteNaturales && rSin.plazos[0].limiteHabiles,
+  "sin modalidad se calculan ambas interpretaciones");
+ok(rSin.advertencias.some(a => a.includes("hábiles o naturales")), "avisa de modalidad desconocida");
+
+/* --- Días restantes por fecha civil, sin efecto de la hora --- */
+ok(diasEntre(new Date(2026, 11, 30, 23, 59), "2026-12-31") === 1, "hora tardía no resta un día");
+ok(diasEntre(new Date(2026, 11, 30, 0, 1), "2026-12-31") === 1, "hora temprana no suma un día");
+ok(iso(fechaCivil("2026-12-30")) === "2026-12-30", "fecha ISO se lee como civil local");
+ok(fechaCivil("2026-02-31") === null, "fecha imposible rechazada");
+
+/* --- Varios plazos: no se mezclan --- */
+const ejemplo = "AGENCIA TRIBUTARIA. Providencia de apremio. Se le requiere para que en el plazo de 10 días hábiles efectúe el pago de 342,18 euros, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
+const r = analizar(ejemplo, "2026-12-21", "2026-12-21");
+ok(r.plazos.length === 2, "detecta los dos plazos del ejemplo");
+ok(r.tipoId === "apremio", "apremio manda sobre el embargo condicional");
+const embargo = r.tiposDetectados.find(t => t.etiqueta === "Embargo");
+ok(embargo && embargo.condicional === true, "embargo marcado como condicional");
+ok(r.advertencias.some(a => a.includes("varios plazos")), "avisa de varios plazos");
+ok(r.advertencias.some(a => a.includes("No tomes decisiones")), "aviso fuerte de no decidir solo con esto");
+ok(r.certezaNivel !== "alta", "la certeza nunca se declara alta");
+
+/* --- Embargo solo condicional no se presenta como efectivo --- */
+const rCond = analizar("Ayuntamiento. Si no paga la multa, en caso contrario se procederá al embargo de su cuenta en el plazo de 15 días naturales.", "2026-12-21", "2026-12-21");
+ok(rCond.nivel !== "rojo" || rCond.condicional, "embargo condicional no es rojo efectivo sin matiz");
+
+/* --- Resolución favorable --- */
+const rVerde = analizar("Seguridad Social. Resolución estimatoria: se concede la prestación solicitada.", null, "2026-12-21");
+ok(rVerde.tipoId === "resolucion-estimatoria" && rVerde.nivel === "verde", "estimatoria en verde");
+const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestima su solicitud.", null, "2026-12-21");
+ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
+
+/* --- Fuente de datos única y fichas completas --- */
+ok(D.version === "0.4.4", "datos v0.4.4");
+ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
+  "cada plantilla lleva versión, fecha, estado de revisión y referencia");
+ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
+  "ayuda verificada exige fuente y fechas");
+const fs = require("fs"), path = require("path");
+ok(!fs.existsSync(path.join(__dirname, "..", "datos", "ayudas.json")), "sin ayudas.json duplicado");
+ok(!fs.existsSync(path.join(__dirname, "..", "datos", "plantillas.json")), "sin plantillas.json duplicado");
+
+
+/* --- v0.4.0 viralidad/producto --- */
+ok(typeof r.siNo === "string" && r.siNo.length > 20, "resultado incluye qué pasa si no haces nada");
+const ics = generarICS("2027-01-15", "Fecha límite orientativa: Providencia de apremio");
+ok(ics.includes("BEGIN:VCALENDAR") && ics.includes("DTSTART;VALUE=DATE:20270115"), "ICS con fecha de todo el día");
+ok(ics.includes("DTEND;VALUE=DATE:20270116") && ics.includes("TRIGGER:-P1D"), "ICS fin exclusivo y aviso día anterior");
+ok(ics.includes("orientativo") && ics.includes("Confirma el plazo real"), "ICS declara que es orientativo");
+ok(generarICS(null) === null && generarICS("no-es-fecha") === null, "ICS sin fecha válida no genera nada");
+const compartir = textoCompartir("https://ejemplo.org/burocracia-cero/");
+ok(compartir.includes("carta oficial") && compartir.includes("https://ejemplo.org"), "texto de compartir genérico con enlace");
+ok(!compartir.includes("342") && !compartir.includes("apremio") && !compartir.includes("Hacienda"),
+  "compartir nunca incluye carta, importe ni organismo");
+ok(enlaceWhatsApp("https://ejemplo.org/").startsWith("https://wa.me/?text="), "enlace WhatsApp");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+ok(html.includes("¿Te ha llegado una carta que no entiendes?"), "portada con acción inmediata");
+ok(html.includes('property="og:image" content="https://prismanews.github.io/burocracia-cero/og.png"'), "Open Graph con imagen absoluta de GitHub Pages");
+ok(html.includes("Tres caminos") && html.includes("Nuestros principios"), "tres caminos y principios");
+ok(html.includes('id="btn-contraste"') && html.includes('id="btn-letra"'), "letra grande y contraste alto");
+ok(html.includes('id="recorrido"'), "recorrido guiado 1-2-3");
+ok(fs.existsSync(path.join(__dirname, "..", "og.png")), "og.png existe");
+const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
+ok(app.includes("¿Y ahora qué?") && app.includes("Tu carta, en claro"), "tarjeta resultado y ¿Y ahora qué?");
+ok(app.includes("speechSynthesis"), "escuchar explicación");
+
+/* --- v0.4.0 esquema/validador sin fecha fija, provider, principio rector --- */
+const esquema = require("../datos/esquema.js");
+ok(esquema.validarDatos(D).length === 0, "validador: datos reales sin errores");
+const hoyISO = new Date().toISOString().slice(0,10);
+const manana = new Date(Date.now()+864e5).toISOString().slice(0,10);
+const ayer = new Date(Date.now()-864e5).toISOString().slice(0,10);
+const base = {...D.ayudas[0], proximaRevision: manana, vigenciaHasta: null};
+ok(esquema.ayudaVisible(base, hoyISO) === true, "ayuda vigente visible");
+ok(esquema.ayudaVisible({...base, estado:"caducada"}, hoyISO) === false, "caducada no se muestra como vigente");
+ok(esquema.ayudaVisible({...base, estado:"pendiente_revision"}, hoyISO) === false, "pendiente no se muestra");
+ok(esquema.ayudaVisible({...base, vigenciaHasta: ayer}, hoyISO) === false, "vigencia vencida oculta");
+ok(esquema.ayudaVisible({...base, proximaRevision: ayer}, hoyISO) === false, "sin reverificar a tiempo: caducidad editorial");
+ok(esquema.validarAyuda({...base, fuenteUrl:"http://ejemplo.org"}).length > 0, "fuente no https rechazada");
+ok(esquema.validarPlantilla({...D.plantillas[0], exclusiones: []}).length > 0, "plantilla sin exclusiones rechazada");
+ok(esquema.validarPlantilla({...D.plantillas[0], cuerpo:"Hola {inventado}"}).length > 0, "hueco sin campo rechazado");
+ok(D.plantillas.every(p => p.exclusiones.length && p.historial.length && p.ambito && p.revisor), "plantillas con trazabilidad completa");
+
+/* --- v0.4.2 validador refinado: fecha inyectable, fechas reales,
+       estructural ≠ editorial, tipos, vigente vencida excluida --- */
+ok(esquema.esIsoDate("2026-02-28") && !esquema.esIsoDate("2026-02-31"), "fecha imposible 31 feb rechazada");
+ok(!esquema.esIsoDate("2026-13-01") && !esquema.esIsoDate("2026-2-3") && !esquema.esIsoDate(20260203) && !esquema.esIsoDate(null), "fechas mal formadas/tipos rechazados");
+ok(esquema.esIsoDate("2024-02-29") && !esquema.esIsoDate("2026-02-29"), "bisiesto real sí, no bisiesto no");
+const ref = "2026-12-30";
+const buena = {...D.ayudas[0]};
+ok(esquema.validarAyudaEstructural(buena).length === 0, "ayuda real pasa estructural");
+ok(esquema.condicionPublicacionAyuda(buena, ref).publicable === true, "ayuda real publicable en fecha de referencia");
+ok(esquema.condicionPublicacionAyuda(buena, "2027-02-01").publicable === false, "misma ficha deja de ser publicable tras proximaRevision (fecha inyectada)");
+const vencida = {...buena, vigenciaHasta: "2026-12-01"};
+ok(esquema.validarAyudaEstructural(vencida).length === 0, "vigente vencida puede pasar estructural");
+const condVencida = esquema.condicionPublicacionAyuda(vencida, ref);
+ok(condVencida.publicable === false && condVencida.estadoCalculado === "caducada", "vigente vencida excluida, estado calculado caducada");
+ok(vencida.estado === "vigente", "no se muta el estado almacenado");
+ok(esquema.ayudaVisible(vencida, ref) === false && esquema.filtrarAyudasPublicables([buena, vencida], ref).length === 1, "filtro de publicables excluye vencida");
+const sinRevision = {...buena, responsableRevision: null, fechaRevisionEditorial: null};
+ok(esquema.validarAyudaEstructural(sinRevision).length === 0, "sin revisión editorial aún pasa estructural");
+ok(esquema.condicionPublicacionAyuda(sinRevision, ref).publicable === false, "sin revisión editorial no se presenta verificada");
+ok(esquema.condicionPublicacionAyuda({...buena, responsableRevision: "Pendiente de asignar"}, ref).publicable === false, "responsable pendiente no publica");
+ok(esquema.validarAyudaEstructural([]).length > 0 && esquema.validarAyudaEstructural(null).length > 0, "array/null no son objeto ayuda");
+ok(esquema.validarAyudaEstructural({...buena, id: 42}).length > 0, "id no texto rechazado");
+ok(esquema.validarAyudaEstructural({...buena, requisitos: "texto suelto"}).length > 0, "requisitos debe ser lista");
+ok(esquema.validarAyudaEstructural({...buena, requisitos: ["ok", "  "]}).length > 0, "requisitos con texto vacío rechazado");
+ok(esquema.validarAyudaEstructural({...buena, fuenteUrl: "https://"}).length > 0, "URL https sin host rechazada");
+ok(esquema.validarAyudaEstructural({...buena, fuenteUrl: "https://user:pass@ejemplo.org/"}).length > 0, "URL con credenciales rechazada");
+ok(esquema.validarAyudaEstructural({...buena, ambitoNivel: "galactico"}).length > 0, "ambitoNivel fuera de enum rechazado");
+ok(esquema.validarAyudaEstructural({...buena, vigenciaDesde: "2026-02-31"}).length > 0, "vigenciaDesde imposible rechazada");
+ok(esquema.condicionPublicacionAyuda(buena, "2026-02-31").publicable === false, "fecha de referencia imposible no publica");
+ok(esquema.validarPlantillaEstructural(D.plantillas[0]).length === 0, "plantilla real pasa estructural");
+ok(esquema.validarPlantillaEditorial(D.plantillas[0], ref).some(m => m.includes("borrador")), "plantilla pendiente jurídica: borrador, no modelo validado");
+ok(esquema.validarPlantillaEstructural({...D.plantillas[0], historial: [{version: "0.4.1", fecha: "2026-02-31", cambio: "x"}]}).length > 0, "historial con fecha imposible rechazado");
+ok(esquema.validarPlantillaEstructural({...D.plantillas[0], campos: [["nombre"]]}).length > 0, "campos sin etiqueta rechazados");
+ok(esquema.validarDatosEditorial(D, ref).every(m => m.startsWith("plantilla")), "editorial: ayudas reales publicables, solo plantillas pendientes");
+
+/* --- v0.4.2 cuatro estados, fuente comprobada, revisiones no futuras --- */
+const condBuena = esquema.condicionPublicacionAyuda(buena, ref);
+ok(condBuena.estados.estructuraValida && condBuena.estados.vigentePorFechas &&
+   condBuena.estados.editorialRevisado && condBuena.estados.aprobadoPublicacion,
+   "cuatro estados en verdadero para ayuda real");
+ok(condBuena.requiereRevision === false && condBuena.motivos.length === 0, "aprobada no requiere revisión");
+ok(esquema.evaluarPublicacionAyuda(buena, ref).publicable === true, "alias evaluarPublicacionAyuda");
+ok(D.ayudas.every(a => a.fuenteComprobada === true && a.fuenteRevisadaUrl === a.fuenteUrl &&
+   a.resultadoRevision === "confirmada"), "fuente comprobada trazable en las 3 ayudas");
+const condVenc = esquema.condicionPublicacionAyuda(vencida, ref);
+ok(condVenc.estados.estructuraValida && !condVenc.estados.vigentePorFechas &&
+   condVenc.estados.editorialRevisado && !condVenc.estados.aprobadoPublicacion,
+   "vencida: estructura y editorial ok, vigencia y aprobación no");
+const condSinRev = esquema.condicionPublicacionAyuda(sinRevision, ref);
+ok(condSinRev.estados.estructuraValida && condSinRev.estados.vigentePorFechas &&
+   !condSinRev.estados.editorialRevisado && !condSinRev.estados.aprobadoPublicacion,
+   "sin revisión: no se colapsa en un booleano");
+ok(esquema.condicionPublicacionAyuda({...buena, fuenteComprobada: false}, ref).estados.editorialRevisado === false,
+   "fuenteComprobada=false no es editorial revisado");
+ok(esquema.condicionPublicacionAyuda({...buena, fuenteRevisadaUrl: "https://ejemplo.org/otra"}, ref).publicable === false,
+   "fuente revisada distinta de la publicada no publica");
+ok(esquema.condicionPublicacionAyuda({...buena, fuenteRevisadaUrl: buena.fuenteUrl + "?"}, ref).publicable === false,
+   "URL exacta: ni un carácter de diferencia (sin normalizar)");
+ok(esquema.condicionPublicacionAyuda({...buena, resultadoRevision: "modificada"}, ref).publicable === false,
+   "resultado modificada no publica hasta reconfirmar");
+ok(esquema.condicionPublicacionAyuda({...buena, resultadoRevision: "no_vigente"}, ref).publicable === false,
+   "resultado no_vigente no publica");
+ok(esquema.validarAyudaEstructural({...buena, resultadoRevision: "inventado"}).length > 0,
+   "resultadoRevision fuera de enum rechazado estructuralmente");
+ok(esquema.validarAyudaEstructural({...buena, fuenteComprobada: "sí"}).length > 0,
+   "fuenteComprobada no booleano rechazado");
+ok(esquema.condicionPublicacionAyuda({...buena, fechaRevisionEditorial: "2027-01-15"}, ref)
+     .motivos.some(m => m.includes("futura")), "revisión editorial futura rechazada");
+ok(esquema.condicionPublicacionAyuda({...buena, fechaVerificacion: "2027-01-15"}, ref)
+     .motivos.some(m => m.includes("futura")), "verificación futura rechazada");
+ok(esquema.condicionPublicacionAyuda({...buena, fechaRevisionEditorial: "2027-01-15"}, ref)
+     .estados.editorialRevisado === false, "revisión futura no cuenta como revisada");
+ok(esquema.validarPlantillaEditorial({...D.plantillas[0], fechaRevision: "2027-01-15"}, ref)
+     .some(m => m.includes("futura")), "plantilla con revisión futura rechazada");
+ok(esquema.validarPlantillaEditorial({...D.plantillas[0],
+     historial: [{version: "0.4.2", fecha: "2027-01-15", cambio: "x"}]}, ref)
+     .some(m => m.includes("futura")), "historial con fecha futura rechazado");
+ok(esquema.validarDatosEditorial({...D, fechaRevision: "2027-01-15"}, ref)
+     .some(m => m.includes("futura")), "datos con fechaRevision futura rechazados");
+ok(esquema.esIsoDate("0099-02-28") && !esquema.esIsoDate("0099-02-29"),
+   "años 0-99 no se mapean a 1900-1999");
+const condEstado = esquema.condicionPublicacionAyuda({...buena, estado: "pendiente_revision"}, ref);
+ok(condEstado.estados.editorialRevisado && !condEstado.estados.aprobadoPublicacion && condEstado.requiereRevision,
+   "estado almacenado pendiente bloquea aprobación aunque todo lo demás pase");
+ok([condBuena, condVenc, condSinRev, condEstado].every(c =>
+     c.requiereRevision === !c.estados.aprobadoPublicacion),
+   "requiereRevision es exactamente la negación de aprobadoPublicacion");
+
+/* --- v0.4.2 diagnóstico separado + adversas de los casos pegados --- */
+ok(condBuena.diagnostico.estructura.length === 0 && condBuena.diagnostico.vigencia.length === 0 &&
+   condBuena.diagnostico.editorial.length === 0 && condBuena.diagnostico.estado.length === 0,
+   "diagnóstico vacío en ayuda aprobada");
+ok(condVenc.diagnostico.vigencia.length > 0 && condVenc.diagnostico.editorial.length === 0 &&
+   condVenc.diagnostico.estructura.length === 0, "vencida: el motivo cae solo en vigencia");
+ok(condSinRev.diagnostico.editorial.length > 0 && condSinRev.diagnostico.vigencia.length === 0,
+   "sin revisión: el motivo cae solo en editorial");
+ok(condEstado.diagnostico.estado.length === 1 && condEstado.diagnostico.editorial.length === 0,
+   "pendiente: el motivo cae solo en estado");
+const condRota = esquema.condicionPublicacionAyuda({...buena, id: 42}, ref);
+ok(condRota.diagnostico.estructura.length > 0 && !condRota.estados.estructuraValida &&
+   condRota.motivos.some(m => m.startsWith("estructural:")), "rota: motivo en estructura y plano compatible");
+ok(esquema.condicionPublicacionAyuda(null, ref).diagnostico.estructura.length > 0 &&
+   esquema.condicionPublicacionAyuda([], ref).publicable === false, "null/array con diagnóstico, no excepción");
+ok(esquema.condicionPublicacionAyuda(buena, "no-es-fecha").estados.estructuraValida === false,
+   "fecha de referencia inválida: estructura no válida");
+ok(esquema.condicionPublicacionAyuda({...buena, vigenciaDesde: "2027-01-01"}, ref)
+     .estados.vigentePorFechas === false, "vigencia aún no iniciada no es vigente por fechas");
+ok(esquema.condicionPublicacionAyuda({...buena, vigenciaHasta: ref}, ref).publicable === true,
+   "borde: vigenciaHasta = fecha de referencia aún publica");
+ok(esquema.condicionPublicacionAyuda({...buena, proximaRevision: ref}, ref).publicable === true,
+   "borde: proximaRevision = fecha de referencia aún publica");
+ok(esquema.condicionPublicacionAyuda({...buena, fechaRevisionEditorial: ref, fechaVerificacion: ref}, ref)
+     .publicable === true, "borde: revisión hoy no es futura");
+ok(esquema.condicionPublicacionAyuda({...buena, fuenteRevisadaUrl: null}, ref)
+     .diagnostico.editorial.some(m => m.includes("exactamente")), "sin URL revisada: motivo editorial exacto");
+ok(esquema.condicionPublicacionAyuda({...buena, resultadoRevision: null}, ref).publicable === false,
+   "sin resultado de revisión no publica");
+const condCad = esquema.condicionPublicacionAyuda({...buena, estado: "caducada"}, ref);
+ok(condCad.estados.editorialRevisado && condCad.estados.vigentePorFechas &&
+   !condCad.estados.aprobadoPublicacion && condCad.estadoCalculado === "caducada",
+   "caducada almacenada bloquea aprobación aunque fechas y editorial pasen");
+ok(esquema.condicionPublicacionAyuda({...buena, vigenciaDesde: "2026-12-01", vigenciaHasta: "2026-12-01"}, ref)
+     .publicable === false, "vigencia de un día ya pasada no publica");
+
+/* --- v0.4.3 contrato mínimo de ficha de ayuda --- */
+ok(fs.existsSync(path.join(__dirname, "..", "datos", "CONTRATO-FICHA-AYUDA.md")), "contrato de ficha documentado");
+ok(D.ayudas.every(a => esquema.TIPOS_AYUDA.includes(a.tipo) && a.canalTramite && a.historial.length >= 2),
+  "cada ficha: tipo, canal e historial por ficha");
+ok(D.ayudas.find(a => a.id === "servicios-sociales-fuenlabrada").tipo === "orientacion" &&
+   D.ayudas.filter(a => a.tipo === "prestacion").length === 2, "orientación separada de prestación");
+ok(!D.ayudas.some(a => a.organismo.includes(" / ")), "organismo sin canal mezclado");
+ok(D.ayudas.every(a => a.requisitos.length >= 2), "requisitos itemizados, no una frase");
+ok(D.ayudas.every(a => esquema.esResponsableIdentificable(a.responsableRevision)), "responsable identificable en fichas reales");
+ok(!esquema.esResponsableIdentificable("Revisión editorial del proyecto") &&
+   !esquema.esResponsableIdentificable("pendiente") && !esquema.esResponsableIdentificable("equipo"),
+  "responsables genéricos rechazados");
+const ficha = {...D.ayudas[0]};
+ok(esquema.validarAyudaEstructural({...ficha, tipo: "ayuda"}).length > 0, "tipo no válido rechazado");
+ok(esquema.validarAyudaEstructural({...ficha, canalTramite: ""}).length > 0, "sin canal rechazada");
+ok(esquema.validarAyudaEstructural({...ficha, organismo: "MITECO / comercializadora"}).length > 0, "organismo con canal mezclado rechazado");
+ok(esquema.validarAyudaEstructural({...ficha, requisitos: ["solo uno"]}).length > 0, "requisito único en frase rechazado");
+ok(esquema.validarAyudaEstructural({...ficha, requisitos: ["a", "A"]}).length > 0, "requisitos duplicados rechazados");
+ok(esquema.validarAyudaEstructural({...ficha, historial: []}).length > 0, "sin historial rechazada");
+ok(esquema.validarAyudaEstructural({...ficha, historial: [{version:"0.4.3",fecha:"2026-12-30",cambio:"x",autor:"equipo"}]}).length > 0,
+  "historial con autor genérico rechazado");
+ok(esquema.condicionPublicacionAyuda({...ficha, responsableRevision: "Revisión editorial del proyecto"}, ref)
+     .estados.editorialRevisado === false, "responsable genérico no pasa editorial");
+ok(esquema.condicionPublicacionAyuda({...ficha, historial: [{version:"0.4.3",fecha:"2027-01-15",cambio:"x",autor:ficha.responsableRevision}]}, ref)
+     .estados.editorialRevisado === false, "historial futuro no pasa editorial");
+ok(D.ayudas.every(a => esquema.condicionPublicacionAyuda(a, ref).publicable), "las 3 fichas publicables a 2026-12-30");
+ok(esquema.condicionPublicacionAyuda({...ficha, resultadoRevision:"pendiente_revision"}, ref).publicable===false,
+  "resultadoRevision pendiente_revision bloquea publicación");
+ok(esquema.condicionPublicacionAyuda({...ficha, resultadoRevision:"modificada"}, ref).publicable===false,
+  "resultadoRevision modificada bloquea hasta reconfirmar");
+ok(D.ayudas.every(a => a.vigenciaHasta === null && a.proximaRevision === "2027-01-26"),
+  "vigencia legal no inventada; control editorial fechado");
+const vistaSrc = fs.readFileSync(path.join(__dirname, "..", "assets", "vista.js"), "utf8");
+ok(vistaSrc.includes("Control editorial (no es caducidad legal)") && fs.readFileSync(path.join(__dirname,"..","assets","render.js"),"utf8").includes("Dónde se pide o se entra"),
+  "interfaz distingue vigencia legal de control editorial y muestra canal");
+
+/* --- esquema-v043 integrado: 5 estados, PENDIENTE_REVISION,
+       requisitos {texto,fuenteUrl,verificado}, historial v043 --- */
+const FECHAS043 = { fechaLegalRef: ref, fechaEditorialRef: ref };
+ok(D.ayudas.every(a => a.requisitos.every(r => r && typeof r === "object" &&
+     r.texto && r.verificado === true && r.fuenteUrl === a.fuenteUrl)),
+  "v043: requisitos reales como objetos verificados contra su fuente");
+ok(D.ayudas.every(a => a.historial.every(h => h.resumen && h.referenciaAfectada && h.autor)),
+  "v043: historial real con resumen y referenciaAfectada");
+const snapshot043 = JSON.stringify(ficha);
+const ev043 = esquema.evaluarFichaV043(ficha, FECHAS043);
+ok(ev043.estados.estructuraValida && ev043.estados.vigenciaLegalEvaluada &&
+   ev043.estados.revisionEditorialVigente && ev043.estados.trazabilidadCompleta &&
+   ev043.estados.aprobadoPublicacion, "v043: cinco estados en verdadero en ficha real");
+ok(JSON.stringify(ficha) === snapshot043, "v043: evaluar no muta la ficha original");
+ok(esquema.validarEstructuraFichaV043(ficha).valida === true, "v043: wrapper estructural {valida,errores}");
+ok(ev043.diagnostico.comparacionUrl === "estricta_literal" &&
+   ev043.diagnostico.requiereCorreccionEstructura === false &&
+   ev043.diagnostico.requiereCompletarDatos === false &&
+   ev043.diagnostico.requiereRevisionEditorial === false, "v043: diagnóstico separado sin pendientes");
+const pend043 = esquema.evaluarFichaV043({...ficha, responsableRevision: "PENDIENTE_REVISION"}, FECHAS043);
+ok(pend043.estados.estructuraValida === true && pend043.estados.trazabilidadCompleta === false &&
+   pend043.estados.aprobadoPublicacion === false, "v043: PENDIENTE_REVISION válido estructural, bloquea publicación");
+ok(pend043.avisos.some(a => a.includes("PENDIENTE_REVISION")), "v043: aviso de marcador pendiente");
+ok(esquema.evaluarFichaV043({...ficha, organismo: "PENDIENTE_REVISION"}, FECHAS043)
+     .estados.aprobadoPublicacion === false, "v043: organismo pendiente bloquea");
+ok(esquema.evaluarFichaV043({...ficha, requisitos: ficha.requisitos.map((r,i)=>i?r:{...r,texto:"PENDIENTE_REVISION"})}, FECHAS043)
+     .estados.aprobadoPublicacion === false, "v043: requisito pendiente bloquea");
+ok(esquema.evaluarFichaV043({...ficha, historial: [{fecha:ref,autor:"PENDIENTE_REVISION",resumen:"Alta",referenciaAfectada:"ficha"}]}, FECHAS043)
+     .estados.aprobadoPublicacion === false, "v043: autor de historial pendiente bloquea");
+const reqSinUrl043 = esquema.evaluarFichaV043(
+  {...ficha, requisitos: ficha.requisitos.map((r,i)=>i?r:{...r,fuenteUrl:null})}, FECHAS043);
+ok(reqSinUrl043.estados.estructuraValida === false, "v043: verificado:true sin fuenteUrl https falla estructura");
+const reqNoVer043 = esquema.evaluarFichaV043(
+  {...ficha, requisitos: ficha.requisitos.map((r,i)=>i?r:{...r,verificado:false,fuenteUrl:null})}, FECHAS043);
+ok(reqNoVer043.estados.estructuraValida === true && reqNoVer043.estados.trazabilidadCompleta === false &&
+   reqNoVer043.estados.aprobadoPublicacion === false, "v043: requisito no verificado no publica");
+const noVig043 = esquema.evaluarFichaV043({...ficha, resultadoRevision: "no_vigente"}, FECHAS043);
+ok(noVig043.estados.revisionEditorialVigente === false && noVig043.estados.aprobadoPublicacion === false &&
+   ficha.estado === "vigente", "v043: no_vigente bloquea aunque estado almacenado sea vigente");
+const revVenc043 = esquema.evaluarFichaV043({...ficha, proximaRevision: "2026-12-01", fechaVerificacion: "2026-11-01", fechaRevisionEditorial: "2026-11-01"}, FECHAS043);
+ok(revVenc043.estados.vigenciaLegalEvaluada === true && revVenc043.estados.revisionEditorialVigente === false &&
+   revVenc043.estados.vigentePorFechas === false && revVenc043.estadoCalculado === "necesita_revision",
+  "v043: proximaRevision vencida es control editorial, no caducidad legal");
+ok(revVenc043.avisos.some(a => a.includes("no implica caducidad legal")), "v043: aviso distingue control editorial de caducidad legal");
+const legalVenc043 = esquema.evaluarFichaV043({...ficha, vigenciaHasta: "2026-12-01"}, FECHAS043);
+ok(legalVenc043.estados.vigenciaLegalEvaluada === false && legalVenc043.estadoCalculado === "caducada",
+  "v043: vigenciaHasta vencida sí es caducidad legal");
+ok(esquema.evaluarFichaV043({...ficha, vigenciaDesde: "2027-06-01"},
+     {fechaLegalRef: "2027-01-01", fechaEditorialRef: ref}).estados.vigenciaLegalEvaluada === false,
+  "v043: fechaLegalRef inyectable separada de la editorial");
+const legacy043 = esquema.evaluarFichaV043(
+  {...ficha, requisitos: ficha.requisitos.map(r => r.texto)}, FECHAS043);
+ok(legacy043.estados.estructuraValida === true && legacy043.estados.trazabilidadCompleta === false &&
+   legacy043.estados.aprobadoPublicacion === false,
+  "v043: requisitos legacy texto se leen pero no publican hasta migrar");
+ok(esquema.evaluarFichaV043({...ficha, canalTramite: null}, FECHAS043).estados.estructuraValida === true,
+  "v043: canalTramite null admitido como en el borrador");
+ok(vistaSrc.includes("requisitoTexto") && fs.readFileSync(path.join(__dirname,"..","assets","render.js"),"utf8").includes("requisitosTextos"),
+  "v043: vista extrae requisito.texto (y legacy), app solo pinta");
+
+ok(esquema.validarAyudaEstructural({...ficha, certeza: ""}).length > 0 &&
+   esquema.validarAyudaEstructural({...ficha, titulo: ""}).length > 0 &&
+   esquema.validarAyudaEstructural({...ficha, advertencia: ""}).length > 0,
+  "v043: campos UI heredados validados solo en esquema.js");
+ok(app.includes("window.BC_ESQUEMA.ayudaVisible(a)") && !app.includes('a.estado==="vigente"'),
+  "v043: app.js no duplica la decisión de publicación (sin fallback por estado)");
+ok(html.indexOf("datos/datos.js") < html.indexOf("datos/esquema.js") &&
+   html.indexOf("datos/esquema.js") < html.indexOf("assets/vista.js") &&
+   html.indexOf("assets/vista.js") < html.indexOf("assets/app.js"),
+  "v043: orden de carga modelo -> contrato -> vista -> pintado");
+
+/* --- Modelo de vista: capas, inmutabilidad y fechas válidas --- */
+const vista = require("../assets/vista.js");
+const congelada = JSON.parse(JSON.stringify(ficha));
+(function congela(o){ Object.freeze(o); Object.values(o).forEach(v=>{
+  if (v && typeof v === "object") congela(v); }); })(congelada);
+const snapCongelada = JSON.stringify(congelada);
+const vFicha = vista.vistaAyuda(congelada);
+ok(vFicha && vFicha.titulo === ficha.titulo && vFicha.tipoEtiqueta === "Prestación" &&
+   vFicha.requisitosTextos.length === ficha.requisitos.length &&
+   vFicha.requisitosTextos[0] === ficha.requisitos[0].texto, "vista: ficha real a etiquetas/textos");
+ok(JSON.stringify(congelada) === snapCongelada, "vista: no muta la ficha (congelada en profundidad)");
+vFicha.requisitosTextos.push("inventado"); vFicha.titulo = "inventado";
+ok(JSON.stringify(congelada) === snapCongelada && ficha.titulo !== "inventado",
+  "vista: mutar la vista no toca el modelo");
+ok(vFicha.vigenciaEtiqueta.includes("sin fecha de fin constatada") &&
+   vFicha.controlEditorialEtiqueta.includes("2026-12-30") &&
+   vFicha.controlEditorialEtiqueta.includes("2027-01-26"),
+  "vista: vigencia legal null y control editorial fechado, separados");
+ok(vista.vistaAyuda({...ficha, vigenciaHasta: "2027-12-31"}).vigenciaEtiqueta ===
+   "Vigencia legal hasta 2027-12-31", "vista: fecha legal válida se pinta");
+ok(vista.vistaAyuda({...ficha, vigenciaHasta: "2027-02-31"}).vigenciaEtiqueta
+     .includes("sin fecha de fin constatada"), "vista: fecha imposible no se pinta como constatada");
+ok(vista.vistaAyuda({...ficha, fechaVerificacion: "ayer", proximaRevision: null})
+     .controlEditorialEtiqueta.includes("sin fecha válida"),
+  "vista: control editorial sin fechas válidas no inventa fechas");
+ok(vista.vistaAyuda({...ficha, canalTramite: null}).canalTramite.includes("No consta"),
+  "vista: canal null con etiqueta honesta");
+ok(vista.vistaAyuda(null) === null && vista.vistaAyuda([]) === null, "vista: entrada no ficha -> null");
+ok(vista.vistasAyudasPublicables(D.ayudas, ref).length === 3, "vista: 3 publicables a fecha de referencia");
+ok(vista.vistasAyudasPublicables(D.ayudas, "2027-02-01").length === 0,
+  "vista: tras proximaRevision, ninguna publicable (decide el contrato)");
+ok(vista.vistasAyudasPublicables([{...ficha, responsableRevision: "PENDIENTE_REVISION"}], FECHAS043).length === 0,
+  "vista: PENDIENTE_REVISION no llega a la vista publicable");
+ok(app.includes("construirModeloVistaFicha(a)")&&app.includes("renderizarCatalogoPublico(modelos"), "vista: app pinta desde el modelo de vista");
+n+=require("./pruebas-render.js")();
+
+/* --- Contrato de claves esperadas + alcanceFuente (regresión) --- */
+ok(esquema.CLAVES_HEREDADAS_OBLIGATORIAS.join() ===
+   "titulo,descripcion,categoria,situacion,claves,advertencia",
+  "claves: nivel heredado fijado");
+ok(esquema.CLAVES_V043_OBLIGATORIAS.includes("alcanceFuente") &&
+   esquema.CLAVES_CONDICIONADAS.includes("canalTramite") &&
+   !esquema.CLAVES_FICHA_V043.includes("aprobadoPublicacion"),
+  "claves: v043 + condicionadas; aprobadoPublicacion se calcula, no se almacena");
+ok(D.ayudas.every(a =>
+     esquema.CLAVES_HEREDADAS_OBLIGATORIAS.every(k => Object.hasOwn(a, k)) &&
+     esquema.CLAVES_V043_OBLIGATORIAS.every(k => Object.hasOwn(a, k)) &&
+     esquema.CLAVES_CONDICIONADAS.every(k => Object.hasOwn(a, k))),
+  "claves: las 3 fichas reales cumplen los tres niveles");
+ok(D.ayudas.every(a =>
+     JSON.stringify(Object.keys(a).sort()) ===
+     JSON.stringify([...esquema.CLAVES_FICHA_V043].sort())),
+  "claves: inventario exacto de 28 claves por ficha, sin pérdidas ni añadidos silenciosos");
+ok(D.ayudas.every(a => a.alcanceFuente === "ficha_o_requisito_especifico"),
+  "alcanceFuente: las 3 fuentes reales son páginas específicas, no raíces");
+const sinClave = {...ficha}; delete sinClave.claves;
+const auditPerdida = esquema.auditarFusionFicha(ficha, sinClave);
+ok(auditPerdida.okClaves === false && auditPerdida.faltanClaves.includes("claves") &&
+   auditPerdida.clavesPerdidas.includes("claves"),
+  "auditor: clave heredada perdida detectada (Object.hasOwn)");
+const reordenada = {}; Object.keys(ficha).reverse().forEach(k => reordenada[k] = ficha[k]);
+ok(esquema.auditarFusionFicha(ficha, reordenada).cambiosValor.length === 0,
+  "auditor: comparación estable, el orden de propiedades no es un cambio");
+const auditValor = esquema.auditarFusionFicha(ficha, {...ficha, titulo: "Otro"});
+ok(auditValor.okClaves === true && auditValor.cambiosValor.length === 1 &&
+   auditValor.cambiosValor[0].campo === "titulo",
+  "auditor: diff de valores en segundo nivel");
+ok(esquema.auditarFusionFicha(null, null).okClaves === false &&
+   esquema.auditarFusionFicha(ficha, []).faltanClaves.length > 0,
+  "auditor: entradas no objeto, evaluación controlada sin excepción");
+const raiz = {...ficha, fuenteUrl: "https://www.seg-social.es/",
+  fuenteRevisadaUrl: "https://www.seg-social.es/", alcanceFuente: "raiz_sitio",
+  requisitos: ficha.requisitos.map(r => ({...r, fuenteUrl: "https://www.seg-social.es/"}))};
+const evRaiz = esquema.evaluarFichaV043(raiz, FECHAS043);
+ok(evRaiz.estados.estructuraValida === true &&
+   evRaiz.estados.trazabilidadCompleta === false &&
+   evRaiz.estados.aprobadoPublicacion === false &&
+   evRaiz.motivos.some(m => m.includes("raíz de sitio")),
+  "alcanceFuente: raíz coherente es estructural, pero no respalda requisitos ni publica");
+ok(esquema.validarAyudaEstructural({...raiz, alcanceFuente: "ficha_o_requisito_especifico"})
+     .some(x => x.includes("alcanceFuente incoherente")) &&
+   esquema.validarAyudaEstructural({...ficha, alcanceFuente: "raiz_sitio"})
+     .some(x => x.includes("alcanceFuente incoherente")) &&
+   esquema.validarAyudaEstructural({...ficha, alcanceFuente: undefined}).length > 0,
+  "alcanceFuente: incoherencia con la URL y ausencia rechazadas");
+
+/* --- v0.4.4 fase A editorial de plantillas (bloqueo jurídico intacto) --- */
+const PL = Object.fromEntries(D.plantillas.map(p => [p.id, p]));
+ok(D.plantillas.length === 6 && D.plantillas.every(p =>
+  p.version === "0.4.4" && p.historial[p.historial.length - 1].version === p.version &&
+  p.historial.every(h => h.autor && h.resumen && h.referenciaAfectada)),
+  "fase A: versión e historial coherentes con autor en las 6");
+ok(D.plantillas.every(p => /pendiente de revisión jurídica/i.test(p.estadoRevision) &&
+  /pendiente de revisión jurídica/i.test(p.revisor)),
+  "fase A: las 6 siguen pendientes de revisión jurídica profesional");
+ok(esquema.validarDatosEditorial(D, ref).length === 6 &&
+  esquema.validarDatosEditorial(D, ref).every(m => m.startsWith("plantilla") && m.includes("borrador")),
+  "fase A: editorial sigue bloqueando exactamente las 6 plantillas");
+ok(new Set(D.plantillas.map(p => p.exclusiones.join("|"))).size === 6 &&
+  D.plantillas.every(p => p.exclusiones.length >= 2 && p.viasPosteriores.length && p.subcasos.length),
+  "fase A: exclusiones propias, vías posteriores y subcasos por plantilla");
+ok(D.plantillas.every(p => p.fuenteComprobada === true && /^https:\/\//.test(p.fuenteUrl) &&
+  p.fechaComprobacionFuente === "2026-12-30" && p.alcanceFuente && p.justificacionDni),
+  "fase A: fuente oficial, alcance, fecha de comprobación y justificación DNI");
+ok(!PL["fianza-alquiler"].cuerpo.includes("en el plazo de diez días") &&
+  PL["fianza-alquiler"].cuerpo.includes("no lo presento como plazo legal") &&
+  PL["fianza-alquiler"].normativa.includes("un mes desde la entrega de llaves"),
+  "fianza: retirado el plazo legal de diez días; interés tras un mes");
+ok(PL["alegacion-multa"].campos.some(c => c[0] === "fechaNotificacion") &&
+  PL["alegacion-multa"].exclusiones.some(x => x.includes("resolución sancionadora")) &&
+  PL["alegacion-multa"].normativa.includes("20 días naturales"),
+  "multa: fase de alegaciones, fecha de notificación y descuento DGT");
+ok(PL["subsanacion"].campos.some(c => c[0] === "relacion") &&
+  PL["subsanacion"].exclusiones.some(x => x.includes("cualquier requerimiento")) &&
+  PL["subsanacion"].normativa.includes("previa resolución"),
+  "subsanación: alcance art. 68 acotado y relación punto por punto");
+ok(["distancia","horaPrevista","horaReal","avisoPrevio","compensacion","reembolso","gastos"]
+  .every(id => PL["reclamacion-vuelo"].campos.some(c => c[0] === id)) &&
+  PL["reclamacion-vuelo"].viasPosteriores.some(x => x.includes("AESA")),
+  "vuelo: distancia/horas/aviso y conceptos separados, vía AESA");
+ok(!PL["baja-servicio"].cuerpo.includes("revocar cualquier autorización de domiciliación") &&
+  PL["baja-servicio"].cuerpo.includes("no es una orden de revocación") &&
+  PL["baja-servicio"].campos.some(c => c[0] === "permanencia"),
+  "baja: separada de la revocación bancaria, con permanencia");
+ok(!PL["reclamacion-consumo"].cuerpo.includes("plazo razonable") &&
+  PL["reclamacion-consumo"].subcasos.length >= 5 &&
+  PL["reclamacion-consumo"].campos.some(c => c[0] === "plazoSolicitado"),
+  "consumo: subcasos y plazo concreto, sin «plazo razonable»");
+ok(esquema.validarPlantillaEstructural({...PL["fianza-alquiler"], fuenteUrl: null}).length > 0 &&
+  esquema.validarPlantillaEstructural({...PL["fianza-alquiler"], fuenteComprobada: false}).length > 0 &&
+  esquema.validarPlantillaEditorial({...PL["fianza-alquiler"], fuenteComprobada: false,
+    fuenteUrl: null, fechaComprobacionFuente: null}, ref)
+    .some(m => m.includes("fuente oficial pendiente")),
+  "validador: fuente comprobada sin URL/fecha rechazada; pendiente bloquea editorial");
+ok(esquema.validarPlantillaEstructural({...PL["fianza-alquiler"], version: "0.2.0"}).length > 0 &&
+  esquema.validarPlantillaEstructural({...PL["fianza-alquiler"],
+    historial: [{version:"0.4.4",fecha:"2026-12-30",cambio:"x"}]}).length > 0,
+  "validador: versión incoherente e historial sin autor rechazados");
+
+
+const provider = require("../assets/provider.js");
+ok(provider.PRINCIPIO.includes("nunca inventa derechos ni plazos"), "principio rector declarado");
+ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includes("fuente oficial"), "prompt IA con principio rector");
+(async () => {
+  const rules = provider.crearProveedor("rules");
+  const rr = await rules.resumir(ejemplo, r);
+  ok(rr.borradorAsistido === false && rr.texto.includes("Qué es"), "rules es el motor principal, no borrador asistido");
+  let byokSinClave = false;
+  try { await provider.crearProveedor("byok", {}).resumir(ejemplo, r); } catch(e) { byokSinClave = true; }
+  ok(byokSinClave, "BYOK sin clave no envía nada");
+  for (const ep of ["http://api.ejemplo.com/v1", "javascript:alert(1)",
+      "https://user:pass@api.ejemplo.com/v1", "https://", "no-es-url", "//api.ejemplo.com/v1",
+      "https://localhost/v1", "https://localhost:8443/v1", "https://api.local/v1",
+      "https://sinpunto/v1", " https://api.ejemplo.com/v1", "https://api.ejemplo.com/v1 ",
+      "https://api.ejemplo.com/v 1", "https://127.0.0.1/v1"]) {
+    let rechazado = false;
+    try { provider.crearProveedor("byok", {clave: "x", endpoint: ep}); } catch(e) { rechazado = true; }
+    ok(rechazado, "endpoint BYOK rechazado: " + ep);
+  }
+  ok(provider.endpointSeguro("https://api.groq.com/openai/v1/chat/completions")
+       .startsWith("https://api.groq.com/"), "endpoint BYOK https válido aceptado");
+  for (const resp of [{ok:true,json:async()=>{throw new Error("no json")}},
+      {ok:true,json:async()=>({})},{ok:true,json:async()=>({choices:[]})},
+      {ok:true,json:async()=>({choices:[{message:{content:"  "}}]})},
+      {ok:true,json:async()=>({choices:[{message:{content:42}}]})},
+      {ok:false,status:500,json:async()=>({error:"detalle interno"})}]) {
+    let rechazada=false;
+    try { await provider.textoRespuestaByok(resp); } catch(e) { rechazada=!String(e.message).includes("detalle interno"); }
+    ok(rechazada, "respuesta BYOK anómala rechazada sin volcar cuerpo");
+  }
+  ok(await provider.textoRespuestaByok({ok:true,json:async()=>({choices:[{message:{content:"Claro"}}]})})==="Claro",
+     "respuesta BYOK válida aceptada");
+  const truncada = await provider.respuestaByok({ok:true,json:async()=>(
+    {choices:[{message:{content:"Explicación parcial"},finish_reason:"length"}]})});
+  ok(truncada.texto==="Explicación parcial" && truncada.truncada===true &&
+     truncada.finishReason==="length",
+     "BYOK finish_reason length marcado truncada");
+  const completa = await provider.respuestaByok({ok:true,json:async()=>(
+    {choices:[{message:{content:"Explicación completa"},finish_reason:"stop"}]})});
+  ok(completa.truncada===false && completa.finishReason==="stop",
+     "BYOK finish_reason stop no truncada");
+  const sinMotivo = await provider.respuestaByok({ok:true,json:async()=>(
+    {choices:[{message:{content:"Sin motivo"}}]})});
+  ok(sinMotivo.truncada===false && sinMotivo.finishReason===null,
+     "BYOK sin finish_reason no inventa truncamiento");
+  const appJs = require("fs").readFileSync(
+    require("path").join(__dirname, "..", "assets", "app.js"), "utf8");
+  ok(appJs.includes("r.truncada") && appJs.includes("Respuesta truncada") &&
+     appJs.includes("no la tomes como explicación completa"),
+     "UI avisa si la respuesta BYOK está truncada");
+  /* Historial: reglas opcionales exactas del contrato. */
+  const fichaHist = D.ayudas[0];
+  const conHist = h => esquema.validarAyudaEstructural({...fichaHist, historial:[h]});
+  ok(conHist({fecha:"2026-12-30",autor:"PENDIENTE_REVISION",cambio:"x"}).length===0,
+     "historial: autor pendiente estructural, cambio sin resumen/referencia");
+  ok(conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"x"}).length===0,
+     "historial: resumen sin cambio/referencia/version");
+  ok(conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision}).length>0 &&
+     conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"x",referenciaAfectada:""}).length>0 &&
+     conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"x",version:"v1"}).length>0,
+     "historial: sin resumen/cambio, referencia vacía o versión mala rechazados");
+  ok(conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision,cambio:"x",resumen:""}).length>0 &&
+     conHist({fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"x",cambio:""}).length>0,
+     "historial: resumen o cambio vacío presente rechazado aunque el otro valga");
+  ok(esquema.validarAyudaEstructural({...fichaHist, historial:[
+       {fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"a"},
+       {fecha:"2026-12-29",autor:fichaHist.responsableRevision,resumen:"b"}]})
+     .some(m => m.includes("cronológico")),
+     "historial: fuera de orden cronológico rechazado");
+  const histAntes = JSON.parse(JSON.stringify(fichaHist.historial));
+  const fichaAmpliada = {...fichaHist, historial:[...fichaHist.historial,
+    {fecha:"2026-12-30",autor:fichaHist.responsableRevision,resumen:"Entrada nueva"}]};
+  ok(esquema.validarAyudaEstructural(fichaAmpliada).length===0 &&
+     JSON.stringify(fichaHist.historial)===JSON.stringify(histAntes) &&
+     JSON.stringify(fichaAmpliada.historial.slice(0,-1))===JSON.stringify(histAntes),
+     "historial: añadir entrada no muta ni borra las anteriores");
+  const plantillaSnap = JSON.stringify(D.plantillas[0]);
+  esquema.validarPlantillaEditorial(D.plantillas[0], "2026-12-30");
+  ok(JSON.stringify(D.plantillas[0])===plantillaSnap &&
+     D.plantillas[0].estadoRevision.includes("Pendiente") &&
+     D.plantillas[0].revisor.includes("Pendiente"),
+     "historial/validación: no altera estadoRevision ni revisor de plantilla");
+  let modoMalo = false;
+  try { provider.crearProveedor("magia"); } catch(e) { modoMalo = true; }
+  ok(modoMalo, "modo de proveedor no válido rechazado");
+  ok(html.includes("Funciones avanzadas") && html.includes("Sin necesidad de inteligencia artificial"), "IA relegada a avanzadas, núcleo sin IA");
+  ok(html.includes("datos/esquema.js") && html.includes("assets/provider.js"), "esquema y provider cargados");
+  const fs2 = require("fs"), path2 = require("path");
+  ok(fs2.existsSync(path2.join(__dirname, "..", "CONTRIBUTING.md")), "checklist PR presente");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.4.4)");
+})();
