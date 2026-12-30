@@ -37,11 +37,11 @@ como herramienta jurídica cerrada.
 
 ## Pendiente de Óscar (no inventar)
 
-- [ ] Licencia de reutilización del código: el repo es público sin
-  licencia, eso no concede permisos. Decidir licencia o dejarlo así
-  a sabiendas. La web ya avisa de que está pendiente.
-- [ ] Contacto/responsable visible: correo o canal que Óscar elija.
-  Sin inventar ninguno.
+- [x] Licencia decidida por Óscar el 30/12/2026: código MIT
+  (`LICENSE`) y textos CC BY-SA 4.0 (`LICENSE-TEXTOS.md`). La
+  licencia no valida las plantillas.
+- [x] Contacto visible decidido por Óscar: ovalero@gmail.com,
+  en el pie y en «Cómo contribuir».
 - [x] Imagen para compartir subida por Óscar a la raíz del repo
   como `image.png` (binario; el conector no puede) y meta
   `og:image`/`twitter:image` apuntando a ella. Copia local de
@@ -57,7 +57,7 @@ como herramienta jurídica cerrada.
 ## Antes de anunciar en redes
 
 1. `image.png` subido (hecho) y vista previa comprobada en WhatsApp.
-2. Licencia y contacto decididos por Óscar, o anuncio que no prometa
-   código abierto reutilizable.
+2. Licencia y contacto decididos por Óscar (hecho el 30/12/2026:
+   MIT + CC BY-SA 4.0, ovalero@gmail.com).
 3. Texto de anuncio como beta ciudadana piloto (tres ayudas), no
    buscador general de España ni herramienta jurídica.

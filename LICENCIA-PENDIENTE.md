@@ -1,10 +1,16 @@
-# Licencia y contacto — pendientes de decisión
+# Licencia y contacto — decididos el 30/12/2026
 
-Licencia: pendiente de decidir por Óscar.
-Contacto: pendiente de decidir por Óscar.
+Licencia decidida por Óscar:
 
-Mientras tanto no se concede ningún permiso de reutilización y no hay
-correo de contacto que publicar sin inventarlo. Cuando Óscar decida,
-este archivo se sustituye por un `LICENSE` con la licencia elegida
-(por ejemplo MIT o CC BY-SA, si así lo decide) y el contacto visible
-se añade al pie y a «Cómo contribuir».
+- Código: MIT. Ver `LICENSE`.
+- Textos (plantillas, fichas y documentación): CC BY-SA 4.0.
+  Ver `LICENSE-TEXTOS.md`.
+
+Contacto decidido por Óscar: ovalero@gmail.com (el mismo de Prisma),
+visible en el pie y en «Cómo contribuir» de la página.
+
+La licencia no valida jurídicamente las plantillas: siguen siendo
+borradores pendientes de revisión jurídica profesional.
+
+Este archivo se conserva como constancia de la decisión; ya no hay
+licencia ni contacto pendientes.

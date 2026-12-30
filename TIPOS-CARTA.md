@@ -31,4 +31,4 @@ Cada ficha futura necesitará: qué es, qué plazo suele dar la carta
 (sin inventar plazos por tipo), dónde acudir, fuente oficial enlazada,
 fecha de comprobación, estado de revisión y responsable identificable.
 Si el tipo de una persona no está cubierto, la página lo dice.
-«Cuéntanoslo» solo tendrá destino cuando Óscar decida el contacto.
+«Cuéntanoslo» apunta al contacto decidido por Óscar: ovalero@gmail.com.

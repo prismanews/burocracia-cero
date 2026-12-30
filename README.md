@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.0
+# Burocracia Cero — v0.6.1
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (349 comprobaciones en v0.6.0; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (350 comprobaciones en v0.6.1; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -66,7 +66,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 - **Revisión jurídica profesional** de plantillas, reglas de plazos y calendario de festivos si se quiere cargar uno oficial.
 - Ampliar ayudas solo con verificación y fecha; proceso de propuestas comunitarias (Issues/PR) con revisión.
 - Probar IA local en dispositivos reales (incluido su iPhone); decidir si se mantiene y si se fija versión de la dependencia.
-- Responsable/contacto y aviso legal definitivos.
+- Aviso legal definitivo. Licencia y contacto ya decididos (ver v0.6.1).
 
 ## Cambios v0.3.0 → v0.4.0 (consolidación y confianza)
 
@@ -324,3 +324,19 @@ copia local de origen se conserva como `og.png`. 335 comprobaciones.
 Bloques 1–2: guardar caso solo con botón expreso en localStorage (recuperar al volver, borrar todo visible, aviso de navegador/dispositivo compartido), «Limpiar mi carta» (DNI/NIE/IBAN/teléfono/correo/expediente y fecha de nacimiento con contexto claro; nunca fechas de plazo) con aviso suave y deshacer, ejemplo como botón, «Leyendo tu carta…», barra fija 1 Pon tu carta → 2 Lee → 3 Actúa, camino principal único, resultado en tres bloques fijos y una sola acción principal.
 
 Bloques 3–5: «Léeme esto despacio» por bloques, ayuda «?» de una línea, vocabulario explicado, `mapa.html` estático sin JS, estructura de tipos en `TIPOS-CARTA.md` sin rellenar sin fuente (cubiertos hoy: 11 por palabras clave), cita genérica en Servicios Sociales sin inventar, sello versión+fecha+orientativo en lo compartible, licencia/contacto pendientes en `LICENCIA-PENDIENTE.md`, cómo contribuir y assets con `?v=0.6.0`.
+
+## Cambios v0.6.0 → v0.6.1 (contacto y licencia, 2026-12-30)
+
+Contacto decidido por Óscar: ovalero@gmail.com (el mismo de Prisma),
+visible en el pie y en «Cómo contribuir», con «¿Ves un error?
+Cuéntanoslo por correo» como `mailto:` con asunto prudente y aviso de
+no enviar cartas con datos personales. Licencia decidida por Óscar:
+código MIT (`LICENSE`, titular Óscar Valero Romero, 2026) y textos
+—plantillas, fichas y documentación— CC BY-SA 4.0
+(`LICENSE-TEXTOS.md`). Pie y mapa: «Código MIT · Textos CC BY-SA
+4.0». La licencia no valida jurídicamente las plantillas: siguen
+borradores pendientes de revisión profesional. Constancia de
+verificación: la portada estática servida ya era v0.6.0 con
+«Guardar en este dispositivo» y «Limpiar mi carta» en el HTML, sin
+«Paso 1 de 2»; «¿Y ahora qué hago?» vive en el resultado generado
+por JS al explicar una carta.
