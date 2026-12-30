@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.5 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.6 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -731,7 +731,7 @@ function pintarCampos(){
   estado($("estado-escrito"),"","");
 }
 sel.addEventListener("change",pintarCampos);pintarCampos();
-/* Abre el generador con el tipo ya elegido y rellena solo los datos
+/* Abre tu borrador con el tipo ya elegido y rellena solo los datos
    claros que ya constan (organismo detectado, fecha que indicó la
    persona, plazo que menciona la carta y fecha de hoy). Nada de
    nombre, DNI ni expediente: eso lo pone la persona y lo revisa. */

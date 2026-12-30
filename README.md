@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.5
+# Burocracia Cero — v0.5.6
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (323 comprobaciones en v0.5.5; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (324 comprobaciones en v0.5.6; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -227,7 +227,7 @@ guardar la fecha y pedir ayuda presencial. Sugerir no valida la plantilla:
 las seis siguen como borradores bloqueados pendientes de revisión jurídica.
 302 comprobaciones.
 
-## Cambios v0.5.3 → v0.5.5 (campo primero y lenguaje claro, 2026-12-30)
+## Cambios v0.5.3 → v0.5.6 (campo primero y lenguaje claro, 2026-12-30)
 
 Valoración profesional pegada por Óscar y encargo expreso de jerarquía:
 lo primero es el título «¿Has recibido una carta que no entiendes?», una
@@ -252,7 +252,7 @@ botones ≥44 px, letra grande y prefers-reduced-motion. Sin cambios en
 reglas, plazos, historial ni en el bloqueo jurídico de las seis
 plantillas. 314 comprobaciones.
 
-## Cambios v0.5.4 → v0.5.5 (sobrio con un golpe visual, 2026-12-30)
+## Cambios v0.5.4 → v0.5.6 (sobrio con un golpe visual, 2026-12-30)
 
 Principio de Óscar: ni app de ocio ni aburrida; viralidad de «esto me ha
 salvado». Papel cálido #FAF7F2, texto #1A1A1A (16,3:1), verde botella
@@ -283,3 +283,17 @@ ningún caso real inventado), iconos de línea fina SVG propios sin
 emojis en la interfaz principal, radios 8–12 px, sombras suaves y
 fade de 200 ms. Sin modo oscuro nuevo: el contraste alto existente es
 el equivalente verificado. 323 comprobaciones.
+
+## Cambios v0.5.5 → v0.5.6 (tokens de diseño y plantillas, 2026-12-30)
+
+Sistema de diseño por tokens CSS exactos de Óscar en `:root` (papel,
+verde botella, teja, éxito/aviso/error/info, escala de espaciado 4 px,
+radios 6/10/16/999, touch 44 px, foco 3 px, transiciones 150/200 ms y
+0 ms con reduced-motion, letra grande 24 px). Desviación AA: blanco
+sobre `--color-action` da 3,68:1, así que el botón principal usa
+`--color-action-dark` con blanco (5,07:1); ratios claros y oscuros en
+`CONTRASTE-TOKENS.md`. Modo oscuro por `prefers-color-scheme` con
+paleta derivada de los tokens y verificada (la exacta no llegó en el
+encargo). Plantillas de iteración y checklist de revisión guardadas en
+`PROMPTS-ITERACION.md` y aplicadas como auto-revisión de este corte.
+324 comprobaciones.
