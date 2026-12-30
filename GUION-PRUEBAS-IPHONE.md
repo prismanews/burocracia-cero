@@ -1,4 +1,4 @@
-# Guion de pruebas manuales en iPhone — Burocracia Cero v0.5.2
+# Guion de pruebas manuales en iPhone — Burocracia Cero v0.5.3
 
 Guion de solo lectura y observación para probar la web publicada
 (<https://prismanews.github.io/burocracia-cero/>) en iPhone con Safari,
@@ -7,7 +7,7 @@ pegados. No modifica el repositorio ni altera el bloqueo jurídico de las
 seis plantillas.
 
 Objetivo: verificar el comportamiento real en iOS frente a las fronteras
-de v0.5.2 — reglas como vía principal, privacidad honesta,
+de v0.5.3 — reglas como vía principal, privacidad honesta,
 `endpointSeguro()` en `assets/provider.js` y propagación de
 `truncada`/`finishReason` con aviso visible en `assets/app.js`.
 
@@ -21,7 +21,7 @@ de v0.5.2 — reglas como vía principal, privacidad honesta,
   presupuesto mínimo. El proveedor BYOK actual es Groq
   (`api.groq.com`); una clave de otro proveedor debe dar error claro.
 - **Registro:** anotar en cada bloque **OK**, **FALLO** o **PARCIAL**, la
-  versión/fecha visible en el pie (beta pública ciudadana v0.5.2,
+  versión/fecha visible en el pie (beta pública ciudadana v0.5.3,
   30/12/2026) y cualquier mensaje de error, sin copiar secretos.
 
 ## Matriz de pruebas
@@ -35,7 +35,7 @@ de v0.5.2 — reglas como vía principal, privacidad honesta,
 | 5. BYOK | Elegir modo BYOK; probar primero endpoints inválidos (`http://`, `localhost`, IP literal) y luego el válido con clave de prueba. | Rechaza endpoints no HTTPS o no públicos sin volcar el cuerpo de error; la clave no persiste tras cerrar la pestaña; si la respuesta se corta (`finish_reason: "length"`), aparece el aviso visible de respuesta truncada. | Acepta `http://` o IP, expone clave o cuerpo bruto, u oculta el truncamiento como explicación cerrada. |
 | 6. WebLLM (IA local) | Activar «IA local en tu navegador» y aceptar la descarga explícita. | Advierte de la descarga de terceros (esm.run/CDN) y de la caché; la salida se mantiene como borrador asistido sin pisar plazos ni importes del motor por reglas. | Descarga silenciosa sin aviso o sobrescritura del cómputo por reglas. |
 | 7. Casos frecuentes y ayudas | Pulsar «Una multa», «El bono social» y buscar «IMV» en ayudas, también con Enter. | Multa abre su plantilla; bono social busca en ayudas; «IMV» encuentra el Ingreso Mínimo Vital; las tarjetas muestran fecha de comprobación y próxima revisión. | Botones sin acción, búsqueda sin resultados o fechas ausentes. |
-| 8. Plantillas | Abrir el selector de escritos sin elegir ninguno; luego elegir uno. | Empieza en «Elige un escrito», sin preselección; el borrador se declara pendiente de revisión jurídica profesional. | Plantilla preseleccionada o presentación como modelo validado. |
+| 8. Respuesta sugerida y plantillas | Explicar un requerimiento de prueba y pulsar «Preparar este borrador»; explicar después el ejemplo de apremio. Abrir también el selector sin venir de una carta. | El requerimiento propone su borrador ya elegido, con los datos claros rellenados y sello de pendiente de revisión; el apremio no sugiere ningún escrito al azar; sin carta previa, el selector empieza en «Elige un escrito». | Hay que adivinar el tipo, se sugiere un escrito que no encaja o se presenta como modelo validado. |
 
 ## Cierre de sesión y trazabilidad
 
@@ -52,16 +52,16 @@ de v0.5.2 — reglas como vía principal, privacidad honesta,
 ## Plantilla de acta (copiar y rellenar)
 
 ```markdown
-# Acta de pruebas manuales — iPhone (v0.5.2)
+# Acta de pruebas manuales — iPhone (v0.5.3)
 
 Fecha / hora: YYYY-MM-DD HH:MM
 Origen probado: https://prismanews.github.io/burocracia-cero/
-Pie visible: beta pública ciudadana v0.5.2 (30/12/2026)
+Pie visible: beta pública ciudadana v0.5.3 (30/12/2026)
 Dispositivo / navegador: iPhone · iOS X.Y · Safari (pestaña privada: sí/no)
 Persona revisora: <rol o inicial>
 Datos de prueba: texto sintético sin DNI, IBAN, teléfono ni expediente real.
 
-| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.5.2? |
+| Bloque | Estado (OK / PARCIAL / FALLO) | Evidencia / observación clave | ¿Afecta a cierre v0.5.3? |
 | --- | --- | --- | --- |
 | Portapapeles |  | Pegado limpio; «Borrar todo» vacía la vista sin rastro. |  |
 | Voz (TTS) |  | Locución activa; sin corte con letra grande o contraste alto. |  |
@@ -70,7 +70,7 @@ Datos de prueba: texto sintético sin DNI, IBAN, teléfono ni expediente real.
 | BYOK |  | Rechaza no-HTTPS/IP; sin clave persistente; aviso de truncada/finishReason. |  |
 | WebLLM (esm.run) |  | Aviso previo de descarga/caché; no pisa reglas de plazos/importes. |  |
 | Casos frecuentes y ayudas |  | Botones accionables; «IMV» y Enter funcionan; fechas visibles. |  |
-| Plantillas |  | Sin preselección; borrador pendiente de revisión jurídica. |  |
+| Respuesta sugerida |  | Tipo ya elegido si encaja; sin sugerencia al azar si no; borrador pendiente de revisión jurídica. |  |
 
 Hallazgos agrupados: <UX/iOS · seguridad/BYOK · editorial/copy>
 Fronteras intactas: sin cambios en datos/datos.js, sin tocar

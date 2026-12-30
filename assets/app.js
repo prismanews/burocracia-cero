@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.2 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.3 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -273,9 +273,44 @@ function analizar(texto,fechaNotificacion,hoy){
     explicacion:tipo?tipo.explicacion:"No hemos reconocido el tipo de documento con las reglas actuales.",
     nivel,siguientePaso:tipo?tipo.paso:"Lee el encabezado y busca: qué te piden, qué plazo dan y dónde responder o recurrir.",
     plazo,plazos,importes,fechaLimite,diasRestantes,motivo,glosario,
-    certeza,certezaNivel,advertencias,siNo};
+    certeza,certezaNivel,advertencias,siNo,
+    respuestaSugerida:sugerirRespuesta(texto,{tipoId:tipo?tipo.id:null})};
 }
 
+
+/* Respuesta sugerida automática: la persona no tiene que adivinar qué
+   tipo de escrito es su carta. Solo se sugiere un borrador cuando las
+   señales encajan con una de las seis plantillas; si no encaja con
+   seguridad (apremio, embargo, liquidación, resolución, citación o
+   carta sin clasificar) se devuelve null y la interfaz lo dice en vez
+   de hacerle elegir uno al azar. Sugerir no valida la plantilla: sigue
+   siendo un borrador pendiente de revisión jurídica profesional. */
+function sugerirRespuesta(texto,analisis){
+  const t=normaliza(texto);
+  const tiene=(...frases)=>frases.some(f=>t.includes(f));
+  const tipoId=analisis&&analisis.tipoId!==undefined?analisis.tipoId
+    :((detectarTipos(texto)[0]||{}).tipo||{}).id||null;
+  if(t.includes("vuelo")&&tiene("retraso","cancelacion","cancelado","denegacion de embarque","aerolinea"))
+    return {plantillaId:"reclamacion-vuelo",
+      motivo:"Tu carta habla de un vuelo con retraso, cancelación o denegación de embarque."};
+  if(t.includes("fianza")&&tiene("alquiler","arrendador","arrendatario","llaves","vivienda"))
+    return {plantillaId:"fianza-alquiler",
+      motivo:"Tu carta habla de la fianza de un alquiler."};
+  if(tiene("dar de baja","doy de baja","baja del servicio","solicitud de baja","cesen los cobros","cese de cobros"))
+    return {plantillaId:"baja-servicio",
+      motivo:"Parece que quieres dar de baja un servicio y que dejen de cobrarte."};
+  if(tiene("hoja de reclamaciones","reclamacion de consumo","cobro indebido","cargo indebido"))
+    return {plantillaId:"reclamacion-consumo",
+      motivo:"Parece una reclamación a una empresa por un cobro o un servicio."};
+  if(tipoId==="requerimiento"||tipoId==="subsanacion")
+    return {plantillaId:"subsanacion",
+      motivo:"Te piden aportar o corregir algo de tu solicitud: la respuesta es atender ese requerimiento, punto por punto."};
+  if((tipoId==="denuncia"||tipoId==="sancion")&&
+     !tiene("resolucion sancionadora","resolucion por la que se impone","sancion firme","recurso de reposicion","recurso de alzada"))
+    return {plantillaId:"alegacion-multa",
+      motivo:"Parece una denuncia o propuesta de sanción todavía en fase de alegaciones. Si ya hubiera una resolución dictada, este borrador no sirve: compruébalo en tu carta."};
+  return null;
+}
 
 /* Calendario .ics generado en el dispositivo: recordatorio orientativo
    el día de la fecha límite estimada, con aviso el día anterior. No es
@@ -415,7 +450,8 @@ $("btn-traducir").addEventListener("click",()=>{
   const fechaImportante=r.fechaLimite
     ? plazoTexto+" Contando desde la fecha que has indicado, el recordatorio orientativo sería el "+formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (ya habría pasado según esta estimación)":r.diasRestantes===0?" (hoy, según esta estimación)":" (quedan "+r.diasRestantes+" días según esta estimación)"):"")+". Ojo: los días hábiles, los festivos y la fecha de notificación no están confirmados; el recordatorio ayuda a no olvidarlo, no certifica el plazo."
     : plazoTexto+(r.plazos.length?" Sin la fecha en que te llegó no podemos estimar el día límite.":"");
-  textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" Qué conviene comprobar: "+r.siNo+" Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
+  const plantillaSugerida=r.respuestaSugerida?D.plantillas.find(p=>p.id===r.respuestaSugerida.plantillaId):null;
+  textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
   $("resultado").innerHTML=`
    <button type="button" id="btn-volver" class="secundario volver">← Volver a mi carta</button>
    <div class="semaforo ${r.nivel}"><strong>${iconos[r.nivel]}</strong>${r.motivo?"<br>"+esc(r.motivo):""}
@@ -427,11 +463,27 @@ $("btn-traducir").addEventListener("click",()=>{
      <div><dt>¿Qué tienes que hacer?</dt><dd>${esc(r.siguientePaso)} Confirma el plazo en la carta original y guarda el justificante si respondes.</dd></div>
      <div class="plazo-bloque"><dt>⚠️ Plazo</dt><dd>${esc(fechaImportante)}</dd></div>
     </dl>
+    <div class="respuesta-sugerida">
+     ${plantillaSugerida?`
+     <h4>Tu respuesta, ya elegida para ti</h4>
+     <p>Por lo que dice tu carta, el borrador que encaja es <strong>${esc(plantillaSugerida.titulo)}</strong>. ${esc(r.respuestaSugerida.motivo)}</p>
+     <p>No tienes que elegir entre tipos de escrito: te lo dejamos preparado y solo tendrás que completar tus datos. <span class="sello">Información pendiente de revisión</span></p>
+     <p class="meta">Es un borrador para revisar, no un documento listo para presentar. Comprueba que coincide con tu carta; si no encaja, puedes ver los demás.</p>
+     <div class="respuesta-acciones noprint">
+      <button type="button" id="btn-respuesta-sugerida">Preparar este borrador</button>
+      <button type="button" id="btn-otros-escritos" class="secundario">No es esto: ver otros escritos</button>
+     </div>`:`
+     <h4>Y ahora, ¿qué respuesta preparo?</h4>
+     <p>Para esta carta <strong>no tenemos un borrador que encaje con seguridad</strong>, así que no te hacemos elegir uno al azar: un escrito equivocado puede hacerte perder el plazo bueno.</p>
+     <p>Guarda la fecha, sigue el paso de arriba y, si hay dinero o un plazo corto en juego, pide ayuda presencial (Servicios Sociales, justicia gratuita o el propio organismo) antes de responder.</p>
+     <div class="respuesta-acciones noprint">
+      <button type="button" id="btn-otros-escritos" class="secundario">Ver los escritos disponibles</button>
+     </div>`}
+    </div>
     <div class="resultado-acciones noprint">
      <button type="button" id="btn-copiar-resumen">Copiar resumen</button>
      <button type="button" id="btn-escuchar-resultado" class="secundario">🔊 Escuchar</button>
      ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Guardar recordatorio</button>':""}
-     <a class="boton secundario-boton" href="#escritos" id="enlace-respuesta">Preparar una respuesta</a>
     </div>
     <div class="borrar-zona noprint">
      <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar texto y resultado</button>
@@ -464,7 +516,13 @@ $("btn-traducir").addEventListener("click",()=>{
    </details>
    ${r.glosario.length?`<details class="detalle"><summary>Palabras difíciles de tu carta</summary><ul>${r.glosario.map(([k,v])=>`<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul></details>`:""}`;
   $("btn-volver").addEventListener("click",()=>{mostrarPantalla(1);document.getElementById("traductor").scrollIntoView({behavior:"smooth"});$("carta").focus();});
-  $("enlace-respuesta").addEventListener("click",()=>abrirSeccion("escritos"));
+  const btnSugerida=$("btn-respuesta-sugerida");
+  if(btnSugerida) btnSugerida.addEventListener("click",()=>abrirRespuestaSugerida(plantillaSugerida.id,r,fecha));
+  $("btn-otros-escritos").addEventListener("click",()=>{
+    sel.value="";pintarCampos();
+    abrirSeccion("escritos").scrollIntoView({behavior:"smooth",block:"start"});
+    sel.focus({preventScroll:true});
+  });
   $("btn-escuchar-resultado").addEventListener("click",e=>hablar(textoParaEscuchar,e.currentTarget));
   $("btn-copiar-resumen").addEventListener("click",async e=>{
     try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}
@@ -489,6 +547,7 @@ $("btn-borrar").addEventListener("click",()=>{
   if($("carta").value.trim()&&!window.confirm("¿Borrar tu carta, el resultado y los formularios de esta pestaña? No se puede deshacer.")) return;
   $("carta").value="";$("fecha-notificacion").value="";$("clave-byok").value="";
   $("modo-ia").value="rules";$("zona-byok").classList.add("oculto");iaConfirmada=false;
+  sel.value="";pintarCampos();
   document.querySelectorAll("#campos input,#campos textarea").forEach(c=>c.value="");
   $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
   $("busca-ayuda").value="";mostrarPantalla(1);
@@ -577,6 +636,26 @@ function pintarCampos(){
   estado($("estado-escrito"),"","");
 }
 sel.addEventListener("change",pintarCampos);pintarCampos();
+/* Abre el generador con el tipo ya elegido y rellena solo los datos
+   claros que ya constan (organismo detectado, fecha que indicó la
+   persona, plazo que menciona la carta y fecha de hoy). Nada de
+   nombre, DNI ni expediente: eso lo pone la persona y lo revisa. */
+function abrirRespuestaSugerida(plantillaId,r,fechaNotificacion){
+  sel.value=plantillaId;pintarCampos();
+  const rellenar=(id,valor)=>{
+    const campo=$("campo-"+id);
+    if(campo&&valor&&!campo.value.trim()) campo.value=valor;
+  };
+  if(r&&r.organismos&&r.organismos.length) rellenar("organismo",r.organismos[0]);
+  if(fechaNotificacion) rellenar("fechaNotificacion",formatoFecha(fechaNotificacion));
+  if(r&&r.plazos&&r.plazos.length)
+    rellenar("plazoIndicado",r.plazos[0].cantidad+" "+r.plazos[0].etiquetaModalidad);
+  rellenar("fechaEscrito",new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}));
+  estado($("estado-escrito"),"Ya está elegido el borrador que encaja con tu carta y rellenados solo los datos claros. Revísalos, completa el resto y, si no encaja, cambia el tipo de escrito arriba.","ok");
+  abrirSeccion("escritos").scrollIntoView({behavior:"smooth",block:"start"});
+  $("titulo-escritos").focus({preventScroll:true});
+}
+
 function huecosSinCompletar(){
   return ($("documento").textContent.match(/\[[^\]]+\]/g)||[]);
 }
@@ -660,4 +739,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 }));
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,generarICS,textoCompartir,enlaceWhatsApp};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp};

@@ -246,3 +246,11 @@ footer{font-size:.95em;line-height:1.55}
   h2{font-size:1.4em}
   details.seccion-plegable>summary h2{font-size:1.2em}
 }
+
+/* v0.5.3: respuesta sugerida automática, sin elegir entre tipos */
+.respuesta-sugerida{background:#eef6e9;border:2px solid #4c7a3f;border-radius:14px;padding:14px 16px;margin:16px 0}
+.respuesta-sugerida h4{margin:0 0 .4em;font-size:1.15em}
+.respuesta-sugerida p{margin:.4em 0}
+.respuesta-acciones{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.respuesta-acciones button{margin:0;text-align:center}
+@media (min-width:561px){.respuesta-acciones{grid-template-columns:1fr 1fr}}

@@ -1,10 +1,10 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.2 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.3 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, generarICS, textoCompartir, enlaceWhatsApp } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.2", "datos v0.5.2");
+ok(D.version === "0.5.3", "datos v0.5.3");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -644,5 +644,34 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.2: Ver un ejemplo lleva al ejemplo, Explicar lo traduce");
   ok(appJs2.includes('getElementById("pantalla-resultado").scrollIntoView'),
      "v0.5.2: el resultado aterriza en el resultado, no arriba del todo");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.2)");
+  /* v0.5.3 respuesta sugerida automática: no elegir entre tipos */
+  const sugReq = analizar("Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte la documentación que falta en su solicitud.", null, "2026-12-21");
+  ok(sugReq.respuestaSugerida && sugReq.respuestaSugerida.plantillaId === "subsanacion",
+     "v0.5.3: un requerimiento sugiere subsanación ya elegida");
+  const sugMulta = analizar("Ayuntamiento. Boletín de denuncia por infracción de tráfico. Podrá formular alegaciones en el plazo de 20 días naturales o pagar con reducción.", null, "2026-12-21");
+  ok(sugMulta.respuestaSugerida && sugMulta.respuestaSugerida.plantillaId === "alegacion-multa",
+     "v0.5.3: una denuncia en alegaciones sugiere alegaciones a la multa");
+  ok(analizar(ejemplo, "2026-12-21", "2026-12-21").respuestaSugerida === null,
+     "v0.5.3: el apremio del ejemplo no sugiere un escrito al azar");
+  ok(sugerirRespuesta("Resolución sancionadora por la que se impone una multa de 200 euros. Podrá interponer recurso de reposición en un mes.") === null,
+     "v0.5.3: una sanción ya resuelta no sugiere alegaciones");
+  ok(sugerirRespuesta("Su vuelo sufrió un retraso de cinco horas; la aerolínea no le ofreció asistencia.").plantillaId === "reclamacion-vuelo" &&
+     sugerirRespuesta("Terminó el alquiler, entregué las llaves y no me devuelven la fianza de la vivienda.").plantillaId === "fianza-alquiler" &&
+     sugerirRespuesta("Quiero dar de baja el servicio y que cesen los cobros de la operadora.").plantillaId === "baja-servicio" &&
+     sugerirRespuesta("Me han hecho un cargo indebido; presento hoja de reclamaciones.").plantillaId === "reclamacion-consumo",
+     "v0.5.3: vuelo, fianza, baja y consumo se sugieren por sus señales");
+  ok(sugerirRespuesta("Seguridad Social. Resolución estimatoria: se concede la prestación solicitada.") === null &&
+     sugerirRespuesta("Carta sin señales reconocibles sobre un asunto general de la oficina.") === null,
+     "v0.5.3: sin encaje seguro no se sugiere nada");
+  ok(D.plantillas.some(p => p.id === sugReq.respuestaSugerida.plantillaId) &&
+     appJs2.includes("Tu respuesta, ya elegida para ti") &&
+     appJs2.includes("Preparar este borrador") &&
+     appJs2.includes("no tenemos un borrador que encaje con seguridad") &&
+     appJs2.includes("abrirRespuestaSugerida") &&
+     !appJs2.includes('id="enlace-respuesta"'),
+     "v0.5.3: la interfaz propone el borrador y retira el enlace genérico");
+  ok(html.includes("el tipo de escrito ya viene elegido para ti") &&
+     html.includes("puedes cambiarlo si no encaja"),
+     "v0.5.3: el generador avisa de que el tipo viene elegido y se puede cambiar");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.3)");
 })();

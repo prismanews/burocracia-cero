@@ -112,7 +112,7 @@
     <h2 id="titulo-caminos">¿Necesitas otra cosa?</h2>
     <p>Cuando ya sepas qué dice tu carta, puedes seguir por aquí, sin prisa.</p>
     <div class="caminos dos">
-      <a class="camino" href="#escritos"><strong>Quiero preparar una respuesta</strong><span>Prepara un borrador paso a paso, en palabras sencillas.</span><span class="sello">Información pendiente de revisión</span><em>Preparar mi respuesta →</em></a>
+      <a class="camino" href="#escritos"><strong>Quiero preparar una respuesta</strong><span>Si vienes de explicar tu carta, el tipo de escrito ya viene elegido para ti.</span><span class="sello">Información pendiente de revisión</span><em>Preparar mi respuesta →</em></a>
       <a class="camino" href="#ayudas-seccion"><strong>Quiero saber qué ayuda puedo solicitar</strong><span>Consulta ayudas con su fuente oficial y su fecha de comprobación.</span><span class="sello">Información revisada · Consulta la fuente oficial</span><em>Ver las ayudas →</em></a>
     </div>
   </section>
@@ -140,10 +140,10 @@
     <p>Es una orientación por reglas, no una lectura jurídica completa: no decidas pagos ni recursos solo por este resultado. El traductor, el generador y el catálogo procesan tus textos en tu navegador y en el modo por reglas no salen de tu dispositivo. Solo salen si activas expresamente BYOK (se envían a Groq, el proveedor de tu clave) o confirmas la IA local, que descarga código y un modelo de terceros. Cargar la página sí conecta con el servidor que la aloja. <a href="#privacidad">Detalle completo, sin letra pequeña</a>.</p>
   </details>
 
-  <details class="seccion-plegable" id="escritos"><summary><h2 id="titulo-escritos">Quiero preparar una respuesta</h2></summary>
-    <p>Aquí preparas un <strong>borrador</strong>, no un documento listo para presentar. <span class="sello">Información pendiente de revisión</span> Revísalo entero, comprueba plazo y destinatario, y guarda siempre el justificante.</p>
+  <details class="seccion-plegable" id="escritos"><summary><h2 id="titulo-escritos" tabindex="-1">Quiero preparar una respuesta</h2></summary>
+    <p>Si venías de explicar tu carta, <strong>el tipo de escrito ya viene elegido para ti</strong> y solo tendrás que completar tus datos. Aquí preparas un <strong>borrador</strong>, no un documento listo para presentar. <span class="sello">Información pendiente de revisión</span> Revísalo entero, comprueba plazo y destinatario, y guarda siempre el justificante.</p>
     <div class="tarjeta noprint">
-      <label for="plantilla">Tipo de escrito</label>
+      <label for="plantilla">Tipo de escrito — puedes cambiarlo si no encaja</label>
       <select id="plantilla"></select>
       <div id="plantilla-info"></div>
       <div id="campos"></div>
@@ -209,7 +209,7 @@
   </details>
 </main>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.2 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.3 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
   <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia de reutilización y contacto: pendientes de decisión de Óscar; mientras tanto no des por concedido ningún permiso de reutilización.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>

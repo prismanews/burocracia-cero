@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.2
+# Burocracia Cero — v0.5.3
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (294 comprobaciones en v0.5.2; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (302 comprobaciones en v0.5.3; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -207,3 +207,22 @@ ahora hace lo que dice: «Ver un ejemplo» en la portada abre y lleva a la
 sección del ejemplo antes/después; «Explicar este ejemplo» lo traduce y
 aterriza en el resultado; «Cargar una carta de ejemplo» lo deja en la caja y
 señala el botón de explicar. 294 comprobaciones.
+
+## Cambios v0.5.2 → v0.5.3 (respuesta sugerida automática, 2026-12-30)
+
+Tras probar Óscar el ejemplo («te la explica muy bien, pero luego tienes que
+seleccionar tú todos los tipos de respuestas; a alguna gente le cuesta»): la
+persona ya no elige el tipo de escrito. Al explicar la carta, el resultado
+propone **«Tu respuesta, ya elegida para ti»** cuando las señales encajan con
+una de las seis plantillas (requerimiento/subsanación, denuncia en fase de
+alegaciones, vuelo, fianza, baja de servicio, consumo), con el motivo en
+palabras sencillas, sello «Información pendiente de revisión» y un solo botón
+«Preparar este borrador» que abre el generador con el tipo ya elegido y solo
+los datos claros rellenados (organismo detectado, fecha indicada, plazo que
+menciona la carta, fecha de hoy; nunca nombre, DNI ni expediente). «No es
+esto: ver otros escritos» deja cambiar. Si la carta no encaja con seguridad
+(apremio, embargo, liquidación, resolución ya dictada, citación o sin
+clasificar), no se sugiere ningún escrito al azar: se dice y se orienta a
+guardar la fecha y pedir ayuda presencial. Sugerir no valida la plantilla:
+las seis siguen como borradores bloqueados pendientes de revisión jurídica.
+302 comprobaciones.
