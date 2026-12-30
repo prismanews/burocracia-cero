@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Burocracia Cero — ¿Te ha llegado una carta que no entiendes?</title>
-<meta name="description" content="Pega esa carta oficial que no entiendes y descubre qué te piden, qué plazo menciona y qué puedes hacer. Gratis, sin cuenta y en español claro.">
+<title>Burocracia Cero — ¿Has recibido una carta que no entiendes?</title>
+<meta name="description" content="Te ayudamos a comprender qué significa tu carta, qué te están pidiendo y qué pasos puedes dar. Sin saber de informática.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="Burocracia Cero">
@@ -28,28 +28,22 @@
 <header class="hero">
   <div class="hero-interior">
     <p class="marca">Burocracia Cero</p>
-    <h1>¿Te ha llegado una carta que no entiendes?</h1>
-    <p class="hero-sub">Respira. Vamos por partes. Pégala aquí y te la explicamos en español claro: <strong>qué te piden, qué plazo menciona y qué puedes hacer</strong>.</p>
+    <h1>¿Has recibido una carta que no entiendes?</h1>
+    <p class="hero-sub">Te ayudamos a comprender qué significa, qué te están pidiendo y qué pasos puedes dar.</p>
     <div class="hero-acciones">
-      <button type="button" id="btn-pegar" class="btn-grande">Pegar mi carta</button>
-      <button type="button" id="btn-ejemplo-hero" class="btn-grande claro">Ver un ejemplo</button>
+      <button type="button" id="btn-pegar" class="btn-grande">Vamos a entender tu carta</button>
     </div>
-    <div class="chips" aria-label="Características"><span class="chip">Gratis</span><span class="chip">Sin cuenta</span><span class="chip">Letra grande</span><span class="chip">Se puede escuchar</span></div>
-    <p class="hero-nota"><strong>Sin necesidad de inteligencia artificial:</strong> el núcleo funciona con reglas transparentes. La IA, si la usas, solo explica: nunca inventa derechos ni plazos ni sustituye la fuente oficial.</p><p class="hero-nota">Tu carta se analiza en este móvil u ordenador. No necesitas cuenta. <a href="#privacidad">Cómo cuidamos tu privacidad</a></p>
+    <p class="hero-nota">No necesitas saber de informática.<br>Puedes empezar sin enviar tu documento a una inteligencia artificial.</p>
+    <p class="hero-ejemplo"><button type="button" id="btn-ejemplo-hero" class="enlace-boton claro-enlace">Ver un ejemplo sin usar mi carta</button></p>
   </div>
   <div class="hero-dibujo" aria-hidden="true">
     <svg viewBox="0 0 320 240" aria-hidden="true" focusable="false">
       <rect x="18" y="34" width="128" height="172" rx="10" fill="#fff7e8" transform="rotate(-5 82 120)"/>
-      <g stroke="#b9a888" stroke-width="7" stroke-linecap="round" transform="rotate(-5 82 120)">
-        <line x1="42" y1="76" x2="122" y2="76"/><line x1="42" y1="102" x2="122" y2="102"/>
-        <line x1="42" y1="128" x2="104" y2="128"/><line x1="42" y1="154" x2="116" y2="154"/>
-      </g>
+      <g stroke="#b9a888" stroke-width="7" stroke-linecap="round" transform="rotate(-5 82 120)"><line x1="42" y1="76" x2="122" y2="76"/><line x1="42" y1="102" x2="122" y2="102"/><line x1="42" y1="128" x2="104" y2="128"/><line x1="42" y1="154" x2="116" y2="154"/></g>
       <circle cx="118" cy="56" r="17" fill="#c8432b"/><text x="118" y="63" text-anchor="middle" font-size="19" fill="#fff" font-weight="bold">!</text>
       <path d="M150 118 h34 M172 102 l16 16 -16 16" fill="none" stroke="#ffd97a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M202 58 h96 a14 14 0 0 1 14 14 v84 a14 14 0 0 1-14 14 h-58 l-30 30 v-30 h-8 a14 14 0 0 1-14-14 V72 a14 14 0 0 1 14-14z" fill="#fff"/>
-      <g stroke="#7a2e1d" stroke-width="8" stroke-linecap="round">
-        <line x1="216" y1="92" x2="284" y2="92"/><line x1="216" y1="118" x2="268" y2="118"/><line x1="216" y1="144" x2="280" y2="144"/>
-      </g>
+      <g stroke="#7a2e1d" stroke-width="8" stroke-linecap="round"><line x1="216" y1="92" x2="284" y2="92"/><line x1="216" y1="118" x2="268" y2="118"/><line x1="216" y1="144" x2="280" y2="144"/></g>
     </svg>
     <p>La administración habla.<br><strong>Tú entiendes.</strong></p>
   </div>
@@ -58,30 +52,68 @@
 <div class="barra-accesible" role="toolbar" aria-label="Ayudas de lectura">
   <button type="button" id="btn-letra" aria-pressed="false">A+ Letra más grande</button>
   <button type="button" id="btn-contraste" aria-pressed="false">◐ Contraste alto</button>
-  <button type="button" id="btn-escuchar-pagina">🔊 Escuchar presentación</button>
+  <button type="button" id="btn-escuchar-pagina">🔊 Escuchar en voz alta</button>
   <button type="button" id="btn-compartir">Compartir por WhatsApp</button>
 </div>
 
-<nav aria-label="Módulos">
-  <a href="#traductor">1 · Entiende tu carta</a>
-  <a href="#escritos">2 · Prepara tu respuesta</a>
-  <a href="#ayudas-seccion">3 · Encuentra tus ayudas</a>
-  <a href="#privacidad">Privacidad y límites</a>
-</nav>
 
 <main id="contenido">
+
+
+
+
+
+
+  <section id="traductor" aria-labelledby="titulo-traductor">
+    <h2 id="titulo-traductor">Quiero entender una carta</h2>
+    <p>Vamos paso a paso. Si algo no está claro, te lo diremos: también sabemos decir «no lo sé».</p>
+    <ol class="recorrido" id="recorrido" aria-label="Recorrido guiado">
+      <li data-paso="1" class="actual" aria-current="step"><span>1</span> Pon aquí tu carta</li>
+      <li data-paso="2"><span>2</span> Pulsa para entenderla</li>
+      <li data-paso="3"><span>3</span> Lee la explicación</li>
+    </ol>
+    <div class="tarjeta">
+      <label for="carta">Paso 1 · Pon aquí el texto de tu carta</label>
+      <textarea id="carta" rows="9" aria-describedby="ayuda-carta" placeholder="Ejemplo: «Se le requiere para que aporte la documentación…»"></textarea>
+      <p class="meta" id="ayuda-carta">Puedes copiar un fragmento. No hace falta que pongas toda la carta. No hacen falta contraseñas, códigos ni datos bancarios.</p>
+      <details class="detalle"><summary>¿Cuándo te llegó? Solo si quieres estimar el plazo</summary>
+      <label for="fecha-notificacion">Fecha de notificación</label>
+      <input id="fecha-notificacion" type="date" aria-describedby="ayuda-fecha">
+      <p class="meta" id="ayuda-fecha">Es solo una estimación: no incluye festivos y, si la carta no dice cómo se cuentan los días, te mostraremos las dos posibilidades.</p></details>
+      <p class="paso-2"><strong>Paso 2 ·</strong> Pulsa para entenderla</p><button type="button" id="btn-traducir" class="btn-grande">Explícame esta carta</button>
+      <button type="button" id="btn-ejemplo" class="secundario">Probar con una carta de ejemplo</button>
+      <button type="button" id="btn-borrar" class="secundario">Borrar todo</button>
+      <div id="resultado" aria-live="polite"></div>
+      <details class="detalle" id="funciones-avanzadas"><summary>Opciones avanzadas (opcional)</summary>
+      <p><strong>Principio rector: la IA explica, nunca inventa derechos ni plazos ni sustituye la fuente oficial.</strong> El traductor por reglas es la vía principal y funciona sin IA, sin clave y sin descargar modelos. Lo asistido se marca como borrador y nunca sobrescribe plazos ni importes detectados por reglas.</p>
+      <label for="modo-ia">Modo de explicación</label>
+      <select id="modo-ia">
+        <option value="rules">Sin IA: reglas transparentes (recomendado)</option>
+        <option value="local">IA local en tu navegador (experimental, descarga modelo)</option>
+        <option value="byok">Tu propia clave de Groq (BYOK, avanzado: el texto se envía a Groq)</option>
+      </select>
+      <div id="zona-byok" class="oculto">
+        <label for="clave-byok">Tu clave API de Groq (solo vive en esta pestaña; no se guarda)</label>
+        <input id="clave-byok" type="password" autocomplete="off" placeholder="Pega tu clave solo si sabes lo que haces">
+        <p class="meta">Con BYOK el texto de la carta <strong>sí sale de tu dispositivo</strong> hacia Groq (api.groq.com), el proveedor configurado. Una clave de otro proveedor no servirá. No pegues datos sensibles. Burocracia Cero no recibe ni guarda tu clave.</p>
+      </div>
+      <button type="button" id="btn-ia" class="secundario">Explicar con el modo elegido</button>
+      <div id="salida-ia" aria-live="polite"></div>
+      </details>
+    </div>
+  </section>
+
   <section class="tres-caminos" aria-labelledby="titulo-caminos">
-    <h2 id="titulo-caminos">Tres caminos, sin perderte</h2>
-    <p>Elige por dónde empiezas. Puedes cambiar de camino cuando quieras: nadie te encierra en un formulario.</p>
-    <div class="caminos">
-      <a class="camino destacado" href="#traductor"><span class="camino-num">1</span><strong>Me ha llegado una carta</strong><span>Pégala y descubre qué te piden y qué plazo menciona y qué conviene comprobar.</span><em>Empieza por aquí →</em></a>
-      <a class="camino" href="#escritos"><span class="camino-num">2</span><strong>Quiero responder o reclamar</strong><span>Prepara un borrador de escrito paso a paso, sin jerga.</span><em>Preparar mi respuesta →</em></a>
-      <a class="camino" href="#ayudas-seccion"><span class="camino-num">3</span><strong>Necesito una ayuda</strong><span>Busca ayudas verificadas con fuente oficial y fecha.</span><em>Buscar ayudas →</em></a>
+    <h2 id="titulo-caminos">¿Necesitas otra cosa?</h2>
+    <p>Cuando ya sepas qué dice tu carta, puedes seguir por aquí, sin prisa.</p>
+    <div class="caminos dos">
+      <a class="camino" href="#escritos"><strong>Quiero preparar una respuesta</strong><span>Prepara un borrador paso a paso, en palabras sencillas.</span><span class="sello">Información pendiente de revisión</span><em>Preparar mi respuesta →</em></a>
+      <a class="camino" href="#ayudas-seccion"><strong>Quiero saber qué ayuda puedo solicitar</strong><span>Consulta ayudas con su fuente oficial y su fecha de comprobación.</span><span class="sello">Información revisada · Consulta la fuente oficial</span><em>Ver las ayudas →</em></a>
     </div>
   </section>
 
   <section class="antes-despues" aria-labelledby="titulo-ejemplo">
-    <h2 id="titulo-ejemplo">Así de claro</h2>
+    <h2 id="titulo-ejemplo">Un ejemplo, en palabras sencillas</h2>
     <div class="comparativa">
       <article class="mini-carta burocraces">
         <h3>Lo que dice la carta</h3>
@@ -104,48 +136,9 @@
     <p>Es una orientación por reglas, no una lectura jurídica completa: no decidas pagos ni recursos solo por este resultado. El traductor, el generador y el catálogo procesan tus textos en tu navegador y en el modo por reglas no salen de tu dispositivo. Solo salen si activas expresamente BYOK (se envían a Groq, el proveedor de tu clave) o confirmas la IA local, que descarga código y un modelo de terceros. Cargar la página sí conecta con el servidor que la aloja. <a href="#privacidad">Detalle completo, sin letra pequeña</a>.</p>
   </details>
 
-  <section id="traductor" aria-labelledby="titulo-traductor">
-    <h2 id="titulo-traductor">1 · Entiende tu carta</h2>
-    <p>Pega el texto de la notificación. Te diremos qué parece decir, qué plazos menciona y qué conviene comprobar.</p>
-    <ol class="recorrido" id="recorrido" aria-label="Recorrido guiado">
-      <li data-paso="1" class="actual" aria-current="step"><span>1</span> Pega tu carta</li>
-      <li data-paso="2"><span>2</span> Entiéndela en claro</li>
-      <li data-paso="3"><span>3</span> Decide tu siguiente paso</li>
-    </ol>
-    <div class="tarjeta">
-      <label for="carta">Texto de la carta</label>
-      <textarea id="carta" rows="9" aria-describedby="ayuda-carta" placeholder="Pega aquí el texto…"></textarea>
-      <p class="meta" id="ayuda-carta">No pegues contraseñas ni códigos que te hayan enviado por SMS: nadie legítimo te los pide. Tampoco hacen falta datos bancarios completos para traducir una carta.</p>
-      <details class="detalle"><summary>¿Cuándo te llegó? (opcional, para estimar plazos)</summary>
-      <label for="fecha-notificacion">Fecha de notificación</label>
-      <input id="fecha-notificacion" type="date" aria-describedby="ayuda-fecha">
-      <p class="meta" id="ayuda-fecha">El cálculo es orientativo: días hábiles sin festivos, y si el texto no dice la modalidad se muestran ambas interpretaciones.</p></details>
-      <button type="button" id="btn-traducir" class="btn-grande">Traducir a español claro</button>
-      <button type="button" id="btn-ejemplo" class="secundario">Ver un ejemplo</button>
-      <button type="button" id="btn-borrar" class="secundario">Borrar todo</button>
-      <div id="resultado" aria-live="polite"></div>
-      <details class="detalle" id="funciones-avanzadas"><summary>Funciones avanzadas: explicación asistida por IA (opcional)</summary>
-      <p><strong>Principio rector: la IA explica, nunca inventa derechos ni plazos ni sustituye la fuente oficial.</strong> El traductor por reglas es la vía principal y funciona sin IA, sin clave y sin descargar modelos. Lo asistido se marca como borrador y nunca sobrescribe plazos ni importes detectados por reglas.</p>
-      <label for="modo-ia">Modo de explicación</label>
-      <select id="modo-ia">
-        <option value="rules">Sin IA: reglas transparentes (recomendado)</option>
-        <option value="local">IA local en tu navegador (experimental, descarga modelo)</option>
-        <option value="byok">Tu propia clave de Groq (BYOK, avanzado: el texto se envía a Groq)</option>
-      </select>
-      <div id="zona-byok" class="oculto">
-        <label for="clave-byok">Tu clave API de Groq (solo vive en esta pestaña; no se guarda)</label>
-        <input id="clave-byok" type="password" autocomplete="off" placeholder="Pega tu clave solo si sabes lo que haces">
-        <p class="meta">Con BYOK el texto de la carta <strong>sí sale de tu dispositivo</strong> hacia Groq (api.groq.com), el proveedor configurado. Una clave de otro proveedor no servirá. No pegues datos sensibles. Burocracia Cero no recibe ni guarda tu clave.</p>
-      </div>
-      <button type="button" id="btn-ia" class="secundario">Explicar con el modo elegido</button>
-      <div id="salida-ia" aria-live="polite"></div>
-      </details>
-    </div>
-  </section>
-
   <section id="escritos" aria-labelledby="titulo-escritos">
-    <h2 id="titulo-escritos">2 · Prepara tu respuesta</h2>
-    <p>Plantillas revisables, cada una con su versión, fecha de revisión y estado. Son <strong>borradores para revisar</strong>, pendientes de revisión jurídica profesional: no documentos listos para presentar. Rellena, revisa plazo y destinatario, y guarda siempre el justificante.</p>
+    <h2 id="titulo-escritos">Quiero preparar una respuesta</h2>
+    <p>Aquí preparas un <strong>borrador</strong>, no un documento listo para presentar. <span class="sello">Información pendiente de revisión</span> Revísalo entero, comprueba plazo y destinatario, y guarda siempre el justificante.</p>
     <div class="tarjeta noprint">
       <label for="plantilla">Tipo de escrito</label>
       <select id="plantilla"></select>
@@ -167,8 +160,8 @@
   </section>
 
   <section id="ayudas-seccion" aria-labelledby="titulo-ayudas">
-    <h2 id="titulo-ayudas">3 · Encuentra tus ayudas</h2>
-    <p>Catálogo piloto: solo tres ayudas por ahora (una local de Fuenlabrada), cada una con fuente oficial, fecha de comprobación y próxima revisión visibles. Si una ayuda depende de convocatoria y no consta abierta, no aparece: preferimos un catálogo corto y cierto que uno largo y caducado. Que una ayuda aparezca no garantiza tener derecho a ella.</p>
+    <h2 id="titulo-ayudas">Quiero saber qué ayuda puedo solicitar</h2>
+    <p>Por ahora hay tres ayudas (una de Fuenlabrada). <span class="sello">Información revisada · Consulta la fuente oficial</span> Que una ayuda aparezca aquí no garantiza tener derecho a ella: hay que comprobar tu caso en la fuente oficial.</p>
     <div class="tarjeta">
       <label for="q-situacion">¿Qué te pasa?</label>
       <select id="q-situacion">
@@ -216,7 +209,7 @@
   </section>
 </main>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.4.4 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.5.0 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
   <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Licencia de reutilización y contacto: pendientes de decisión de Óscar; mientras tanto no des por concedido ningún permiso de reutilización.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>

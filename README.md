@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.4.4
+# Burocracia Cero — v0.5.0
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (281 comprobaciones en v0.4.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (286 comprobaciones en v0.5.0; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -70,7 +70,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 
 ## Cambios v0.3.0 → v0.4.0 (consolidación y confianza)
 
-**Principio rector: la IA explica, nunca inventa derechos ni plazos ni sustituye la fuente oficial.** El núcleo determinista (reglas, plazos, plantillas) es el motor principal; la IA es opcional, relegada a «Funciones avanzadas», y su salida se marca como borrador asistido sin sobrescribir plazos ni importes.
+**Principio rector: la IA explica, nunca inventa derechos ni plazos ni sustituye la fuente oficial.** El núcleo determinista (reglas, plazos, plantillas) es el motor principal; la IA es opcional, relegada a «Opciones avanzadas (opcional)», y su salida se marca como borrador asistido sin sobrescribir plazos ni importes.
 
 1. **Esquema y validador** (`datos/esquema.js`, sin dependencias): ayudas con `organismo`, `ambito`, `vigenciaDesde/Hasta`, `estado` (`vigente`/`pendiente_revision`/`caducada`), `requisitos` y `advertencia`; plantillas con `ambito`, `revisor`, `exclusiones` e `historial`. Caducidad editorial: ayuda caducada, pendiente, con vigencia vencida o sin reverificar a tiempo no se muestra como vigente. Sin fecha fija en el validador: se evalúa contra el día de uso.
 2. **Proveedor desacoplado** (`assets/provider.js`): interfaz única `rules` (principal, sin red) / `byok` (clave solo en la pestaña, no se guarda; el texto sí sale hacia el proveedor del usuario, avisado) / `local` (WebLLM bajo demanda tras confirmación). Prompt con el principio rector: no afirmar derechos, no calcular fechas, «no consta en el texto» si no consta.
@@ -186,3 +186,7 @@ validador editorial sigue saliendo con código 1 y 6 errores.
 5. **Pruebas**: 241 comprobaciones (`node pruebas/pruebas.js`).
 
 Sitio publicado con GitHub Pages desde la rama `main`: https://prismanews.github.io/burocracia-cero/
+
+## Cambios v0.4.4 → v0.5.0 (portada humana, 2026-12-30)
+
+Calma fuera, trazabilidad dentro. La carta manda, no el menú: primera pantalla con un solo botón («Vamos a entender tu carta»), «No necesitas saber de informática» y ejemplo como enlace discreto. Recorrido en tres pasos (pon aquí tu carta → «Explícame esta carta» → explicación en bloques: en pocas palabras / qué te están pidiendo / ¿hay un plazo? / qué puedes hacer ahora / qué conviene comprobar / dónde comprobarlo). Plazo solo en tres estados honestos («La carta indica este plazo», «No hemos encontrado un plazo claro», «Conviene comprobarlo cuanto antes»); el recordatorio .ics es una ayuda, no certifica el cómputo. Caminos secundarios después del recorrido, con sellos en llano («Información revisada», «Información pendiente de revisión», «Consulta la fuente oficial»); lo técnico (BYOK, IA local) tras «Opciones avanzadas (opcional)» y la trazabilidad tras «Ver de dónde sale esta información». Sin cambios en reglas, datos de ayudas ni en el bloqueo jurídico de las seis plantillas. Ver `PLAN-V0.5-PORTADA-HUMANA.md`.

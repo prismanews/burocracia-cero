@@ -1,4 +1,4 @@
-/* Modelo de vista de ayudas — Burocracia Cero v0.4.4 (esquema-v043).
+/* Modelo de vista de ayudas — Burocracia Cero v0.5.0 (esquema-v043).
    Capas, sin duplicar responsabilidades:
    - Modelo: datos/datos.js (fichas, fuente única).
    - Contrato: datos/esquema.js (validación estructural/editorial y
@@ -40,12 +40,13 @@ function vistaAyuda(a) {
     fuenteNombre: a.fuenteNombre,
     fuenteUrl: a.fuenteUrl,
     vigenciaEtiqueta: vigenciaHasta
-      ? "Vigencia legal hasta " + vigenciaHasta
-      : "Vigencia legal: sin fecha de fin constatada en la ficha",
+      ? "La fuente oficial indica vigencia hasta el " + vigenciaHasta
+      : "La fuente oficial no indica una fecha de fin en esta ficha",
     controlEditorialEtiqueta: (verificada && proxima)
-      ? "Control editorial (no es caducidad legal): verificado el " +
-        verificada + ", próxima revisión " + proxima
-      : "Control editorial (no es caducidad legal): sin fecha válida en la ficha",
+      ? "Información revisada: comprobado el " + verificada +
+        " en la web oficial. Volveremos a comprobarlo antes del " + proxima +
+        " (esa fecha es nuestro control, no la caducidad de la ayuda)"
+      : "Información pendiente de revisión: sin fecha válida de comprobación",
     responsableRevision: a.responsableRevision,
     requisitosEtiqueta: a.tipo === "orientacion"
       ? "Qué puedes pedir o comprobar" : "Requisitos a comprobar en la fuente",
@@ -90,9 +91,9 @@ function construirModeloVistaFicha(ficha, fechas){
       mostrarEnCatalogoActivo:aprobado,
       mostrarEnEntornoEditorial:!aprobado,
       alertaEditorialInterna:estados.estructuraValida===true&&diag.requiereRevisionEditorial===true,
-      textoCaducidadLegal:resumen?resumen.vigenciaEtiqueta:"Vigencia legal sin fecha de cierre documentada",
-      textoControlEditorial:proxima?"Control editorial previsto: "+proxima
-        :"Control editorial pendiente de fecha válida",
+      textoCaducidadLegal:resumen?resumen.vigenciaEtiqueta:"La fuente oficial no indica una fecha de fin en esta ficha",
+      textoControlEditorial:proxima?"Volveremos a comprobarlo antes del "+proxima
+        :"Información pendiente de revisión",
       avisos:Array.isArray(evaluacion.avisos)?evaluacion.avisos.slice():[],
       errores:Array.isArray(evaluacion.errores)?evaluacion.errores.slice():[]
     }

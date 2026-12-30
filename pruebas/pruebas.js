@@ -1,5 +1,5 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.4.4 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.0 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.4.4", "datos v0.4.4");
+ok(D.version === "0.5.0", "datos v0.5.0");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -93,14 +93,14 @@ ok(!compartir.includes("342") && !compartir.includes("apremio") && !compartir.in
   "compartir nunca incluye carta, importe ni organismo");
 ok(enlaceWhatsApp("https://ejemplo.org/").startsWith("https://wa.me/?text="), "enlace WhatsApp");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-ok(html.includes("¿Te ha llegado una carta que no entiendes?"), "portada con acción inmediata");
+ok(html.includes("¿Has recibido una carta que no entiendes?") && html.includes("Vamos a entender tu carta") && html.includes("No necesitas saber de informática"), "v0.5: portada humana, un botón principal");
 ok(html.includes('property="og:image" content="https://prismanews.github.io/burocracia-cero/og.png"'), "Open Graph con imagen absoluta de GitHub Pages");
-ok(html.includes("Tres caminos") && html.includes("Nuestros principios"), "tres caminos y principios");
+ok(html.includes("Quiero preparar una respuesta") && html.includes("Quiero saber qué ayuda puedo solicitar") && html.includes("Nuestros principios"), "v0.5: caminos en lenguaje de persona");
 ok(html.includes('id="btn-contraste"') && html.includes('id="btn-letra"'), "letra grande y contraste alto");
 ok(html.includes('id="recorrido"'), "recorrido guiado 1-2-3");
 ok(fs.existsSync(path.join(__dirname, "..", "og.png")), "og.png existe");
 const app = fs.readFileSync(path.join(__dirname, "..", "assets", "app.js"), "utf8");
-ok(app.includes("¿Y ahora qué?") && app.includes("Tu carta, en claro"), "tarjeta resultado y ¿Y ahora qué?");
+ok(app.includes("Qué puedes hacer ahora") && app.includes("Tu carta, en palabras sencillas"), "v0.5: resultado en bloques humanos");
 ok(app.includes("speechSynthesis"), "escuchar explicación");
 
 /* --- v0.4.0 esquema/validador sin fecha fija, provider, principio rector --- */
@@ -277,7 +277,7 @@ ok(esquema.condicionPublicacionAyuda({...ficha, resultadoRevision:"modificada"},
 ok(D.ayudas.every(a => a.vigenciaHasta === null && a.proximaRevision === "2027-01-26"),
   "vigencia legal no inventada; control editorial fechado");
 const vistaSrc = fs.readFileSync(path.join(__dirname, "..", "assets", "vista.js"), "utf8");
-ok(vistaSrc.includes("Control editorial (no es caducidad legal)") && fs.readFileSync(path.join(__dirname,"..","assets","render.js"),"utf8").includes("Dónde se pide o se entra"),
+ok(vistaSrc.includes("Información revisada: comprobado el") && fs.readFileSync(path.join(__dirname,"..","assets","render.js"),"utf8").includes("Dónde se pide o se entra"),
   "interfaz distingue vigencia legal de control editorial y muestra canal");
 
 /* --- esquema-v043 integrado: 5 estados, PENDIENTE_REVISION,
@@ -365,16 +365,16 @@ ok(JSON.stringify(congelada) === snapCongelada, "vista: no muta la ficha (congel
 vFicha.requisitosTextos.push("inventado"); vFicha.titulo = "inventado";
 ok(JSON.stringify(congelada) === snapCongelada && ficha.titulo !== "inventado",
   "vista: mutar la vista no toca el modelo");
-ok(vFicha.vigenciaEtiqueta.includes("sin fecha de fin constatada") &&
+ok(vFicha.vigenciaEtiqueta.includes("no indica una fecha de fin") &&
    vFicha.controlEditorialEtiqueta.includes("2026-12-30") &&
    vFicha.controlEditorialEtiqueta.includes("2027-01-26"),
   "vista: vigencia legal null y control editorial fechado, separados");
 ok(vista.vistaAyuda({...ficha, vigenciaHasta: "2027-12-31"}).vigenciaEtiqueta ===
-   "Vigencia legal hasta 2027-12-31", "vista: fecha legal válida se pinta");
+   "La fuente oficial indica vigencia hasta el 2027-12-31", "vista: fecha legal válida se pinta");
 ok(vista.vistaAyuda({...ficha, vigenciaHasta: "2027-02-31"}).vigenciaEtiqueta
-     .includes("sin fecha de fin constatada"), "vista: fecha imposible no se pinta como constatada");
+     .includes("no indica una fecha de fin"), "vista: fecha imposible no se pinta como constatada");
 ok(vista.vistaAyuda({...ficha, fechaVerificacion: "ayer", proximaRevision: null})
-     .controlEditorialEtiqueta.includes("sin fecha válida"),
+     .controlEditorialEtiqueta.includes("Información pendiente de revisión"),
   "vista: control editorial sin fechas válidas no inventa fechas");
 ok(vista.vistaAyuda({...ficha, canalTramite: null}).canalTramite.includes("No consta"),
   "vista: canal null con etiqueta honesta");
@@ -576,7 +576,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   let modoMalo = false;
   try { provider.crearProveedor("magia"); } catch(e) { modoMalo = true; }
   ok(modoMalo, "modo de proveedor no válido rechazado");
-  ok(html.includes("Funciones avanzadas") && html.includes("Sin necesidad de inteligencia artificial"), "IA relegada a avanzadas, núcleo sin IA");
+  ok(html.includes("Opciones avanzadas (opcional)") && html.includes("sin enviar tu documento a una inteligencia artificial"), "v0.5: IA tras puerta discreta, núcleo sin IA");
   ok(html.includes("datos/esquema.js") && html.includes("assets/provider.js"), "esquema y provider cargados");
   const fs2 = require("fs"), path2 = require("path");
   ok(fs2.existsSync(path2.join(__dirname, "..", "CONTRIBUTING.md")), "checklist PR presente");
@@ -593,10 +593,30 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes("github.com/prismanews/burocracia-cero"),
      "pre-beta: repo enlazado, licencia/contacto sin inventar");
   ok(html.includes("<noscript>") && html.includes('data-caso="bono-social"') &&
-     html.includes("Escuchar presentación"),
+     html.includes("Escuchar en voz alta"),
      "pre-beta: noscript, casos accionables, escuchar presentación");
   ok(appJs.includes("Elige un escrito") && appJs.includes("clave-byok\").value=\"\"") &&
      appJs.includes('e.key==="Enter"'),
      "pre-beta: selector sin preselección, borrar todo, Enter en buscador");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.4.4)");
+  /* v0.5 humana: orden, plazo honesto, sellos, acciones */
+  ok(html.indexOf('id="traductor"') < html.indexOf('id="escritos"') &&
+     html.indexOf('id="traductor"') < html.indexOf("¿Necesitas otra cosa?"),
+     "v0.5: la carta manda, caminos secundarios después");
+  ok(html.indexOf("BYOK") > html.indexOf('id="btn-traducir"') &&
+     !html.slice(0, html.indexOf('id="traductor"')).includes("BYOK"),
+     "v0.5: nada técnico antes del recorrido");
+  ok(html.includes("Explícame esta carta") && html.includes("Probar con una carta de ejemplo") &&
+     html.includes("Información pendiente de revisión") && html.includes("Consulta la fuente oficial"),
+     "v0.5: verbos humanos y sellos precisos");
+  const appJs2 = fs.readFileSync(path.join(__dirname,"..","assets","app.js"),"utf8");
+  ok(appJs2.includes("La carta indica este plazo") &&
+     appJs2.includes("No hemos encontrado un plazo claro") &&
+     appJs2.includes("Conviene comprobarlo cuanto antes") &&
+     !appJs2.includes("no corre prisa"),
+     "v0.5: plazo sin falsa calma");
+  ok(appJs2.includes("Copiar resumen") && appJs2.includes("Guardar recordatorio") &&
+     appJs2.includes("Ver de dónde sale esta información") &&
+     appJs2.includes("no certifica el plazo"),
+     "v0.5: acciones humanas y trazabilidad detrás");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.0)");
 })();

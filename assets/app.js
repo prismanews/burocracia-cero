@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.4.4 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.0 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -337,7 +337,7 @@ $("btn-pegar").addEventListener("click",async()=>{
     const t=await navigator.clipboard.readText();
     if(t&&t.trim().length>=30&&!$("carta").value.trim()){
       $("carta").value=t;
-      estado($("resultado"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Traducir a español claro».","ok");
+      estado($("resultado"),"Texto pegado desde tu portapapeles. Revisa que es tu carta y pulsa «Explícame esta carta».","ok");
     }
   }catch(e){/* sin permiso de portapapeles: pegar a mano, sin drama */}
 });
@@ -379,7 +379,7 @@ $("btn-traducir").addEventListener("click",()=>{
     if(diasEntre(new Date(),f)>0){estado($("resultado"),"La fecha de notificación está en el futuro: revisa el día indicado o déjala en blanco.","error");$("fecha-notificacion").focus();return;}
   }
   const r=analizar(texto,fecha);
-  const iconos={rojo:"🔴 Parece urgente",ambar:"🟠 Parece que hay que hacer algo",verde:"🟢 Parece favorable o informativo",gris:"⚪ No está claro"};
+  const iconos={rojo:"🔴 Conviene comprobarlo cuanto antes",ambar:"🟠 Hay algo que comprobar",verde:"🟢 Parece favorable o informativo",gris:"⚪ No lo sabemos todavía"};
   const plazoHtml=r.plazos.length?r.plazos.map(p=>{
     let limite="";
     if(p.limite) limite="<br>Contando desde tu fecha de notificación, la fecha límite <strong>orientativa</strong> sería el <strong>"+esc(formatoFecha(p.limite))+"</strong>.";
@@ -387,32 +387,39 @@ $("btn-traducir").addEventListener("click",()=>{
     return "<li><strong>"+p.cantidad+" "+esc(p.etiquetaModalidad)+"</strong>"+limite+
       (p.fragmento?'<br><span class="meta">En el texto: «'+esc(p.fragmento)+'»</span>':"")+"</li>";
   }).join(""):"";
-  ultimoResultado=r; marcarPaso(3); $("btn-escuchar-pagina").textContent="🔊 Escuchar explicación";
+  ultimoResultado=r; marcarPaso(3); $("btn-escuchar-pagina").textContent="🔊 Escuchar en voz alta";
+  const plazoTexto=r.plazos.length
+    ? "La carta indica este plazo: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"."
+    : "No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes en la carta original.";
   const fechaImportante=r.fechaLimite
-    ? formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (hace "+Math.abs(r.diasRestantes)+" días según el cálculo orientativo)":r.diasRestantes===0?" (hoy, según el cálculo orientativo)":" (quedan "+r.diasRestantes+" días, cálculo orientativo)"):"")
-    : (r.plazos.length?"La carta menciona plazo ("+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"), pero sin la fecha en que te llegó no se puede estimar el día límite.":"No se ha detectado una fecha límite escrita. Búscala en la carta: suele decir «en el plazo de…».");
-  textoParaEscuchar="Qué es: "+r.tipo+". "+r.explicacion+" Qué tienes que hacer: "+r.siguientePaso+" Fecha importante: "+fechaImportante+" Qué pasa si no haces nada: "+r.siNo+" Recuerda: es una orientación, no asesoramiento jurídico. No decidas pagos ni recursos solo por esta explicación.";
+    ? plazoTexto+" Contando desde la fecha que has indicado, el recordatorio orientativo sería el "+formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (ya habría pasado según esta estimación)":r.diasRestantes===0?" (hoy, según esta estimación)":" (quedan "+r.diasRestantes+" días según esta estimación)"):"")+". Ojo: los días hábiles, los festivos y la fecha de notificación no están confirmados; el recordatorio ayuda a no olvidarlo, no certifica el plazo."
+    : plazoTexto+(r.plazos.length?" Sin la fecha en que te llegó no podemos estimar el día límite.":"");
+  textoParaEscuchar="En pocas palabras: "+r.tipo+". "+r.explicacion+" Qué te están pidiendo: "+r.siguientePaso+" Plazo: "+fechaImportante+" Qué conviene comprobar: "+r.siNo+" Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación.";
   $("resultado").innerHTML=`
    <div class="semaforo ${r.nivel}"><strong>${iconos[r.nivel]}</strong>${r.motivo?"<br>"+esc(r.motivo):""}
-   <br><span class="meta">Semáforo orientativo por reglas: puede equivocarse con documentos complejos.</span></div>
+   <br><span class="meta">Es una primera orientación. Si no estamos seguros, lo decimos.</span></div>
    <div class="resultado-simple">
-    <h3 tabindex="-1" id="resultado-titulo">Tu carta, en claro</h3>
+    <h3 tabindex="-1" id="resultado-titulo">Paso 3 · Tu carta, en palabras sencillas</h3>
     <dl>
-     <div><dt>Qué es</dt><dd><strong>${esc(r.tipo)}</strong>${r.condicional?" (mención condicional: puede no ser efectiva todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}</dd></div>
-     <div><dt>Qué tienes que hacer</dt><dd>${esc(r.siguientePaso)}</dd></div>
-     <div><dt>Fecha importante</dt><dd>${esc(fechaImportante)}${r.fechaLimite?" Confirma siempre el cómputo en la notificación.":""}</dd></div>
-     <div><dt>Qué pasa si no haces nada</dt><dd>${esc(r.siNo)}</dd></div>
+     <div><dt>En pocas palabras</dt><dd><strong>${esc(r.tipo)}</strong>${r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}</dd></div>
+     <div><dt>Qué te están pidiendo</dt><dd>${esc(r.siguientePaso)}</dd></div>
+     <div><dt>¿Hay un plazo?</dt><dd>${esc(fechaImportante)}</dd></div>
+     <div><dt>Qué puedes hacer ahora</dt><dd>Confirma el plazo en la carta original, reúne los papeles que te piden y, si vas a responder, guarda el justificante con fecha y hora. Abajo tienes una lista para ir marcando.</dd></div>
+     <div><dt>Qué conviene comprobar</dt><dd>${esc(r.siNo)}</dd></div>
+     <div><dt>Dónde comprobarlo</dt><dd>En tu carta original y en la web o la oficina de ${esc(r.organismo)}. Esto es una orientación, no asesoría legal.</dd></div>
     </dl>
     <div class="resultado-acciones noprint">
-     <button type="button" id="btn-escuchar-resultado">🔊 Escuchar explicación</button>
-     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Añadir fecha al calendario</button>':""}
-     <a class="boton" href="#escritos">Preparar mi respuesta ↓</a>
+     <button type="button" id="btn-copiar-resumen">Copiar resumen</button>
+     <button type="button" id="btn-escuchar-resultado" class="secundario">🔊 Escuchar en voz alta</button>
+     ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario">📅 Guardar recordatorio</button>':""}
+     <a class="boton secundario-boton" href="#escritos">Quiero preparar una respuesta</a>
+     <button type="button" id="btn-borrar-resultado" class="secundario">Borrar todo</button>
      <button type="button" id="btn-compartir-resultado" class="whatsapp">¿Alguien con una carta parecida? Compartir por WhatsApp</button>
     </div>
     <p class="meta">Al compartir solo va un texto genérico sobre Burocracia Cero: nunca tu carta ni este resultado.</p>
    </div>
    <div class="ahora-que">
-    <h4>¿Y ahora qué?</h4>
+    <h4>Qué puedes hacer ahora, paso a paso</h4>
     <p>Marca lo que vayas haciendo. Solo vive en esta pestaña: no se guarda ni se envía.</p>
     <label><input type="checkbox"> He confirmado el plazo y la fecha en la carta original</label>
     <label><input type="checkbox"> He reunido los documentos que me piden (o las pruebas, si reclamo)</label>
@@ -420,7 +427,7 @@ $("btn-traducir").addEventListener("click",()=>{
     <label><input type="checkbox"> Al presentarla, guardaré el justificante con fecha y hora</label>
    </div>
    <details class="detalle">
-    <summary>Ver explicación completa y por qué no es segura al 100 %</summary>
+    <summary>Ver de dónde sale esta información</summary>
     ${r.organismos.length>1?`<p><strong>También se menciona:</strong> ${esc(r.organismos.slice(1).join(", "))}</p>`:""}
     ${r.tiposDetectados.length?`<p class="meta"><strong>Señales detectadas:</strong> ${r.tiposDetectados.map(s=>esc(s.etiqueta)+" («"+esc(s.patron)+"»"+(s.condicional?", condicional":"")+")").join(" · ")}</p>`:""}
     <h4>Plazos que menciona la carta</h4>
@@ -430,6 +437,11 @@ $("btn-traducir").addEventListener("click",()=>{
    </details>
    ${r.glosario.length?`<details class="detalle"><summary>Palabras difíciles de tu carta</summary><ul>${r.glosario.map(([k,v])=>`<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul></details>`:""}`;
   $("btn-escuchar-resultado").addEventListener("click",e=>hablar(textoParaEscuchar,e.currentTarget));
+  $("btn-copiar-resumen").addEventListener("click",async e=>{
+    try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}
+    catch(err){estado($("resultado"),"No se pudo copiar automáticamente. Puedes seleccionar la explicación y copiarla a mano.","error");}
+  });
+  $("btn-borrar-resultado").addEventListener("click",()=>$("btn-borrar").click());
   $("btn-compartir-resultado").addEventListener("click",compartirWhatsApp);
   const btnIcs=$("btn-ics");
   if(btnIcs) btnIcs.addEventListener("click",()=>{
@@ -449,7 +461,7 @@ $("btn-borrar").addEventListener("click",()=>{
   $("documento").textContent="";$("zona-documento").classList.add("oculto");estado($("estado-escrito"),"","");
   $("busca-ayuda").value="";marcarPaso(1);
   $("resultado").innerHTML="";$("salida-ia").innerHTML="";ultimoResultado=null;textoParaEscuchar="";
-  $("btn-escuchar-pagina").textContent="🔊 Escuchar presentación";
+  $("btn-escuchar-pagina").textContent="🔊 Escuchar en voz alta";
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   estado($("resultado"),"Todo borrado de esta pestaña: carta, clave, formularios y borrador.","ok");$("carta").focus();
 });
@@ -457,7 +469,7 @@ function cargarEjemplo(traducir){
   $("carta").value="AGENCIA TRIBUTARIA. Providencia de apremio. Transcurrido el plazo de ingreso en periodo voluntario sin haberse efectuado el pago de la deuda de 342,18 euros, se dicta providencia de apremio, requiriéndole para que en el plazo de 10 días hábiles efectúe el pago, advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes. Contra esta providencia podrá interponer recurso de reposición en el plazo de un mes.";
   document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
   if(traducir){$("btn-traducir").click();}
-  else{estado($("resultado"),"Ejemplo cargado. Pulsa «Traducir a español claro» para ver cómo se detectan dos plazos distintos y el embargo condicional.","ok");}
+  else{estado($("resultado"),"Ejemplo cargado. Pulsa «Explícame esta carta» para ver la explicación paso a paso.","ok");}
 }
 $("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
 $("btn-ejemplo-hero").addEventListener("click",()=>cargarEjemplo(true));
@@ -505,12 +517,12 @@ function pintarCampos(){
     "<p><strong>Cuándo:</strong> "+esc(p.cuando)+"</p>"+
     '<p class="aviso"><strong>Aviso de esta plantilla:</strong> '+esc(p.aviso)+"</p>"+
     '<p class="meta">Plantilla v'+esc(p.version||D.version)+" · Revisada el "+esc(p.fechaRevision||D.fechaRevision)+
-    " · Estado: "+esc(p.estadoRevision||"pendiente de revisión")+
+    " · Información pendiente de revisión (borrador, sin revisión jurídica profesional)"+
     (p.normativa?"<br>Referencia orientativa: "+esc(p.normativa):"")+
     (p.fuenteUrl&&/^https:\/\/[^\s]+$/.test(p.fuenteUrl)
       ?'<br>Fuente oficial comprobada el '+esc(p.fechaComprobacionFuente||"")+': <a href="'+esc(p.fuenteUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(p.fuenteNombre||p.fuenteUrl)+"</a> (alcance: "+esc(p.alcanceFuente||"")+")"
       :"<br>Fuente oficial: pendiente de comprobar")+
-    "<br>Ámbito: "+esc(p.ambito||"")+" · Revisor: "+esc(p.revisor||"")+
+    "<br>Ámbito: "+esc(p.ambito||"")+
     (p.subcasos?"<br><strong>Subcasos:</strong> "+p.subcasos.map(esc).join(" · "):"")+
     (p.exclusiones?"<br><strong>No lo uses si:</strong> "+p.exclusiones.map(esc).join(" "):"")+
     (p.viasPosteriores?"<br><strong>Después:</strong> "+p.viasPosteriores.map(esc).join(" "):"")+
@@ -587,14 +599,14 @@ pintarAyudas(verificadas);
 function buscarAyudas(){
   const q=normaliza($("busca-ayuda").value.trim());
   const lista=verificadas.filter(a=>!q||normaliza([a.id,a.titulo,a.descripcion,a.categoria,a.organismo,a.canalTramite,(a.claves||[]).join(" "),(a.requisitos||[]).map(r=>typeof r==="string"?r:(r&&r.texto)||"").join(" ")].join(" ")).includes(q));
-  pintarAyudas(lista,q?lista.length+" ayuda(s) vigente(s) verificada(s) para «"+$("busca-ayuda").value.trim()+"».":"Mostrando todas las ayudas verificadas.");
+  pintarAyudas(lista,q?lista.length+" ayuda(s) con información revisada para «"+$("busca-ayuda").value.trim()+"».":"Mostrando todas las ayudas con información revisada.");
 }
 $("btn-buscar-ayuda").addEventListener("click",buscarAyudas);
 $("busca-ayuda").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();buscarAyudas();}});
 $("btn-cuestionario").addEventListener("click",()=>{
   const situacion=$("q-situacion").value;
   const lista=verificadas.filter(a=>a.claves.some(k=>situacion.includes(k))||situacion==="todo");
-  pintarAyudas(lista,lista.length+" ayuda(s) vigente(s) verificada(s) según tu situación. Comprueba requisitos en la fuente oficial: aparecer aquí no garantiza tener derecho.");
+  pintarAyudas(lista,lista.length+" ayuda(s) con información revisada según tu situación. Comprueba requisitos en la fuente oficial: aparecer aquí no garantiza tener derecho.");
   $("ayudas").scrollIntoView({behavior:"smooth"});
 });
 /* Casos frecuentes: cada uno lleva a su módulo, no son adorno. */

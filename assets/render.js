@@ -1,4 +1,4 @@
-/* Renderizado DOM de ayudas — Burocracia Cero v0.4.4.
+/* Renderizado DOM de ayudas — Burocracia Cero v0.5.0.
    Frontera de capas: recibe modelos ya calculados por vista.js
    ({fichaResumen, vista}) y solo pinta. No decide publicación: lee
    vista.mostrarEnCatalogoActivo / mostrarEnEntornoEditorial, nunca
@@ -69,7 +69,7 @@ function renderizarCatalogoPublico(modelos, contenedor) {
       "Organismo: " + (f.organismo || "") +
       " · Dónde se pide o se entra: " + (f.canalTramite || ""), "meta"));
     const pFuente = el(doc, "p", null, "meta");
-    pFuente.appendChild(el(doc, "span", "Fuente oficial: "));
+    pFuente.appendChild(el(doc, "span", "Consulta la fuente oficial: "));
     const enlace = crearEnlaceSeguro(f.fuenteUrl, f.fuenteNombre || "Fuente oficial", doc);
     if (enlace) { pFuente.appendChild(enlace); pFuente.appendChild(el(doc, "span", " (comprobada)")); }
     else pFuente.appendChild(el(doc, "span", "no consta enlace válido en la ficha"));
@@ -77,7 +77,7 @@ function renderizarCatalogoPublico(modelos, contenedor) {
     if (v.textoCaducidadLegal) art.appendChild(el(doc, "p", v.textoCaducidadLegal, "meta"));
     if (f.controlEditorialEtiqueta) art.appendChild(el(doc, "p", f.controlEditorialEtiqueta, "meta"));
     if (f.responsableRevision)
-      art.appendChild(el(doc, "p", "Responsable: " + f.responsableRevision, "meta"));
+      art.appendChild(el(doc, "p", "Quién lo ha comprobado: " + f.responsableRevision, "meta"));
     art.appendChild(el(doc, "p", (f.requisitosEtiqueta || "Requisitos") + ":", "meta"));
     art.appendChild(listaTextos(doc, f.requisitosTextos));
     if (f.advertencia) art.appendChild(el(doc, "p", f.advertencia, "meta"));

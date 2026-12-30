@@ -1,5 +1,5 @@
 "use strict";
-/* Regresión DOM/estática del renderizado de ayudas (v0.4.4).
+/* Regresión DOM/estática del renderizado de ayudas (v0.5.0).
    Ejecutar: node pruebas/pruebas-render.js  (también la corre pruebas.js)
    DOM falso mínimo: registra elementos creados y texto; si un dato
    con HTML se insertara como markup, aparecerían nodos extra. */
@@ -46,8 +46,8 @@ module.exports = function pruebasRender() {
   ok(aprobada.vista.bucket === "catalogo_activo", "render: ficha real aprobada -> catálogo activo");
   const pubFecha = nuevoContenedor();
   render.renderizarCatalogoPublico([aprobada], pubFecha);
-  ok(pubFecha.textContent.includes("verificado el 2026-12-30") &&
-     pubFecha.textContent.includes("próxima revisión 2027-01-26"),
+  ok(pubFecha.textContent.includes("comprobado el 2026-12-30") &&
+     pubFecha.textContent.includes("antes del 2027-01-26"),
      "render: fecha de comprobación y próxima revisión visibles");
   ok(Object.isFrozen(aprobada) && Object.isFrozen(aprobada.vista),
     "render: modelo de vista inmutable");
@@ -76,14 +76,14 @@ module.exports = function pruebasRender() {
     "render: catálogo público no filtra avisos/errores/alerta editorial");
   const edModelo = { fichaResumen: aprobada.fichaResumen,
     vista: { ...pendiente.vista, avisos: ["AVISO-INTERNO"], errores: ["ERROR-INTERNO"],
-      alertaEditorialInterna: true, textoControlEditorial: "Control editorial previsto: 2027-01-26" } };
+      alertaEditorialInterna: true, textoControlEditorial: "Volveremos a comprobarlo antes del 2027-01-26" } };
   const ed2 = nuevoContenedor();
   render.renderizarPanelEditorial([edModelo], ed2);
   ok(ed2.textContent.includes("AVISO-INTERNO") && ed2.textContent.includes("ERROR-INTERNO"),
     "render: panel editorial muestra avisos y errores");
   ok(ed2.buscar("UL").length >= 2 && ed2.buscar("LI").length >= 2,
     "render: avisos/errores como listas con contenedor");
-  ok(ed2.textContent.includes("Control editorial previsto"),
+  ok(ed2.textContent.includes("Volveremos a comprobarlo"),
     "render: alerta editorial solo en panel");
 
   /* Seguridad DOM: HTML en datos entra como texto */

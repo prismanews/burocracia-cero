@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 30/12/2026, tarde. Versión: v0.4.4.
+Actualizado: 30/12/2026, tarde. Versión: v0.5.0 (portada humana).
 
 ## En una frase
 
@@ -12,7 +12,7 @@ en redes y no hace falta tocar nada más hoy.
 
 ## Qué está hecho
 
-- Traductor de cartas por reglas, con semáforo de urgencia y plazos orientativos.
+- v0.5.0 humana (30/12/2026): portada tranquila con un solo botón, recorrido en tres pasos, resultado en bloques y plazo sin falsa calma. Traductor por reglas y plazos orientativos, sin cambios de fondo.
 - Seis plantillas de escritos, presentadas como **borradores** pendientes de
   revisión jurídica profesional. No son modelos validados.
 - Tres ayudas verificadas el 30/12/2026: Ingreso Mínimo Vital, bono social
@@ -25,7 +25,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 281 comprobaciones OK, y el validador editorial bloquea
+  estructural OK, 286 comprobaciones OK (v0.5.0), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Lo único que falta por subir
@@ -36,7 +36,7 @@ a mano, una sola vez:
 
 1. Entra en https://github.com/prismanews/burocracia-cero con tu cuenta.
 2. Pulsa **Add file → Upload files**.
-3. Arrastra `og.png` (está en el ZIP v0.4.4) a la raíz, sin carpeta.
+3. Arrastra `og.png` (está en el ZIP v0.5.0) a la raíz, sin carpeta.
 4. Pulsa **Commit changes**.
 
 Hasta entonces la web funciona igual; solo falta la imagen de vista previa al
