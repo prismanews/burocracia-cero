@@ -2,6 +2,10 @@
 
 Revisión temprana de la ficha `bono-social` de Burocracia Cero.
 Complementa `CHECKLIST-REVERIFICACION.md`; no lo sustituye.
+Plantilla de registro de la pasada temprana:
+`BORRADOR-PASADA-TEMPRANA-BONO-SOCIAL.md`.
+Plantilla de registro de la reverificación completa:
+`BORRADOR-REVERIFICACION-COMPLETA-BONO-SOCIAL.md`.
 
 **Estado de partida (2026-12-30):** ficha `confirmada`, reverificada
 contra MITECO, `proximaRevision: 2027-01-26`, `vigenciaDesde/Hasta:
