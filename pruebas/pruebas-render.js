@@ -1,5 +1,5 @@
 "use strict";
-/* Regresión DOM/estática del renderizado de ayudas (v0.5.6).
+/* Regresión DOM/estática del renderizado de ayudas (v0.5.7).
    Ejecutar: node pruebas/pruebas-render.js  (también la corre pruebas.js)
    DOM falso mínimo: registra elementos creados y texto; si un dato
    con HTML se insertara como markup, aparecerían nodos extra. */

@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.5.6 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.5.7 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -363,6 +363,12 @@ function tarjetaResumen(r){
     texto:"Mi carta, en palabras sencillas\nTipo de carta: "+r.tipo+"\nEstado: "+estado.titulo+"\nPlazo: "+plazo+"\nSiguiente paso: "+r.siguientePaso+"\nOrientación de Burocracia Cero, no asesoramiento jurídico."};
 }
 function enlaceWhatsApp(url){return "https://wa.me/?text="+encodeURIComponent(textoCompartir(url));}
+/* Parar voz: cancela la síntesis activa. Función pura para poder
+   probarla con una síntesis simulada sin navegador. */
+function detenerVoz(sintesis){
+  if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
+  return false;
+}
 
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
@@ -405,7 +411,7 @@ function hablar(texto,btn){
   window.speechSynthesis.speak(u);
 }
 function pararVoz(){
-  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if("speechSynthesis" in window) detenerVoz(window.speechSynthesis);
   document.querySelectorAll("[data-texto]").forEach(b=>{b.textContent=b.dataset.texto;});
   const bp=$("btn-escuchar-pagina"); if(bp) bp.innerHTML=bp.dataset.etiqueta||"Escuchar en voz alta";
 }
@@ -834,4 +840,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 }));
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,detenerVoz};

@@ -1,10 +1,10 @@
 "use strict";
-/* Pruebas de Burocracia Cero v0.5.6 — ejecutar: node pruebas/pruebas.js */
+/* Pruebas de Burocracia Cero v0.5.7 — ejecutar: node pruebas/pruebas.js */
 const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, tarjetaResumen, detenerVoz } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.5.6", "datos v0.5.6");
+ok(D.version === "0.5.7", "datos v0.5.7");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -673,31 +673,31 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes("el tipo de escrito ya viene elegido para ti") &&
      html.includes("puedes cambiarlo si no encaja"),
      "v0.5.3: el generador avisa de que el tipo viene elegido y se puede cambiar");
-  /* v0.5.6 jerarquía: campo primero, técnico plegado, lenguaje claro */
+  /* v0.5.7 jerarquía: campo primero, técnico plegado, lenguaje claro */
   const iTitulo=html.indexOf("¿Has recibido una carta que no entiendes?");
   const iFrase=html.indexOf("Pega tu carta y te la explicamos en palabras sencillas");
   const iCarta=html.indexOf('id="carta"');
   const iTecnico=html.indexOf("¿Cómo funciona por dentro?");
   ok(iTitulo>-1 && iTitulo<iFrase && iFrase<iCarta && iCarta<iTecnico &&
      !html.slice(0,iCarta).includes("BYOK") && !html.slice(0,iCarta).includes("WebLLM"),
-     "v0.5.6: título, frase y campo antes que lo técnico");
+     "v0.5.7: título, frase y campo antes que lo técnico");
   ok(html.includes('<details class="detalle" id="funciones-avanzadas"><summary>¿Cómo funciona por dentro? (opcional)</summary>') &&
      !html.includes('id="funciones-avanzadas" open'),
-     "v0.5.6: desplegable técnico cerrado por defecto");
+     "v0.5.7: desplegable técnico cerrado por defecto");
   ok(html.indexOf("Orientación, no asesoramiento jurídico")>-1 &&
      html.indexOf("Orientación, no asesoramiento jurídico")<iCarta &&
      html.indexOf("[DATO OMITIDO]")<iCarta,
-     "v0.5.6: aviso legal y privacidad junto al campo, antes de pegar");
+     "v0.5.7: aviso legal y privacidad junto al campo, antes de pegar");
   ok(html.indexOf('id="ejemplo-seccion"')>html.indexOf('id="btn-traducir"') &&
      html.indexOf("providencia de apremio")>iCarta,
-     "v0.5.6: ejemplo de apremio después del primer paso");
+     "v0.5.7: ejemplo de apremio después del primer paso");
   ok(appJs2.includes("¿Y ahora qué hago?") && appJs2.includes("Guarda la fecha") &&
      appJs2.includes("Pide cita o llama al organismo") &&
      appJs2.includes("Busca ayuda presencial si puedes perder un derecho") &&
      appJs2.includes("ahora-que-cierre"),
-     "v0.5.6: cierre con acciones concretas, sin teléfonos inventados");
+     "v0.5.7: cierre con acciones concretas, sin teléfonos inventados");
   ok(html.includes("la IA explica, nunca inventa derechos ni plazos ni sustituye a la fuente oficial"),
-     "v0.5.6: principio rector literal");
+     "v0.5.7: principio rector literal");
   const datosJs=fs.readFileSync(path.join(__dirname,"..","datos","datos.js"),"utf8");
   ok(html.includes("BYOK significa usar tu propia clave") &&
      html.includes("Groq es la empresa configurada") &&
@@ -705,64 +705,134 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes("WebLLM es el programa") && html.includes("esm.run, una página de descargas") &&
      datosJs.includes("tarifa regulada (PVPC, la tarifa oficial") &&
      datosJs.includes("el IPREM es el indicador oficial de ingresos"),
-     "v0.5.6: siglas explicadas en superficie");
+     "v0.5.7: siglas explicadas en superficie");
   ok(html.includes('id="resultado" aria-live="polite"') &&
      html.includes('<label for="carta">') && html.includes('<label for="modo-ia">') &&
      html.includes('<label for="clave-byok">') && html.includes('<label for="plantilla">') &&
      html.includes('<label for="busca-ayuda">'),
-     "v0.5.6: aria-live en resultados y labels en campos");
+     "v0.5.7: aria-live en resultados y labels en campos");
   ok(css.includes(":focus-visible") && css.includes("outline:3px") &&
      css.includes("prefers-reduced-motion") && css.includes("min-height:52px"),
-     "v0.5.6: foco visible, botones grandes y reduced-motion");
+     "v0.5.7: foco visible, botones grandes y reduced-motion");
   ok(html.includes('id="btn-parar-voz"') && appJs2.includes("btn-parar-voz-resultado") &&
-     appJs2.includes("function pararVoz") && appJs2.includes("speechSynthesis.cancel"),
-     "v0.5.6: voz alta iniciable, pausable y detenible");
+     appJs2.includes("function pararVoz") && appJs2.includes("detenerVoz(window.speechSynthesis)"),
+     "v0.5.7: voz alta iniciable, pausable y detenible");
   ok(html.includes("Hoy hay tres ayudas comprobadas") && html.includes("Una es local, de Fuenlabrada") &&
      html.includes("No es una lista completa") && html.includes("solo tras comprobar cada una"),
-     "v0.5.6: catálogo honesto, tres ayudas y ampliación con reverificación");
+     "v0.5.7: catálogo honesto, tres ayudas y ampliación con reverificación");
   ok(!html.includes("El traductor por reglas es la vía principal") &&
      !html.includes("Límites del traductor") && html.includes("Límites de esta herramienta"),
-     "v0.5.6: sin sujetos técnicos en superficie");
-  /* v0.5.6 sobrio con golpe visual, sin fuentes de terceros */
+     "v0.5.7: sin sujetos técnicos en superficie");
+  /* v0.5.7 sobrio con golpe visual, sin fuentes de terceros */
   ok(css.includes("#FAF7F2") && css.includes("#1A1A1A") && css.includes("#1B4D3E") &&
      css.includes(".btn-grande{background:var(--color-action-dark)") &&
      css.includes("#2E7D32") && css.includes("#B45309") && css.includes("#B91C1C"),
-     "v0.5.6: paleta papel, verde botella y naranja teja con AA documentado");
+     "v0.5.7: paleta papel, verde botella y naranja teja con AA documentado");
   ok(css.includes("Georgia,Charter") && css.includes("Atkinson Hyperlegible") &&
      !html.includes("fonts.googleapis") && !css.includes("fonts.googleapis") &&
      !html.includes("fonts.gstatic"),
-     "v0.5.6: tipografía del sistema, sin descargar fuentes de terceros");
+     "v0.5.7: tipografía del sistema, sin descargar fuentes de terceros");
   ok(css.includes("body.letra-grande{font-size:23px}") && css.includes("line-height:1.6"),
-     "v0.5.6: base 18px, letra grande 23px, interlineado 1.6");
-  /* v0.5.6 impacto sobrio y viralidad honesta */
+     "v0.5.7: base 18px, letra grande 23px, interlineado 1.6");
+  /* v0.5.7 impacto sobrio y viralidad honesta */
   ok(html.includes('id="carta-doblada"') && css.includes(".carta-doblada.desdoblada") &&
      appJs2.includes('classList.toggle("desdoblada"'),
-     "v0.5.6: carta doblada SVG que se desdobla al pegar");
+     "v0.5.7: carta doblada SVG que se desdobla al pegar");
   const estApremio=estadoResultado(analizar(ejemplo,"2026-12-21","2026-12-21"));
   const estReq=estadoResultado(sugReq);
   const estOk=estadoResultado(analizar("Seguridad Social. Resolución estimatoria: se concede la prestación solicitada.","2026-12-21","2026-12-21"));
   ok(estApremio.titulo==="Busca ayuda presencial" && estReq.titulo==="Revisa el plazo" &&
      estOk.titulo==="Entendido" && estOk.frase.includes("No significa que no corra prisa"),
-     "v0.5.6: semáforo de tres estados sin falsa calma");
+     "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
      !tarjeta.texto.includes("AGENCIA") && !tarjeta.texto.includes("diciembre") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
-     "v0.5.6: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
+     "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
      compartir.includes("Puedes empezar sin enviar tus datos a ninguna IA") &&
      !compartir.includes("2 minutos"),
-     "v0.5.6: compartir genérico y honesto, sin promesas");
+     "v0.5.7: compartir genérico y honesto, sin promesas");
   ok(html.includes("Ejemplos ficticios de prueba") && html.includes("No son casos reales") &&
      html.includes("Ejemplo ficticio: un requerimiento") && html.includes("Ejemplo ficticio: una ayuda para la luz"),
-     "v0.5.6: ejemplos ficticios etiquetados, ningún caso real inventado");
+     "v0.5.7: ejemplos ficticios etiquetados, ningún caso real inventado");
   ok(!html.includes("🔊") && !appJs2.includes("🔊") && css.includes("border-radius:12px") &&
      css.includes("0 2px 8px rgba(0,0,0,0.06)") && css.includes("aparecer 200ms"),
-     "v0.5.6: sin emojis en interfaz principal, radios y sombras sobrias, fade 200ms");
+     "v0.5.7: sin emojis en interfaz principal, radios y sombras sobrias, fade 200ms");
   ok(css.includes("--color-bg:#FAF7F2") && css.includes("--color-primary:#1B4D3E") &&
      css.includes("--color-action:#E4572E") && css.includes("--color-action-dark:#C2441F") &&
      css.includes("--font-size-base:1.125rem") && css.includes("--touch-target:44px") &&
      css.includes("prefers-color-scheme:dark") && css.includes("--transition-fast:0ms"),
-     "v0.5.6: tokens exactos, dark mode y reduced-motion a 0ms");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.6)");
+     "v0.5.7: tokens exactos, dark mode y reduced-motion a 0ms");
+
+  /* v0.5.7 cierre: fuentes honestas y contraste documentado */
+  ok(html.includes("Fuentes del sistema, sin peticiones externas") &&
+     html.includes("Usamos las fuentes ya instaladas en tu dispositivo") &&
+     html.includes("Las originales Fraunces y Atkinson podrían autoalojarse") &&
+     html.includes("font-display: swap y reserva del sistema") &&
+     html.includes('href="CONTRAST.md"'),
+     "v0.5.7: fuentes del sistema explicadas y enlace a CONTRAST.md en el desplegable técnico");
+  const contrastMd=fs.readFileSync(path.join(__dirname,"..","CONTRAST.md"),"utf8");
+  const luminancia=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+    .map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+  const ratio=(a,b)=>{const x=luminancia(a),y=luminancia(b);
+    return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+  ok(ratio("#E4572E","#141816")>=3 && ratio("#E4572E","#1E2421")>=3 &&
+     ratio("#F08A5D","#141816")>=3 && ratio("#F08A5D","#1E2421")>=3 &&
+     ratio("#E4572E","#FAF7F2")>=3 && ratio("#E4572E","#FFFFFF")>=3,
+     "v0.5.7: foco claro y oscuro supera 3:1 sobre fondo y superficie");
+  ok(ratio("#F2EFE9","#141816")>=4.5 && ratio("#B8B2A7","#1E2421")>=4.5 &&
+     ratio("#FFFFFF","#C2441F")>=4.5 && ratio("#FFFFFF","#E4572E")<4.5,
+     "v0.5.7: texto oscuro AA y desviación del botón principal justificada");
+  ok(contrastMd.includes("15,61:1") && contrastMd.includes("13,76:1") &&
+     contrastMd.includes("foco #E4572E / fondo oscuro #141816 | 4,86:1") &&
+     contrastMd.includes("foco oscuro actual #F08A5D / fondo | 7,25:1") &&
+     contrastMd.includes("foco oscuro actual / superficie | 6,39:1"),
+     "v0.5.7: CONTRAST.md reporta ratios oscuro y de foco por combinación");
+  /* v0.5.7 compartir: marcador único de carta sintética fuera del payload */
+  const marcador="MARCADOR-UNICO-98765";
+  const cartaSintetica="AGENCIA TRIBUTARIA. Providencia de apremio "+marcador+
+    ". Se le requiere para que en el plazo de 10 días hábiles efectúe el pago de 987,65 euros, "+
+    "advirtiéndole de que, en caso contrario, se procederá al embargo de sus bienes.";
+  const rMarcador=analizar(cartaSintetica,"2026-12-21","2026-12-21");
+  const payloadCompartir=decodeURIComponent(enlaceWhatsApp("https://prismanews.github.io/burocracia-cero/").split("?text=")[1]);
+  ok(!payloadCompartir.includes(marcador) && !payloadCompartir.includes("987") &&
+     !payloadCompartir.includes(rMarcador.explicacion) && !payloadCompartir.includes(rMarcador.tipo) &&
+     payloadCompartir===textoCompartir("https://prismanews.github.io/burocracia-cero/"),
+     "v0.5.7: Compartir genérico no incluye carta, resumen, importe ni tipo detectado");
+  const tarjetaMarcador=tarjetaResumen(rMarcador);
+  ok(!tarjetaMarcador.texto.includes(marcador) && !tarjetaMarcador.texto.includes("987") &&
+     !tarjetaMarcador.texto.includes(rMarcador.explicacion) && !tarjetaMarcador.texto.includes("AGENCIA"),
+     "v0.5.7: tarjeta compartible tampoco incluye marcador, importe ni explicación");
+  /* v0.5.7 foco visible y orden de teclado */
+  const reglaFoco=css.slice(css.lastIndexOf("\na:focus-visible"));
+  ok(["a:focus-visible","button:focus-visible","input:focus-visible","select:focus-visible",
+      "textarea:focus-visible","summary:focus-visible"].every(sel=>reglaFoco.includes(sel)) &&
+     reglaFoco.includes("outline:var(--focus-ring) solid var(--color-focus)") &&
+     css.includes("--focus-ring:3px"),
+     "v0.5.7: :focus-visible con anillo de 3px en todos los interactivos");
+  ok(!/tabindex="[1-9]/.test(html) && !/tabindex="[1-9]/.test(appJs2),
+     "v0.5.7: sin tabindex positivo, orden de teclado = orden del documento");
+  /* v0.5.7 aria-live se actualiza al explicar */
+  ok(html.includes('id="resultado" aria-live="polite"') &&
+     appJs2.includes('$("resultado").innerHTML=') &&
+     appJs2.indexOf('$("resultado").innerHTML=')<appJs2.indexOf("mostrarPantalla(2)") &&
+     appJs2.includes('id="resultado-titulo"') && appJs2.includes("titulo.focus"),
+     "v0.5.7: aria-live polite en resultados, se rellena al explicar y el foco va al título");
+  /* v0.5.7 Parar voz detiene la síntesis (simulada) */
+  let cancelaciones=0;
+  const sintesisFalsa={speaking:true,paused:false,cancel(){cancelaciones++;this.speaking=false;}};
+  ok(detenerVoz(sintesisFalsa)===true && cancelaciones===1 && sintesisFalsa.speaking===false &&
+     detenerVoz(null)===false && detenerVoz({})===false &&
+     appJs2.includes("detenerVoz(window.speechSynthesis)") &&
+     appJs2.includes('$("btn-parar-voz").addEventListener("click",pararVoz)') &&
+     appJs2.includes('$("btn-parar-voz-resultado").addEventListener("click",pararVoz)'),
+     "v0.5.7: Parar voz llama a cancel() y restaura el estado (síntesis simulada)");
+  /* v0.5.7 og.png regenerada 1200x630 */
+  const og=fs.readFileSync(path.join(__dirname,"..","og.png"));
+  ok(og.readUInt32BE(16)===1200 && og.readUInt32BE(20)===630 &&
+     og.subarray(1,4).toString()==="PNG",
+     "v0.5.7: og.png es PNG de 1200x630 listo para subir a mano");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.5.7)");
 })();

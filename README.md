@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.5.6
+# Burocracia Cero — v0.5.7
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (324 comprobaciones en v0.5.6; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (335 comprobaciones en v0.5.7; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -292,8 +292,27 @@ radios 6/10/16/999, touch 44 px, foco 3 px, transiciones 150/200 ms y
 0 ms con reduced-motion, letra grande 24 px). Desviación AA: blanco
 sobre `--color-action` da 3,68:1, así que el botón principal usa
 `--color-action-dark` con blanco (5,07:1); ratios claros y oscuros en
-`CONTRASTE-TOKENS.md`. Modo oscuro por `prefers-color-scheme` con
+`CONTRAST.md`. Modo oscuro por `prefers-color-scheme` con
 paleta derivada de los tokens y verificada (la exacta no llegó en el
 encargo). Plantillas de iteración y checklist de revisión guardadas en
 `PROMPTS-ITERACION.md` y aplicadas como auto-revisión de este corte.
 324 comprobaciones.
+
+## Cambios v0.5.6 → v0.5.7 (cierre de la valoración, 2026-12-30)
+
+Fuentes honestas en el desplegable técnico: fuentes del sistema para
+no hacer peticiones externas; Fraunces y Atkinson originales podrían
+autoalojarse con `font-display: swap` y reserva del sistema.
+Contraste documentado en `CONTRAST.md` con ratios por combinación en
+claro y en oscuro, enlazado desde el desplegable técnico;
+`CONTRASTE-TOKENS.md` queda como puntero. Foco #E4572E sobre fondo
+oscuro 4,86:1 y sobre superficie oscura 4,29:1; el token oscuro
+actual #F08A5D da 7,25:1 y 6,39:1, sin ajuste necesario. Tests
+automáticos nuevos: compartir y tarjeta sin marcador único de carta
+sintética ni resumen, `:focus-visible` de 3 px en todos los
+interactivos sin tabindex positivo, `aria-live` que se rellena al
+explicar y «Parar voz» que llama a `cancel()` con síntesis simulada.
+`og.png` regenerada 1200×630 (papel cálido, verde botella, teja
+oscuro AA, línea honesta «Puedes empezar sin enviar tus datos a
+ninguna IA»); sigue pendiente de subida manual de Óscar porque el
+conector no sube binarios. 335 comprobaciones.

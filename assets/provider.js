@@ -1,4 +1,4 @@
-/* Proveedor desacoplado Burocracia Cero v0.5.6.
+/* Proveedor desacoplado Burocracia Cero v0.5.7.
    PRINCIPIO RECTOR: la IA explica, nunca inventa derechos/plazos ni sustituye la fuente.
    rules = motor principal determinista. byok/local = sugerencia marcada como
    borrador asistido; nunca sobrescriben plazos, importes ni campos normativos. */

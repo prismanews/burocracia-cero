@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 30/12/2026, tarde. Versión: v0.5.6 (campo primero, lenguaje claro y golpe visual sobrio).
+Actualizado: 30/12/2026, tarde. Versión: v0.5.7 (cierre de la valoración: fuentes honestas, contraste documentado y tests de compartir/foco/voz).
 
 ## En una frase
 
@@ -19,6 +19,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): campo primero. Título, una frase y la caja para pegar la carta, sin portada que compita; aviso legal y de privacidad junto al campo; lo técnico plegado en «¿Cómo funciona por dentro?» con las siglas explicadas; ejemplo después del primer paso; cierre «¿Y ahora qué hago?» con acciones concretas; botón «Parar voz».
 - v0.5.6 (30/12/2026): sobrio con un golpe visual. Papel cálido, verde botella en títulos, botón principal naranja teja con texto oscuro (AA), sello «0» junto a la marca y tipografía del sistema sin descargar fuentes de terceros. Fraunces/Atkinson autoalojadas quedan como mejora si Óscar sube los woff2.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
+- v0.5.7 (30/12/2026): fuentes del sistema explicadas en el desplegable técnico, ratios claro/oscuro en `CONTRAST.md` enlazado desde la página, tests de compartir sin carta ni resumen, foco 3 px, aria-live y «Parar voz» con síntesis simulada; `og.png` regenerada y pendiente de subida manual.
 - Seis plantillas de escritos, presentadas como **borradores** pendientes de
   revisión jurídica profesional. No son modelos validados.
 - Tres ayudas verificadas el 30/12/2026: Ingreso Mínimo Vital, bono social
@@ -31,7 +32,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 324 comprobaciones OK (v0.5.6), y el validador editorial bloquea
+  estructural OK, 335 comprobaciones OK (v0.5.7), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Lo único que falta por subir
@@ -42,7 +43,7 @@ a mano, una sola vez:
 
 1. Entra en https://github.com/prismanews/burocracia-cero con tu cuenta.
 2. Pulsa **Add file → Upload files**.
-3. Arrastra `og.png` (está en el ZIP v0.5.6) a la raíz, sin carpeta.
+3. Arrastra `og.png` (está en el ZIP v0.5.7, regenerada 1200×630) a la raíz, sin carpeta.
 4. Pulsa **Commit changes**.
 
 Hasta entonces la web funciona igual; solo falta la imagen de vista previa al

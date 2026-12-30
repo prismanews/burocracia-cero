@@ -362,7 +362,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    3,68:1, insuficiente para texto normal; el botón principal usa
    --color-action-dark #C2441F con texto blanco (5,07:1) y
    --color-action queda para foco y acentos grandes (3,45:1 ≥ 3:1).
-   Ratios completos en CONTRASTE-TOKENS.md. Fuentes declaradas con
+   Ratios completos en CONTRAST.md. Fuentes declaradas con
    fallback del sistema; sin woff2 autoalojados no se descarga nada. */
 :root{
   --color-bg:#FAF7F2; --color-surface:#FFFFFF; --color-text:#1A1A1A;
