@@ -367,7 +367,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 :root{
   --color-bg:#FAF7F2; --color-surface:#FFFFFF; --color-text:#1A1A1A;
   --color-muted:#5A5A5A; --color-primary:#1B4D3E; --color-primary-dark:#123529;
-  --color-primary-contrast:#FFFFFF; --color-action:#E4572E;
+  --color-primary-contrast:#FFFFFF; --color-on-primary-dark:#FAF7F2; --color-action:#E4572E;
   --color-action-dark:#C2441F; --color-action-contrast:#FFFFFF;
   --color-success:#2E7D32; --color-warning:#B45309; --color-error:#B91C1C;
   --color-info:#0F3D5C; --color-border:#E2DCD3; --color-focus:#E4572E;
@@ -421,12 +421,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   outline:var(--focus-ring) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .carta-doblada .pliegue{transition:transform var(--transition-normal) ease}
 #pantalla-resultado:not(.oculto){animation:aparecer var(--transition-normal) ease}
-footer{background:var(--color-primary-dark);color:var(--color-bg)}
+footer{background:var(--color-primary-dark);color:var(--color-on-primary-dark)}
+footer a{color:#FDBA74}
+footer .enlace-boton{color:#FDBA74}
 @media (prefers-color-scheme:dark){
   :root{
     --color-bg:#141816; --color-surface:#1E2421; --color-text:#F2EFE9;
     --color-muted:#B8B2A7; --color-primary:#7FB69E; --color-primary-dark:#0E2019;
-    --color-primary-contrast:#FFFFFF; --color-action:#F08A5D;
+    --color-primary-contrast:#FFFFFF; --color-on-primary-dark:#F2EFE9; --color-action:#F08A5D;
     --color-action-dark:#C2441F; --color-action-contrast:#FFFFFF;
     --color-success:#81C784; --color-warning:#FFB74D; --color-error:#EF9A9A;
     --color-info:#90CAF9; --color-border:#3A423E; --color-focus:#F08A5D;
@@ -442,7 +444,26 @@ footer{background:var(--color-primary-dark);color:var(--color-bg)}
   .mini-carta.burocraces{background:#26221C}
   .barra-accesible{background:var(--color-surface)}
   .barra-accesible button{background:var(--color-surface);color:var(--color-primary);border-color:var(--color-primary)}
-  footer{background:var(--color-primary-dark)}
+  footer{background:var(--color-primary-dark);color:var(--color-on-primary-dark)}
+  footer a,footer .enlace-boton{color:#FDBA74}
+  /* Auditoría oscuro v0.6.2: superficies heredadas claras con texto oscuro */
+  .camino{color:var(--color-text)}
+  .resultado-simple dt{color:var(--color-primary)}
+  pre.documento{background:var(--color-surface);color:var(--color-text);border-color:var(--color-border)}
+  details.detalle{background:var(--color-surface);border-color:var(--color-border)}
+  details.detalle summary{color:var(--color-primary)}
+  .ahora-que{background:var(--color-surface);border-color:var(--color-border)}
+  .ahora-que h4,.principios h3{color:var(--color-primary)}
+  .principios article{background:var(--color-surface);border-color:var(--color-border)}
+  .recorrido li{background:var(--color-surface);border-color:var(--color-border);color:var(--color-text)}
+  .recorrido li.actual{background:var(--color-surface);color:var(--color-text)}
+  .casos button{background:var(--color-surface);color:var(--color-text);border-color:var(--color-border)}
+  nav{background:var(--color-surface);border-color:var(--color-border)}
+  nav a{color:var(--color-primary)}
+  button.borrar{background:var(--color-surface);color:var(--color-error);border-color:var(--color-error)}
+  .paso-boton span,.paso-num{background:var(--color-border);color:var(--color-text)}
+  .recorrido li.actual .paso-boton span{background:var(--color-primary);color:#141816}
+  .recorrido li.hecho .paso-boton span{background:var(--color-success);color:#141816}
 }
 /* El contraste alto manual manda sobre el modo oscuro del sistema. */
 body.contraste-alto{background:#fff;color:#000}

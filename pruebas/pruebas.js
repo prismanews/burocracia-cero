@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.1", "datos v0.6.1");
+ok(D.version === "0.6.2", "datos v0.6.2");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.1") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.2") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.1")&&
-     html.includes("assets/estilo.css?v=0.6.1")&&html.includes("assets/app.js?v=0.6.1")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.1"),
+     html.includes("Beta pública ciudadana v0.6.2")&&
+     html.includes("assets/estilo.css?v=0.6.2")&&html.includes("assets/app.js?v=0.6.2")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.2"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -926,5 +926,19 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      licTextos.includes("CC BY-SA 4.0")&&licTextos.includes("borradores pendientes de")&&
      mapa.includes("CC BY-SA 4.0")&&!mapa.includes("Licencia: pendiente"),
      "v0.6.1: LICENSE MIT y LICENSE-TEXTOS CC BY-SA sin validar plantillas");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.1)");
+  /* v0.6.2: pie legible en claro y oscuro (fallo iPhone de Óscar) */
+  const cssPie=fs.readFileSync(path.join(__dirname,"..","assets","estilo.css"),"utf8");
+  ok(cssPie.includes("--color-on-primary-dark:#FAF7F2")&&
+     cssPie.includes("--color-on-primary-dark:#F2EFE9")&&
+     cssPie.includes("footer{background:var(--color-primary-dark);color:var(--color-on-primary-dark)}")&&
+     !cssPie.includes("footer{background:var(--color-primary-dark);color:var(--color-bg)}")&&
+     ratio("#FAF7F2","#123529")>=4.5&&ratio("#FDBA74","#123529")>=4.5&&
+     ratio("#F2EFE9","#0E2019")>=4.5&&ratio("#FDBA74","#0E2019")>=4.5,
+     "v0.6.2: texto y enlaces del pie AA en claro y oscuro, sin color de fondo como texto");
+  ok(cssPie.includes(".camino{color:var(--color-text)}")&&
+     cssPie.includes("pre.documento{background:var(--color-surface);color:var(--color-text)")&&
+     ratio("#F2EFE9","#3A423E")>=4.5&&ratio("#141816","#7FB69E")>=4.5&&
+     ratio("#141816","#81C784")>=4.5,
+     "v0.6.2: auditoría oscuro, tarjetas/documento/pasos sin texto oscuro sobre oscuro");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.2)");
 })();

@@ -95,3 +95,17 @@ ya instaladas en el dispositivo y **no descarga nada de Google ni de
 terceros**, para no hacer peticiones externas. Cuando Óscar suba los
 woff2 se añadirán autoalojadas con `font-display: swap` y fallback del
 sistema.
+
+
+## Pie v0.6.2 (fallo iPhone en oscuro, corregido)
+
+El pie usaba `--color-bg` como color de texto; en oscuro ese token es
+`#141816` sobre fondo `#0E2019` (1,06:1, ilegible). Ahora usa el token
+`--color-on-primary-dark`.
+
+| Combinación | Ratio |
+|---|---:|
+| texto pie claro #FAF7F2 / fondo pie #123529 | 12,54:1 |
+| enlaces pie claro #FDBA74 / fondo pie #123529 | 7,95:1 |
+| texto pie oscuro #F2EFE9 / fondo pie #0E2019 | 14,77:1 |
+| enlaces pie oscuro #FDBA74 / fondo pie #0E2019 | 10,05:1 |

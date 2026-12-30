@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.1
+# Burocracia Cero — v0.6.2
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (350 comprobaciones en v0.6.1; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (352 comprobaciones en v0.6.2; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -340,3 +340,16 @@ verificación: la portada estática servida ya era v0.6.0 con
 «Guardar en este dispositivo» y «Limpiar mi carta» en el HTML, sin
 «Paso 1 de 2»; «¿Y ahora qué hago?» vive en el resultado generado
 por JS al explicar una carta.
+
+
+## Cambios v0.6.1 → v0.6.2 (pie oscuro legible, 2026-12-30)
+
+Captura de Óscar en iPhone modo oscuro: el pie se veía casi negro
+sobre verde oscuro. Causa: el pie usaba `--color-bg` como color de
+texto y en oscuro ese token es el fondo oscuro (1,06:1). Nuevo token
+`--color-on-primary-dark` (#FAF7F2 claro / #F2EFE9 oscuro, valores ya
+del sistema) con texto 12,54:1 y 14,77:1 y enlaces #FDBA74 a 7,95:1
+y 10,05:1. Auditoría del resto en oscuro: tarjetas camino, documento
+borrador, desplegables, principios, pasos y números corregidos donde
+heredaban texto oscuro sobre superficie oscura. Ratios en
+`CONTRAST.md` y test de regresión del pie en ambos modos.
