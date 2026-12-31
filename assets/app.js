@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.10 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.11 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -739,7 +739,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.10";
+const VERSION_BC="0.7.11";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -894,8 +894,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",
 if(location.hash) abrirSeccion(location.hash.slice(1));
 window.addEventListener("hashchange",()=>abrirSeccion(location.hash.slice(1)));
 let escritosEstabaAbierto=false;
-window.addEventListener("beforeprint",()=>{if(document.body.classList.contains("imprimir-ficha"))return;const e=$("escritos");escritosEstabaAbierto=!!(e&&e.open);if(e)e.open=true;});
-window.addEventListener("afterprint",()=>{const e=$("escritos");if(e)e.open=escritosEstabaAbierto;document.body.classList.remove("imprimir-ficha");});
+window.addEventListener("beforeprint",()=>{if(document.body.classList.contains("imprimir-ficha")||document.body.classList.contains("imprimir-borrador"))return;const e=$("escritos");escritosEstabaAbierto=!!(e&&e.open);if(e)e.open=true;});
+window.addEventListener("afterprint",()=>{const e=$("escritos");if(e)e.open=escritosEstabaAbierto;document.body.classList.remove("imprimir-ficha","imprimir-borrador");});
 function hablar(texto,btn){
   if(!("speechSynthesis" in window)){
     if(btn)btn.textContent="Sin voz en este navegador";return;
@@ -1577,6 +1577,15 @@ $("btn-descargar").addEventListener("click",()=>{
 $("btn-imprimir").addEventListener("click",()=>{
   const huecos=huecosSinCompletar();
   if(huecos.length) estado($("estado-escrito"),"Ojo: el borrador tiene "+huecos.length+" hueco(s) sin completar. Se imprimirá solo el borrador.","error");
+  /* Igual que la ficha: el borrador se copia a un contenedor propio
+     fuera de main y solo eso sale en papel. Sin esto, el iPhone
+     imprimía la página entera con sus secciones plegables. */
+  const papel=document.createElement("pre");
+  papel.className="borrador-papel";
+  papel.textContent=$("documento").textContent;
+  $("borrador-imprimible").replaceChildren(papel);
+  document.body.classList.add("imprimir-borrador");
+  void document.body.offsetHeight;
   window.print();
 });
 

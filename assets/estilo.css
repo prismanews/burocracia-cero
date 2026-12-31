@@ -747,3 +747,22 @@ body.contraste-alto .foto-panel{background:#fff;color:#000;border-color:#000}
   body.imprimir-ficha .ficha-papel .ficha-contexto{padding:.35em .6em;margin-top:.45em}
   body.imprimir-ficha .ficha-papel .ficha-contexto p{margin:.08em 0}
 }
+
+/* v0.7.11: imprimir el borrador, solo el borrador. Óscar lo imprimió
+   y salieron mogollón de secciones plegables que no interesan a
+   quien busca impresa su carta de respuesta. Mismo mecanismo que la
+   ficha: clase en body y contenedor propio fuera de main, con la
+   última palabra en la hoja. Cuerpo 11pt (mínimo legible para
+   mayores, no bajar de ahí) para que quepa en una hoja A4 si el
+   escrito no es muy largo; si desborda, segunda hoja antes que
+   encoger la letra. */
+@media print{
+  body.imprimir-borrador>*:not(#borrador-imprimible){display:none!important}
+  body.imprimir-borrador header,body.imprimir-borrador main,body.imprimir-borrador footer,
+  body.imprimir-borrador details,body.imprimir-borrador button,body.imprimir-borrador nav{
+    display:none!important}
+  body.imprimir-borrador #borrador-imprimible{display:block!important;visibility:visible!important}
+  body.imprimir-borrador .borrador-papel{color:#000;background:#fff;border:0;
+    padding:0;margin:0;font-family:Georgia,serif;font-size:11pt;line-height:1.4;
+    white-space:pre-wrap;word-break:break-word}
+}
