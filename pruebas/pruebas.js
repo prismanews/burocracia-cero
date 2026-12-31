@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.4", "datos v0.7.4");
+ok(D.version === "0.7.5", "datos v0.7.5");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -748,7 +748,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.4") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.5") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.4")&&
-     html.includes("assets/estilo.css?v=0.7.4")&&html.includes("assets/app.js?v=0.7.4")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.4"),
+     html.includes("Beta pública ciudadana v0.7.5")&&
+     html.includes("assets/estilo.css?v=0.7.5")&&html.includes("assets/app.js?v=0.7.5")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.5"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1281,20 +1281,24 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      distCorto.dice.length<=3&&distCorto.entendemos.length<=2,
      "v0.7.1: texto corto detecta importe y fecha, ausencias compactas y tono calmado sin rojo");
 
-  /* v0.7.2: foto con lectura en el móvil, solo tras confirmar */
+  /* v0.7.2 foto en el móvil; v0.7.5 lectura automática al elegir */
   ok(html.includes("Hacer una foto de la carta")&&html.includes("Elegir una foto")&&
      html.includes('id="foto-camara" type="file" accept="image/*" capture="environment"')&&
      html.includes('id="foto-elegir" type="file" accept="image/*"')&&
      html.indexOf('id="carta"')<html.indexOf('id="btn-foto-camara"')&&
      html.indexOf('id="btn-foto-elegir"')<html.indexOf('id="btn-traducir"'),
      "v0.7.2: botones grandes de foto junto al campo, cámara y elegir");
-  ok(html.includes("la primera vez se descarga un programa de lectura de unos 6 MB")&&
-     html.includes("Tu foto no sale de tu móvil. Puede tardar un poco.")&&
-     html.includes('id="btn-foto-leer">Leer la foto</button>')&&
-     html.includes('id="btn-foto-parar"')&&html.includes('id="foto-barra"')&&
+  ok(html.includes("La primera vez se descarga un programa de lectura de unos 6 MB. Tu foto no sale de tu móvil.")&&
+     html.indexOf('id="btn-foto-elegir"')<html.indexOf("foto-aviso-descarga")&&
+     html.indexOf("foto-aviso-descarga")<html.indexOf('id="btn-traducir"')&&
+     !html.includes("btn-foto-leer")&&!html.includes("Leer la foto")&&!html.includes("foto-confirmar")&&
+     html.includes('id="btn-foto-parar" class="secundario">Parar</button>')&&
+     html.includes('id="foto-barra"')&&html.includes("Leyendo tu foto…")&&
      !html.includes("tesseract.min.js")&&
-     appJs2.includes("cargarTesseract")&&appJs2.includes("OCR_FOTO.script"),
-     "v0.7.2: aviso antes de descargar, progreso y cancelar; nada se descarga al entrar");
+     appJs2.includes("cargarTesseract")&&appJs2.includes("OCR_FOTO.script")&&
+     appJs2.includes("leerFoto(archivo)")&&appJs2.includes("async function leerFoto(archivo)")&&
+     !appJs2.includes("fotoPendiente"),
+     "v0.7.5: aviso breve junto a botones, lectura automática sin paso intermedio y Parar");
   ok(OCR_FOTO.idioma==="spa"&&OCR_FOTO.pesoAproximadoMB===6&&
      OCR_FOTO.script.startsWith("https://cdn.jsdelivr.net/npm/tesseract.js@5/")&&
      OCR_FOTO.langPath.includes("@tesseract.js-data/spa@1.0.0/4.0.0_best_int")&&
@@ -1307,7 +1311,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !textoFotoUtil("corto")&&
      appJs2.includes("Revisa el texto leído: puede tener errores, sobre todo en fechas e importes")&&
      appJs2.includes('$("carta").value=texto')&&
-     !appJs2.slice(appJs2.indexOf("btn-foto-leer"),appJs2.indexOf("btn-letra")).includes('btn-traducir").click'),
+     !appJs2.slice(appJs2.indexOf("async function leerFoto"),appJs2.indexOf("btn-letra")).includes('btn-traducir").click'),
      "v0.7.2: texto leído editable en la caja, aviso de errores y nunca explicar automáticamente");
   ok(appJs2.includes("No hemos podido leer texto suficiente en la foto")&&
      appJs2.includes("Texto en vivo en iPhone o Google Lens en Android")&&
@@ -1377,5 +1381,5 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      analizar("Hay una tasa en este texto sin más contexto administrativo conocido.",null,"2026-12-31").tipoId===null&&
      analizar("CONCEPTO: una cosa cualquiera sin dinero ni fechas",null,"2026-12-31").tipoId===null,
      "v0.7.4: una palabra suelta o concepto sin contexto no clasifica");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.4)");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.5)");
 })();

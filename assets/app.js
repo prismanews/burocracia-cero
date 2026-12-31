@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.4 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.5 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -696,7 +696,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.4";
+const VERSION_BC="0.7.5";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -893,7 +893,7 @@ $("btn-pegar").addEventListener("click",async()=>{
 });
 
 /* --- Foto de la carta: leer en el móvil, sin enviarla --- */
-let fotoPendiente=null, trabajadorFoto=null, lecturaFotoCancelada=false, promesaTesseract=null;
+let trabajadorFoto=null, lecturaFotoCancelada=false, promesaTesseract=null;
 function mostrarFoto(id,mostrar){const el=$(id);if(el){el.classList.toggle("oculto",!mostrar);el.hidden=!mostrar;}}
 function avisoFoto(mensaje,tipo){estado($("foto-aviso"),mensaje,tipo);}
 function cargarTesseract(){
@@ -931,34 +931,29 @@ function elegirFoto(input){
   if(archivo.type&&!archivo.type.startsWith("image/")){
     avisoFoto("Eso no parece una foto. Elige una imagen de tu carta, o pega el texto en la caja.","error");return;
   }
-  fotoPendiente=archivo;avisoFoto("","");
-  mostrarFoto("foto-progreso",false);mostrarFoto("foto-confirmar",true);
-  desplazarA($("foto-confirmar"),{focus:$("btn-foto-leer")});
+  avisoFoto("","");
+  leerFoto(archivo);
 }
 $("btn-foto-camara").addEventListener("click",()=>$("foto-camara").click());
 $("btn-foto-elegir").addEventListener("click",()=>$("foto-elegir").click());
 $("foto-camara").addEventListener("change",e=>elegirFoto(e.currentTarget));
 $("foto-elegir").addEventListener("change",e=>elegirFoto(e.currentTarget));
-$("btn-foto-cancelar").addEventListener("click",()=>{
-  fotoPendiente=null;mostrarFoto("foto-confirmar",false);
-  avisoFoto("Vale, no leemos la foto. Puedes pegar el texto en la caja.","ok");
-});
 $("btn-foto-parar").addEventListener("click",async()=>{
   lecturaFotoCancelada=true;
   if(trabajadorFoto){try{await trabajadorFoto.terminate();}catch(e){} trabajadorFoto=null;}
   mostrarFoto("foto-progreso",false);
   avisoFoto("Lectura parada. Tu foto no ha salido de tu móvil. Puedes intentarlo otra vez o pegar el texto.","ok");
 });
-$("btn-foto-leer").addEventListener("click",async()=>{
-  if(!fotoPendiente) return;
-  const archivo=fotoPendiente;fotoPendiente=null;lecturaFotoCancelada=false;
-  mostrarFoto("foto-confirmar",false);mostrarFoto("foto-progreso",true);avisoFoto("","");
+async function leerFoto(archivo){
+  lecturaFotoCancelada=false;
+  mostrarFoto("foto-progreso",true);avisoFoto("","");
+  desplazarA($("foto-progreso"));
   const barra=$("foto-barra"), estadoFoto=$("foto-estado");
   barra.value=0;estadoFoto.textContent="Descargando el programa de lectura (solo la primera vez)…";
   try{
     const Tesseract=await cargarTesseract();
     if(lecturaFotoCancelada) return;
-    estadoFoto.textContent="Preparando tu foto…";
+    estadoFoto.textContent="Leyendo tu foto…";
     const imagen=await prepararFoto(archivo);
     if(lecturaFotoCancelada) return;
     trabajadorFoto=await Tesseract.createWorker(OCR_FOTO.idioma,1,{
@@ -968,7 +963,7 @@ $("btn-foto-leer").addEventListener("click",async()=>{
         const pct=Math.max(0,Math.min(100,Math.round(m.progress*100)));
         barra.value=pct;
         estadoFoto.textContent=m.status==="recognizing text"
-          ?"Leyendo tu carta… "+pct+" %"
+          ?"Leyendo tu foto… "+pct+" %"
           :"Preparando la lectura… "+pct+" %";
       },
       errorHandler:()=>{}
@@ -995,7 +990,7 @@ $("btn-foto-leer").addEventListener("click",async()=>{
     if(!lecturaFotoCancelada)
       avisoFoto("No hemos podido leer la foto en tu móvil. No pasa nada: copia el texto con Texto en vivo en iPhone o Google Lens en Android y pégalo en la caja.","error");
   }
-});
+}
 $("btn-letra").addEventListener("click",()=>{
   const grande=document.body.classList.toggle("letra-grande");
   $("btn-letra").setAttribute("aria-pressed",grande?"true":"false");

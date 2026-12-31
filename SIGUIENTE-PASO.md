@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 31/12/2026. Versión: v0.7.4 (recibo/tasa reconocido también con foto parcial del encabezado).
+Actualizado: 31/12/2026. Versión: v0.7.5 (la foto se lee sola al hacerla o elegirla).
 
 ## En una frase
 
@@ -21,6 +21,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
 - v0.6.0 (30/12/2026): bloques 1–5 de uso real; 349 comprobaciones; tipos futuros solo estructura pendiente de revisión en `TIPOS-CARTA.md`; prueba con 5–10 personas reales pendiente.
 - v0.7.3 (31/12/2026): nuevo tipo recibo/tasa local (12 tipos) tras prueba real de Óscar con foto de un recibo; organismo desde «ORGANISMO: X» y membrete Diputación/Ayuntamiento/Patronato, concepto, importe principal y plazo de pago con fechas; explicación en llano con domiciliación y recargos sin cifra inventada; texto largo sin clasificar ya no dice «con tan poco texto»; 414 comprobaciones.
+- v0.7.5 (31/12/2026): tras prueba de Óscar, fuera el botón intermedio «Leer la foto»: al hacer o elegir la foto la lectura empieza sola; aviso breve de descarga de unos 6 MB y foto sin salir del móvil junto a los botones, antes de elegir; progreso «Leyendo tu foto…» con porcentaje y «Parar»; texto editable con aviso de revisar como antes; 417 comprobaciones.
 - v0.7.4 (31/12/2026): umbral de recibo/tasa bajado tras segunda foto real: organismo + concepto de tasa clasifica aunque la lectura no capture importe/plazo de la parte baja (se dice que no constan y dónde mirarlos); concepto + importe o plazo también; una palabra suelta sigue sin clasificar; 417 comprobaciones.
 - v0.7.2 (31/12/2026): «Hacer una foto de la carta» y «Elegir una foto» junto al campo; OCR en el dispositivo con Tesseract.js cargado solo tras confirmar la descarga de unos 6 MB, foto sin salir del móvil, progreso y cancelar, texto editable con aviso de errores y nunca explicación automática; fallo calmado con guía Texto en vivo/Google Lens; 410 comprobaciones.
 - v0.7.1 (31/12/2026): distintivo de ejemplo oculto al entrar, texto corto detecta importe/fecha y tono calmado.
@@ -48,7 +49,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 417 comprobaciones OK (v0.7.4), y el validador editorial bloquea
+  estructural OK, 417 comprobaciones OK (v0.7.5), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir
