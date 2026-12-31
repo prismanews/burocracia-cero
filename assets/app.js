@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.2 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.3 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -38,6 +38,7 @@ const ORGANISMOS=[
  ["Seguridad Social",["seguridad social","tgss","inss"]],
  ["SEPE (empleo)",["sepe","servicio publico de empleo"]],
  ["Ayuntamiento / policía local",["ayuntamiento","policia local","multa de trafico","denuncia de trafico"]],
+ ["Diputación / recaudación local",["diputacion provincial","diputacion","patronato de recaudacion","recaudacion provincial","organismo autonomo de recaudacion"]],
  ["Comunidad autónoma",["comunidad de madrid","consejeria"]],
  ["Juzgado",["juzgado","diligencias previas","procedimiento judicial"]],
  ["Empresa / banco",["banco","compania","operadora","factura"]]
@@ -76,6 +77,9 @@ const TIPOS=[
  {id:"citacion",etiqueta:"Citación",patrones:["citacion","se le cita","comparecer"],peso:55,nivel:"ambar",
   explicacion:"Parece una citación para comparecer un día concreto.",
   paso:"Apunta día, hora, lugar y qué debes llevar. Si no puedes ir, avisa antes por escrito y guarda constancia."},
+ {id:"recibo-tasa",etiqueta:"Recibo / tasa local",patrones:[],peso:62,nivel:"ambar",
+  explicacion:"Es un recibo para pagar una tasa o un impuesto local. No es una multa: es el cobro periódico o anual de ese concepto.",
+  paso:"Comprueba el concepto, el importe y el plazo de pago. Mira si ya está domiciliado en tu banco para no pagarlo dos veces. Si no cuadra, pregunta al organismo antes de que acabe el plazo."},
  {id:"notificacion",etiqueta:"Notificación",patrones:["notificacion"],peso:20,nivel:"gris",
   explicacion:"Comunicación oficial. Desde su entrega suelen contar los plazos.",
   paso:"Lee qué piden exactamente y busca la fecha límite y la vía de respuesta en el propio documento."}
@@ -110,6 +114,18 @@ function detectarTipos(texto){
     }
     if(mejor) hallazgos.push(mejor);
   }
+  /* Recibo/tasa local: hacen falta varias señales juntas. Una sola
+     palabra («cuota», «concepto») no basta para clasificar. */
+  const senalesRecibo=[
+    "importe a ingresar","plazo para el pago","plazo de pago","obligado al pago",
+    "tasa de","impuesto sobre","recibo","cuota tarifa","importe principal",
+    "concepto:","periodo:"].filter(f=>t.includes(f));
+  const recibo=TIPOS.find(x=>x.id==="recibo-tasa");
+  if(recibo&&senalesRecibo.length>=3&&
+     (t.includes("importe a ingresar")||t.includes("plazo para el pago")||t.includes("obligado al pago")))
+    hallazgos.push({tipo:recibo,patron:senalesRecibo.slice(0,3).join(" + "),
+      pos:Math.max(0,t.indexOf(senalesRecibo[0])),condicional:false,
+      puntos:recibo.peso+Math.min(12,senalesRecibo.length*2)});
   return hallazgos.sort((a,b)=>b.puntos-a.puntos);
 }
 function detectarOrganismos(texto){
@@ -158,15 +174,73 @@ function extraerPlazo(texto){return extraerPlazos(texto)[0]||null;}
 
 function extraerImportes(texto){
   const r=[];const vistos=new Set();
-  const anade=v=>{const limpio=String(v).replace(/\s+/g," ").trim();
-    if(limpio&&!vistos.has(limpio)&&r.length<5){vistos.add(limpio);r.push(limpio);}};
-  let m;const re=/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*(?:€|euros?)/gi;
+  const anade=v=>{
+    const limpio=String(v).replace(/\s+/g," ").trim();
+    const clave=limpio.replace(/\s*(?:€|euros?)$/i,"").replace(/\./g,"");
+    if(limpio&&!vistos.has(clave)&&r.length<5){vistos.add(clave);r.push(limpio);}
+  };
+  let m;
+  /* Primero el importe principal etiquetado: en un recibo OCR hay
+     muchos 0,00 y cuotas parciales que no deben taparlo. */
+  const rePrincipal=/(?:importe\s+a\s+ingresar|importe\s+principal|total\s+a\s+pagar|importe\s+total|a\s+ingresar)\D{0,20}?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*(€|euros?)?/gi;
+  while((m=rePrincipal.exec(texto))) anade(m[1]+(m[2]?" €":""));
+  const re=/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*(?:€|euros?)/gi;
   while((m=re.exec(texto))) anade(m[0]);
-  /* Textos cortos sin moneda: «cuota 140,00», «importe: 85,50». Solo
-     con palabra de dinero delante, para no confundir fechas ni plazos. */
+  /* Sin moneda solo con palabra de dinero delante, para no confundir
+     fechas ni plazos: «cuota 140,00», «deuda 85,50». */
   const reContexto=/(?:cuota|importe|cantidad|deuda|pago|total|recibo|tasa|precio|saldo)\D{0,12}?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/gi;
   while((m=reContexto.exec(texto))) anade(m[1]);
-  return r;
+  const sinCeros=r.filter(x=>!/^0,00/.test(x));
+  return sinCeros.length?sinCeros:r;
+}
+function importePrincipalDe(texto,importes){
+  const m=String(texto??"").match(/(?:importe\s+a\s+ingresar|importe\s+principal|total\s+a\s+pagar|importe\s+total|a\s+ingresar)\D{0,20}?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*(€|euros?)?/i);
+  if(m) return m[1]+" €";
+  return null;
+}
+function valorLineaBonito(v){
+  const limpio=String(v??"").replace(/\s+/g," ").replace(/[|]+$/,"").trim();
+  if(!limpio) return null;
+  if(limpio===limpio.toUpperCase())
+    return limpio.toLowerCase().replace(/(^|\s)([a-záéíóúñ])/g,(x,a,b)=>a+b.toUpperCase())
+      .replace(/\b(De|Del|La|El|Los|Las|Y)\b/g,x=>x.toLowerCase());
+  return limpio;
+}
+/* Organismo explícito del encabezado OCR: «ORGANISMO: X» manda;
+   Diputación/Ayuntamiento/Patronato del membrete lo completa. */
+function extraerOrganismoExplicito(texto){
+  const t=String(texto??"");
+  const partes=[];
+  const mOrg=t.match(/organismo\s*:\s*([^\n\r|]{2,60})/i);
+  if(mOrg){const v=valorLineaBonito(mOrg[1]); if(v) partes.push(v);}
+  const membrete=[
+    /diputaci[oó]n\s+provincial\s+de\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{1,40}/i,
+    /ayuntamiento\s+de\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{1,40}/i,
+    /patronato\s+de\s+recaudaci[oó]n(?:\s+provincial)?/i,
+    /organismo\s+aut[oó]nomo\s+de\s+recaudaci[oó]n[^\n\r|]{0,40}/i];
+  for(const re of membrete){
+    const m=t.match(re);
+    if(m){const v=valorLineaBonito(m[0]);
+      if(v&&!partes.some(x=>normaliza(x)===normaliza(v))) partes.push(v);
+      if(partes.length>=2) break;}
+  }
+  return partes.length?partes.join(" · "):null;
+}
+function extraerConcepto(texto){
+  const m=String(texto??"").match(/concepto\s*:\s*([^\n\r|]{3,90})/i);
+  return m?valorLineaBonito(m[1]):null;
+}
+/* Plazo de pago con fechas escritas, típico de recibos:
+   «Plazo para el pago 16/09/2026 al 30/11/2026». */
+function extraerPlazoPago(texto){
+  const m=String(texto??"").match(/plazo\s+(?:para\s+el\s+pago|de\s+pago)\D{0,25}?(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\s*(?:al|a|-|–|hasta(?:\s+el)?)\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i);
+  if(!m) return null;
+  const desde=fechaCartaValida(+m[1],+m[2],+m[3]);
+  const hasta=fechaCartaValida(+m[4],+m[5],+m[6]);
+  if(!desde||!hasta) return null;
+  const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  return {desde:fmt(desde),hasta:fmt(hasta),desdeFecha:desde,hastaFecha:hasta,
+    texto:fmt(desde)+" al "+fmt(hasta)};
 }
 /* Fechas escritas en el texto, tal cual aparecen («plazo hasta el
    30/11/2026»). No son la fecha de la carta ni un día límite calculado:
@@ -261,7 +335,8 @@ function extraerEnlaceOficial(texto){
 function analizar(texto,fechaNotificacion,hoy){
   const t=normaliza(texto);
   const organismos=detectarOrganismos(texto);
-  const organismo=organismos[0]||"No identificado con seguridad";
+  const organismoExplicito=extraerOrganismoExplicito(texto);
+  const organismo=organismoExplicito||organismos[0]||"No identificado con seguridad";
   const hallazgos=detectarTipos(texto);
   const principal=hallazgos[0]||null;
   const tipo=principal?principal.tipo:null;
@@ -271,12 +346,15 @@ function analizar(texto,fechaNotificacion,hoy){
   const fechaCarta=extraerFechaCarta(texto);
   const enlaceOficial=extraerEnlaceOficial(texto);
   const fechasMencionadas=extraerFechasMencionadas(texto);
+  const concepto=extraerConcepto(texto);
+  const plazoPago=extraerPlazoPago(texto);
+  const importePrincipal=importePrincipalDe(texto,importes);
   const textoCorto=String(texto).trim().length<140||String(texto).trim().split(/\s+/).length<22;
 
   /* Fecha límite principal: la más temprana de las calculadas, solo como
      señal de urgencia orientativa. Si la modalidad no consta, se usa la
      interpretación natural (la más temprana) para no dar falsa calma. */
-  let fechaLimite=null;
+  let fechaLimite=plazoPago?plazoPago.hastaFecha:null;
   for(const p of plazos){
     for(const f of [p.limite,p.limiteNaturales,p.limiteHabiles]){
       if(f&&(!fechaLimite||f<fechaLimite)) fechaLimite=f;
@@ -288,7 +366,9 @@ function analizar(texto,fechaNotificacion,hoy){
   if(principal&&principal.condicional&&nivel==="rojo") nivel="ambar";
   let motivo="";
   if(diasRestantes!==null){
-    if(diasRestantes<0){nivel="rojo";motivo="Según la fecha de notificación indicada, algún plazo mencionado podría haber vencido. Aun así, pregunta cuanto antes: a veces cabe recurso, reapertura o el cómputo es otro.";}
+    if(diasRestantes<0){nivel="rojo";motivo=(tipo&&tipo.id==="recibo-tasa")
+      ?"El plazo de pago que indica el recibo ya ha pasado. Comprueba si ya estaba pagado o domiciliado; si no, pregunta al organismo cuanto antes, porque pueden aplicarse recargos."
+      :"Según la fecha de notificación indicada, algún plazo mencionado podría haber vencido. Aun así, pregunta cuanto antes: a veces cabe recurso, reapertura o el cómputo es otro.";}
     else if(diasRestantes<=5){nivel="rojo";motivo="Quedan pocos días según el cálculo orientativo más prudente.";}
     else if(diasRestantes<=15&&nivel==="verde"){nivel="ambar";motivo="Hay un plazo corriendo: no lo dejes para el final.";}
   }
@@ -304,7 +384,7 @@ function analizar(texto,fechaNotificacion,hoy){
   if(fechaLimite&&(fechaLimite.getDay()===0||fechaLimite.getDay()===6)) advertencias.push("La fecha orientativa cae en fin de semana: en muchos procedimientos el plazo se prorroga al siguiente día hábil, pero no en todos. Confírmalo.");
 
   let certezaNivel="baja",certeza;
-  if(tipo&&!principal.condicional&&hallazgos.length===1&&organismos.length){
+  if(tipo&&!principal.condicional&&hallazgos.length===1&&(organismos.length||organismoExplicito)){
     certezaNivel="media";
     certeza="Media: una sola señal clara y organismo reconocido, pero sigue siendo clasificación por reglas, no lectura jurídica completa.";
   }else if(tipo){
@@ -323,6 +403,7 @@ function analizar(texto,fechaNotificacion,hoy){
     "sancion":"La sanción puede hacerse firme y exigirse con recargos; también puede perderse el descuento por pronto pago si lo había.",
     "denuncia":"La multa puede hacerse firme, perder el descuento y acabar en cobro forzoso.",
     "liquidacion":"La cantidad puede exigirse con recargos si vence el plazo de pago.",
+    "recibo-tasa":"Si no pagas dentro del plazo, pueden aplicarse recargos y la deuda puede pasar a cobro forzoso. No sabemos el recargo concreto de tu caso: pregúntalo al organismo. Comprueba también si ya está domiciliado, para no pagarlo dos veces.",
     "citacion":"No comparecer puede tener consecuencias según el procedimiento: avisa antes si no puedes ir.",
     "notificacion":"Los plazos pueden seguir corriendo aunque no la leas. Localiza qué piden y hasta cuándo."
   };
@@ -338,7 +419,7 @@ function analizar(texto,fechaNotificacion,hoy){
     explicacion:tipo?tipo.explicacion:"No hemos reconocido el tipo de documento con las reglas actuales.",
     nivel,siguientePaso:tipo?tipo.paso:"Lee el encabezado y busca: qué te piden, qué plazo dan y dónde responder o recurrir.",
     plazo,plazos,importes,fechaLimite,diasRestantes,motivo,glosario,fechaCarta,enlaceOficial,fechasMencionadas,textoCorto,
-    certeza,certezaNivel,advertencias,siNo,
+    certeza,certezaNivel,advertencias,siNo,concepto,plazoPago,importePrincipal,
     respuestaSugerida:sugerirRespuesta(texto,{tipoId:tipo?tipo.id:null})};
 }
 
@@ -413,14 +494,23 @@ function estadoResultado(r){
      habla del riesgo de la carta (apremio/embargo), no de una duda
      sobre la lectura. La falta de borrador seguro se explica en su
      bloque, como decisión prudente. */
-  if(r.tipoId==="apremio"||r.tipoId==="embargo"||r.nivel==="rojo")
+  if(r.tipoId==="apremio"||r.tipoId==="embargo"||(r.nivel==="rojo"&&r.tipoId!=="recibo-tasa"))
     return {clave:"ayuda",icono:"!",titulo:"Esta carta es seria: busca ayuda presencial",
       frase:r.tipoId==="embargo"
         ?"Un embargo puede quitarte dinero o bienes si no actúas. Por eso conviene pedir ayuda presencial. Guarda la fecha y lleva tu carta original."
         :"Un apremio es un cobro forzoso y puede acabar en embargo si no actúas. Por eso conviene pedir ayuda presencial. Guarda la fecha y lleva tu carta original."};
-  if(r.textoCorto||!r.tipoId)
+  if(r.tipoId==="recibo-tasa"&&r.diasRestantes!==null&&r.diasRestantes!==undefined&&r.diasRestantes<0)
+    return {clave:"ayuda",icono:"!",titulo:"El plazo de pago ya ha pasado",
+      frase:"Comprueba si el recibo ya estaba pagado o domiciliado en tu banco. Si no, pregunta al organismo cuanto antes: pueden aplicarse recargos."};
+  if(r.tipoId==="recibo-tasa")
+    return {clave:"plazo",icono:"◷",titulo:"Es un recibo para pagar: revisa el plazo",
+      frase:"Comprueba el importe y si ya está domiciliado, para no pagarlo dos veces. Confirma el último día de pago en el recibo original."};
+  if(r.textoCorto)
     return {clave:"calma",icono:"i",titulo:"Con tan poco texto no podemos explicarla bien",
       frase:"Pega un trozo más grande de tu carta o prueba con el ejemplo. Sin prisa: no pasa nada por intentarlo otra vez."};
+  if(!r.tipoId)
+    return {clave:"calma",icono:"i",titulo:"No reconocemos este tipo de carta",
+      frase:"Hay texto suficiente, pero no encaja con los tipos que conocemos. No inventamos una explicación: mira el encabezado, quién la firma y qué te piden, o pide ayuda presencial con la carta original."};
   if(!r.respuestaSugerida)
     return {clave:"plazo",icono:"◷",titulo:"Revisa el plazo",
       frase:"Para esta carta no ofrecemos un borrador seguro, así que no te hacemos elegir uno al azar. Guarda la fecha y confírmala en tu carta original."};
@@ -443,30 +533,41 @@ function distincionResultado(r,fechaImportante){
   const fechaCarta=fechaCivil(r.fechaCarta);
   const dice=[];const faltan=[];
   if(organismo) dice.push("Organismo: "+organismo); else faltan.push("organismo");
+  if(r.concepto) dice.push("Concepto: "+r.concepto);
   if(fechaCarta) dice.push("Fecha de la carta: "+formatoFecha(fechaCarta)); else faltan.push("fecha de la carta");
-  if(r.plazos&&r.plazos.length)
+  if(r.plazoPago) dice.push("Plazo para el pago: "+r.plazoPago.texto);
+  else if(r.plazos&&r.plazos.length)
     dice.push("Plazo mencionado: "+r.plazos.map(x=>x.cantidad+" "+x.etiquetaModalidad).join("; "));
   else if(r.fechasMencionadas&&r.fechasMencionadas.length)
     dice.push("Fecha que aparece: "+r.fechasMencionadas.map(f=>f.texto+(f.anoRaro?" (revisa el año, parece una errata)":"")).join(", "));
   else faltan.push("plazo");
-  if(r.importes&&r.importes.length) dice.push("Importe que aparece: "+r.importes.join(", "));
+  if(r.importePrincipal) dice.push("Importe principal: "+r.importePrincipal);
+  else if(r.importes&&r.importes.length) dice.push("Importe que aparece: "+r.importes.join(", "));
   else faltan.push("importe");
   if(r.enlaceOficial) dice.push("Enlace oficial: "+r.enlaceOficial); else faltan.push("enlace oficial");
   if(faltan.length)
     dice.push("No consta en lo que has pegado: "+faltan.join(", ")+". Míralo en el encabezado o el pie.");
-  const entendemos=r.tipoId?[
+  const entendemos=r.tipoId==="recibo-tasa"?[
+    "Es un recibo para pagar"+(r.concepto?": "+r.concepto.toLowerCase():" una tasa o impuesto local")+(r.importePrincipal?". Importe principal: "+r.importePrincipal:"")+".",
+    "Qué tienes que hacer: "+r.siguientePaso,
+    "Qué plazo tienes: "+(r.plazoPago?("puedes pagar del "+r.plazoPago.texto+". Confírmalo en el recibo original."):(fechaImportante||"No hemos encontrado un plazo claro. Compruébalo en tu carta original.")),
+    "Si no pagas en plazo: "+r.siNo
+  ]:r.tipoId?[
     "Parece: "+r.tipo+(r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":"")+(organismo?" de "+organismo:"")+". "+r.explicacion,
     "Qué te piden: "+r.siguientePaso,
     "Qué plazo tienes: "+(fechaImportante||"No hemos encontrado un plazo claro. Compruébalo en tu carta original.")
   ]:[
     "Con lo pegado no sabemos qué tipo de carta es, y no inventamos una explicación.",
-    "Pega un trozo más grande, con el encabezado y el párrafo donde te piden algo."
+    r.textoCorto?"Pega un trozo más grande, con el encabezado y el párrafo donde te piden algo."
+      :"Mira el encabezado, quién la firma y el párrafo donde te piden algo. Si hay dinero o un plazo corto en juego, pide ayuda presencial."
   ];
   return {dice,entendemos};
 }
 function tarjetaResumen(r){
   const estado=estadoResultado(r);
-  const plazo=r.plazos&&r.plazos.length
+  const plazo=r.plazoPago
+    ? "La carta indica este plazo de pago: "+r.plazoPago.texto+". Confírmalo en la carta original."
+    : r.plazos&&r.plazos.length
     ? "La carta indica este plazo: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+". Confírmalo en la carta original."
     : "No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes.";
   return {titulo:"Mi carta, en palabras sencillas",tipo:r.tipo,estado:estado.titulo,plazo,
@@ -524,7 +625,9 @@ function fichaOrientacion(r,opciones){
     ...(faltanContexto.length?["No consta en lo que has pegado: "+faltanContexto.join(", ")+". Míralo en el encabezado o el pie."]:[]),
     "Catálogo consultado: v"+VERSION_BC+" · Ficha generada: "+fechaTexto
   ];
-  const plazo=r.plazos&&r.plazos.length
+  const plazo=r.plazoPago
+    ? "El recibo indica plazo para el pago: "+r.plazoPago.texto+". Confírmalo en el recibo original y comprueba si ya está domiciliado."
+    : r.plazos&&r.plazos.length
     ? "Tu carta menciona: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+
       ". Sale de la frase de plazo de tu carta. El cómputo debe comprobarse: festivos, modalidad y fecha de notificación pueden cambiar el día límite."+
       (r.fechaLimite
@@ -539,6 +642,7 @@ function fichaOrientacion(r,opciones){
     if(r.plazos&&r.plazos.length&&!r.fechaLimite) verificar.push("La fecha en que te llegó la carta, para poder contar el plazo.");
     if(r.plazos&&r.plazos.some(p=>p.modalidad==="no-especificado")) verificar.push("Si los días son hábiles o naturales.");
     if(r.importes&&r.importes.length) verificar.push("El importe exacto en tu carta original (no lo incluimos en esta ficha).");
+    if(r.tipoId==="recibo-tasa") verificar.push("Si el recibo ya está domiciliado en tu banco, para no pagarlo dos veces.");
     verificar.push(r.siNo);
   }
   const secciones=[
@@ -577,7 +681,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.2";
+const VERSION_BC="0.7.3";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -609,6 +713,13 @@ function accionPrincipal(r){
   if(r.textoCorto&&!r.tipoId&&r.nivel!=="rojo"&&r.tipoId!=="apremio"&&r.tipoId!=="embargo")
     return {clave:"pegar-mas",titulo:"Pega un trozo más grande",
       detalle:"Con el encabezado y el párrafo donde te piden algo podremos explicarla mejor. O prueba primero con el ejemplo."};
+  if(r.tipoId==="recibo-tasa"){
+    if(r.diasRestantes!==null&&r.diasRestantes!==undefined&&r.diasRestantes<0)
+      return {clave:"recibo-vencido",titulo:"Hoy: comprueba si ya está pagado",
+        detalle:"Mira en tu banco si el recibo estaba domiciliado. Si no estaba pagado, pregunta al organismo cuanto antes qué debes ahora, porque pueden aplicarse recargos."};
+    return {clave:"recibo-pagar",titulo:"Hoy: comprueba la domiciliación y guarda la fecha",
+      detalle:"Si ya está domiciliado, no lo pagues otra vez. Si no, paga dentro del plazo que indica el recibo y guarda el justificante."};
+  }
   const riesgo=r.nivel==="rojo"||r.tipoId==="apremio"||r.tipoId==="embargo"||
     (r.diasRestantes!==null&&r.diasRestantes!==undefined&&r.diasRestantes<=5);
   if(riesgo) return {clave:"ayuda-presencial",
@@ -1003,10 +1114,14 @@ function explicarCarta(texto){
       (p.fragmento?'<br><span class="meta">En el texto: «'+esc(p.fragmento)+'»</span>':"")+"</li>";
   }).join(""):"";
   ultimoResultado=r; estado($("estado-entrada"),"",""); pararVoz();
-  const plazoTexto=r.plazos.length
+  const plazoTexto=r.plazoPago
+    ? "La carta indica este plazo de pago: "+r.plazoPago.texto+"."
+    : r.plazos.length
     ? "La carta indica este plazo: "+r.plazos.map(p=>p.cantidad+" "+p.etiquetaModalidad).join("; ")+"."
     : "No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes en la carta original.";
-  const fechaImportante=r.fechaLimite
+  const fechaImportante=r.plazoPago
+    ? plazoTexto+" El último día que indica el recibo es el "+formatoFecha(r.plazoPago.hastaFecha)+(r.diasRestantes!==null?(r.diasRestantes<0?" (ese plazo ya ha pasado)":r.diasRestantes===0?" (hoy)":" (quedan "+r.diasRestantes+" días)"):"")+". Confírmalo en el recibo original."
+    : r.fechaLimite
     ? plazoTexto+" Contando desde la fecha que has indicado, el recordatorio orientativo sería el "+formatoFecha(r.fechaLimite)+(r.diasRestantes!==null?(r.diasRestantes<0?" (ya habría pasado según esta estimación)":r.diasRestantes===0?" (hoy, según esta estimación)":" (quedan "+r.diasRestantes+" días según esta estimación)"):"")+". Ojo: los días hábiles, los festivos y la fecha de notificación no están confirmados; el recordatorio ayuda a no olvidarlo, no certifica el plazo."
     : plazoTexto+(r.plazos.length?" Sin la fecha en que te llegó no podemos estimar el día límite.":"");
   const plantillaSugerida=r.respuestaSugerida?D.plantillas.find(p=>p.id===r.respuestaSugerida.plantillaId):null;
@@ -1056,7 +1171,7 @@ function explicarCarta(texto){
       <button type="button" id="btn-respuesta-sugerida">Preparar este borrador de respuesta</button>
       <button type="button" id="btn-otros-escritos" class="secundario">Este borrador no encaja: ver otros</button>
      </div>`:`
-     ${r.textoCorto?`<h4>¿Y la respuesta?</h4><p>Primero pega un trozo más grande. Con eso veremos si encaja un borrador.</p>`:`<h4>Y ahora, ¿qué respuesta preparo?</h4>
+     ${r.tipoId==="recibo-tasa"?`<h4>No tienes que preparar ningún escrito</h4><p>Es un recibo: comprueba si ya está domiciliado y, si no, paga dentro del plazo y guarda el justificante. Solo si el importe no cuadra, pregunta al organismo.</p>`:r.textoCorto?`<h4>¿Y la respuesta?</h4><p>Primero pega un trozo más grande. Con eso veremos si encaja un borrador.</p>`:`<h4>Y ahora, ¿qué respuesta preparo?</h4>
      <p>Para esta carta <strong>no tenemos un borrador que encaje con seguridad</strong>, así que no te hacemos elegir uno al azar: un escrito equivocado puede hacerte perder el plazo bueno.</p>
      <p>Guarda la fecha, sigue el paso de arriba y, si hay dinero o un plazo corto en juego, pide ayuda presencial (Servicios Sociales, justicia gratuita o el propio organismo) antes de responder.</p>`}
      <div class="respuesta-acciones noprint">
@@ -1438,4 +1553,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,limpiarTextoFoto,textoFotoUtil,OCR_FOTO,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,extraerOrganismoExplicito,extraerConcepto,extraerPlazoPago,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,limpiarTextoFoto,textoFotoUtil,OCR_FOTO,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};

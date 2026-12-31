@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.2", "datos v0.7.2");
+ok(D.version === "0.7.3", "datos v0.7.3");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -748,7 +748,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.2") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.3") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -896,8 +896,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   const mapa=fs.readFileSync(path.join(__dirname,"..","mapa.html"),"utf8");
   const tipos=fs.readFileSync(path.join(__dirname,"..","TIPOS-CARTA.md"),"utf8");
   ok(!mapa.includes("<script")&&mapa.includes("Mapa de la burocracia")&&
-     mapa.includes("reconoce 11 tipos")&&html.includes('href="mapa.html"')&&
-     tipos.includes("pendiente de revisión")&&tipos.includes("Cubiertos hoy (11"),
+     mapa.includes("reconoce 12 tipos")&&html.includes('href="mapa.html"')&&
+     tipos.includes("pendiente de revisión")&&tipos.includes("Cubiertos hoy (12"),
      "v0.6.0: mapa estático sin JS y tipos contados solo los cubiertos hoy");
   ok(html.includes("Cómo pedir cita en Servicios Sociales de tu ayuntamiento")&&
      html.includes("No hay una única web para toda España")&&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.2")&&
-     html.includes("assets/estilo.css?v=0.7.2")&&html.includes("assets/app.js?v=0.7.2")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.2"),
+     html.includes("Beta pública ciudadana v0.7.3")&&
+     html.includes("assets/estilo.css?v=0.7.3")&&html.includes("assets/app.js?v=0.7.3")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.3"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1314,5 +1314,43 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes("trabajadorFoto.terminate()")&&
      css.includes(".foto-boton,.foto-panel button{min-height:56px"),
      "v0.7.2: fallo calmado con guía Texto en vivo/Lens y botones grandes");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.2)");
+  /* v0.7.3: recibo/tasa local leído por foto (texto sintético,
+     sin nombre, dirección ni referencias de nadie) */
+  const reciboSintetico=[
+    "Diputación Provincial de Ejemplo","Patronato de Recaudación Provincial",
+    "ORGANISMO: VILLAEJEMPLO","PERIODO: 2026 - ANUAL",
+    "CONCEPTO: TASA DE RECOGIDA DE BASURA",
+    "BASURA/VIVIENDAS 140,00 0,00","Cuota 140,00 Deuda 140,00",
+    "Obligado al pago","Importe a ingresar 140,00 €",
+    "Plazo para el pago 16/09/2026 al 30/11/2026"].join("\n");
+  const rRecibo=analizar(reciboSintetico,null,"2026-10-01");
+  const distRecibo=distincionResultado(rRecibo,"");
+  ok(rRecibo.tipoId==="recibo-tasa"&&rRecibo.organismo.includes("Villaejemplo")&&
+     rRecibo.organismo.includes("Diputación Provincial de Ejemplo")&&
+     rRecibo.concepto==="Tasa de Recogida de Basura"&&
+     rRecibo.importePrincipal==="140,00 €"&&rRecibo.importes[0]==="140,00 €"&&
+     rRecibo.plazoPago.texto==="16/09/2026 al 30/11/2026"&&
+     distRecibo.dice.some(x=>x.includes("Plazo para el pago: 16/09/2026 al 30/11/2026"))&&
+     distRecibo.dice.some(x=>x.includes("Importe principal: 140,00 €"))&&
+     !distRecibo.dice.join(" ").includes("organismo,")&&
+     distRecibo.entendemos.join(" ").includes("Es un recibo para pagar")&&
+     distRecibo.entendemos.join(" ").includes("domiciliado")&&
+     distRecibo.entendemos.join(" ").includes("pueden aplicarse recargos")&&
+     estadoResultado(rRecibo).titulo.includes("Es un recibo para pagar")&&
+     accionPrincipal(rRecibo).titulo.includes("domiciliación"),
+     "v0.7.3: recibo de tasa por foto, organismo, concepto, importe y plazo de pago");
+  const rReciboVencido=analizar(reciboSintetico,null,"2026-12-31");
+  ok(estadoResultado(rReciboVencido).titulo==="El plazo de pago ya ha pasado"&&
+     accionPrincipal(rReciboVencido).titulo.includes("comprueba si ya está pagado")&&
+     !estadoResultado(rReciboVencido).frase.includes("apremio"),
+     "v0.7.3: recibo vencido sin confundirlo con apremio ni inventar recargo");
+  const rLargo=analizar("Texto administrativo largo sin señales conocidas que podamos clasificar con nuestras reglas actuales. ".repeat(8),null,"2026-12-31");
+  ok(!rLargo.textoCorto&&!rLargo.tipoId&&
+     estadoResultado(rLargo).titulo==="No reconocemos este tipo de carta"&&
+     !estadoResultado(rLargo).titulo.includes("tan poco texto"),
+     "v0.7.3: texto largo sin clasificar nunca dice «con tan poco texto»");
+  ok(html.includes("reconocemos 12 tipos")&&mapa.includes("reconoce 12 tipos")&&
+     appJs2.includes("No tienes que preparar ningún escrito"),
+     "v0.7.3: doce tipos y recibo sin borrador innecesario");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.3)");
 })();

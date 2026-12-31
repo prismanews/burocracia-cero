@@ -4,11 +4,11 @@ Regla: ninguna ficha se rellena sin fuente oficial verificada con fecha.
 Lo que no tiene fuente hoy queda **pendiente de revisión**, vacío y fuera
 de la superficie pública. No se cuentan como cubiertos.
 
-## Cubiertos hoy (11, por palabras clave en `assets/app.js`)
+## Cubiertos hoy (12, por palabras clave en `assets/app.js`)
 
 Providencia de apremio, embargo, resolución desestimatoria, resolución
 estimatoria, requerimiento, subsanación, sanción, denuncia/multa,
-liquidación, citación y notificación. Clasifican por señales y pueden
+liquidación, citación, recibo/tasa local y notificación. Clasifican por señales y pueden
 equivocarse; la página muestra certeza y límites.
 
 Borradores de respuesta: 6 plantillas, todas borradores pendientes de
