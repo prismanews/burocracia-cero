@@ -717,3 +717,15 @@ body.contraste-alto .para-que{color:#000}
 .foto-panel.oculto,.foto-panel[hidden]{display:none!important}
 @media (max-width:560px){.foto-botones{grid-template-columns:1fr}}
 body.contraste-alto .foto-panel{background:#fff;color:#000;border-color:#000}
+
+/* v0.7.9: imprimir la ficha, solo la ficha. Última palabra en la
+   hoja para que ningún bloque print anterior (borrador, secciones
+   plegables) se cuele: con la clase puesta, todo lo que no sea
+   #ficha-imprimible desaparece del papel. */
+@media print{
+  body.imprimir-ficha>*:not(#ficha-imprimible){display:none!important}
+  body.imprimir-ficha header,body.imprimir-ficha main,body.imprimir-ficha footer,
+  body.imprimir-ficha details,body.imprimir-ficha button,body.imprimir-ficha nav{
+    display:none!important}
+  body.imprimir-ficha #ficha-imprimible{display:block!important;visibility:visible!important}
+}

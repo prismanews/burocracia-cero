@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 31/12/2026. Versión: v0.7.8 (un toque en «Explicar mi carta» explica; el aviso de datos personales ya no bloquea ni queda escondido en «Más opciones» cerrado).
+Actualizado: 31/12/2026. Versión: v0.7.9 (un solo botón «Imprimir o guardar PDF» al final de la vista previa; al imprimir solo sale la ficha).
 
 ## En una frase
 
@@ -21,6 +21,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
 - v0.6.0 (30/12/2026): bloques 1–5 de uso real; 349 comprobaciones; tipos futuros solo estructura pendiente de revisión en `TIPOS-CARTA.md`; prueba con 5–10 personas reales pendiente.
 - v0.7.3 (31/12/2026): nuevo tipo recibo/tasa local (12 tipos) tras prueba real de Óscar con foto de un recibo; organismo desde «ORGANISMO: X» y membrete Diputación/Ayuntamiento/Patronato, concepto, importe principal y plazo de pago con fechas; explicación en llano con domiciliación y recargos sin cifra inventada; texto largo sin clasificar ya no dice «con tan poco texto»; 414 comprobaciones.
+- v0.7.9 (31/12/2026): Óscar probó el botón imprimir arriba y abajo; con el de abajo basta y el de arriba le imprimió las secciones plegables. Fuera el de arriba, un solo botón al final de la vista previa; `@media print` oculta todo salvo `#ficha-imprimible` (última palabra en CSS), reflujo antes de imprimir y `beforeprint` sin abrir escritos con la ficha. 428 comprobaciones.
 - v0.7.8 (31/12/2026): Óscar notó que «Explicar mi carta» pedía dos toques. Causa: con datos personales detectados, el primer toque solo dejaba el aviso dentro de «Más opciones» cerrado, invisible. Ahora un toque explica y el aviso se ve arriba del resultado; estado de entrada fuera del desplegable. 426 comprobaciones.
 - v0.7.7 (31/12/2026): fallos del recibo IBI de Óscar corregidos con caso sintético sin datos personales; vista previa justo debajo de «Llevarme la explicación impresa» y botón grande «Imprimir o guardar PDF» arriba y abajo, siempre activo. 424 comprobaciones.
 - v0.7.6 (31/12/2026): foto con tope de 20 MB antes de decodificar y alternativas en el mensaje; Tesseract 5.1.1 fijado con SRI sha384 + crossOrigin (worker/core sin integrity posible desde la página); aviso visible si faltan BC_DATOS/BC_ESQUEMA/BC_VISTA/BC_RENDER; tests con fecha de referencia explícita y bloque asíncrono con catch y exitCode 1 (verificado forzando un fallo: sale 1); guía paso a paso regenerada con botones actuales y comillas limpias (tres ayudas comprobadas, verificado en datos); imágenes «¿Es fiable?» y textos de anuncio con privacidad por modalidad. Imágenes y PDF son binarios: quedan en local/ZIP, no suben por el conector de texto. 420 comprobaciones.
@@ -52,7 +53,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 426 comprobaciones OK (v0.7.8), y el validador editorial bloquea
+  estructural OK, 428 comprobaciones OK (v0.7.9), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir

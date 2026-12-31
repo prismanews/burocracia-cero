@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.8", "datos v0.7.8");
+ok(D.version === "0.7.9", "datos v0.7.9");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -749,7 +749,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.8") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.9") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.8")&&
-     html.includes("assets/estilo.css?v=0.7.8")&&html.includes("assets/app.js?v=0.7.8")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.8"),
+     html.includes("Beta pública ciudadana v0.7.9")&&
+     html.includes("assets/estilo.css?v=0.7.9")&&html.includes("assets/app.js?v=0.7.9")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.9"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1417,11 +1417,12 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      analizar("Puede recurrir en el plazo de 2 años.",null,"2026-12-31").plazos.length===1&&
      analizar("Tiene 80 años y plazo de 20 años.",null,"2026-12-31").plazos.length===0,
      "v0.7.7: años solo plazo con contexto y tope; Fecha Límite de Pago manda");
-  ok(appJs2.includes("botonImprimir+htmlFicha+botonImprimir")&&
+  ok(appJs2.includes("htmlFicha+botonImprimir")&&
+     !appJs2.includes("botonImprimir+htmlFicha")&&
      appJs2.includes('class="btn-imprimir-ficha">Imprimir o guardar PDF</button>')&&
      !appJs2.includes('btn-imprimir-ficha" class="secundario" disabled')&&
      css.includes(".vista-previa-ficha .btn-imprimir-ficha{display:block;width:100%"),
-     "v0.7.7: imprimir grande arriba y abajo de la vista previa, siempre activo");
+     "v0.7.9: un solo botón imprimir, al final de la vista previa, siempre activo");
   /* v0.7.8: un solo toque en «Explicar mi carta» (fallo iPhone de Óscar).
      El aviso de datos personales no bloquea ni queda escondido en un
      desplegable cerrado: se explica en el mismo toque y el aviso se
@@ -1438,5 +1439,21 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.indexOf('id="estado-entrada"')<html.indexOf("Más opciones, sin prisa")&&
      html.indexOf('id="estado-entrada"')>html.indexOf('id="btn-traducir"'),
      "v0.7.8: aviso visible en el resultado y estado fuera del desplegable cerrado");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.8)");
+  /* v0.7.9: Óscar probó imprimir arriba y abajo; con el de abajo
+     basta y el de arriba le imprimió las secciones plegables.
+     Un solo botón al final y @media print que oculta todo salvo
+     la ficha, con la última palabra en la hoja de estilos. */
+  ok((appJs2.match(/class="btn-imprimir-ficha">Imprimir o guardar PDF<\/button>/g)||[]).length===1&&
+     appJs2.includes("htmlFicha+botonImprimir")&&
+     !appJs2.includes("botonImprimir+htmlFicha")&&
+     appJs2.includes('previa.querySelector(".btn-imprimir-ficha")'),
+     "v0.7.9: un único botón «Imprimir o guardar PDF», solo abajo");
+  const cssPrintFicha=css.slice(css.lastIndexOf("/* v0.7.9: imprimir la ficha"));
+  ok(cssPrintFicha.includes("body.imprimir-ficha>*:not(#ficha-imprimible){display:none!important}")&&
+     cssPrintFicha.includes("body.imprimir-ficha #ficha-imprimible{display:block!important")&&
+     cssPrintFicha.includes("body.imprimir-ficha details")&&
+     appJs2.includes('if(document.body.classList.contains("imprimir-ficha"))return;')&&
+     appJs2.includes("void document.body.offsetHeight;"),
+     "v0.7.9: al imprimir solo sale la ficha; sin abrir escritos ni capturar antes de maquetar");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.9)");
 })().catch(e=>{console.error(e);process.exitCode=1;});

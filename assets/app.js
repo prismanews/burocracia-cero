@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.8 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.9 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -739,7 +739,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.8";
+const VERSION_BC="0.7.9";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -894,7 +894,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",
 if(location.hash) abrirSeccion(location.hash.slice(1));
 window.addEventListener("hashchange",()=>abrirSeccion(location.hash.slice(1)));
 let escritosEstabaAbierto=false;
-window.addEventListener("beforeprint",()=>{const e=$("escritos");escritosEstabaAbierto=!!(e&&e.open);if(e)e.open=true;});
+window.addEventListener("beforeprint",()=>{if(document.body.classList.contains("imprimir-ficha"))return;const e=$("escritos");escritosEstabaAbierto=!!(e&&e.open);if(e)e.open=true;});
 window.addEventListener("afterprint",()=>{const e=$("escritos");if(e)e.open=escritosEstabaAbierto;document.body.classList.remove("imprimir-ficha");});
 function hablar(texto,btn){
   if(!("speechSynthesis" in window)){
@@ -1306,9 +1306,9 @@ function explicarCarta(texto){
   $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
 
   /* Un paso claro: al pulsar, la vista previa aparece justo debajo
-     con «Imprimir o guardar PDF» grande arriba Y abajo, siempre
-     activo. Nada de botón apagado que parezca roto ni de buscarlo
-     al final de una vista previa larga. */
+     y al final, tras revisarla, un solo botón grande «Imprimir o
+     guardar PDF», siempre activo. Óscar probó arriba y abajo y
+     con el de abajo basta: un solo botón, sin duplicar. */
   $("btn-ficha").addEventListener("click",()=>{
     const modo=$("modo-ia").value;
     const ficha=fichaOrientacion(r,{esEjemplo,modo});
@@ -1323,13 +1323,17 @@ function explicarCarta(texto){
     $("ficha-imprimible").innerHTML=htmlFicha;
     const botonImprimir='<button type="button" class="btn-imprimir-ficha">Imprimir o guardar PDF</button>';
     const previa=$("vista-previa-ficha");
-    previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Para guardarla o imprimirla, pulsa el botón grande: está arriba y también al final.</p>'+
-      botonImprimir+htmlFicha+botonImprimir;
+    previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Al final tienes el botón grande para imprimirla o guardarla en PDF.</p>'+
+      htmlFicha+botonImprimir;
     previa.classList.remove("oculto");
-    previa.querySelectorAll(".btn-imprimir-ficha").forEach(b=>b.addEventListener("click",()=>{
+    previa.querySelector(".btn-imprimir-ficha").addEventListener("click",()=>{
       document.body.classList.add("imprimir-ficha");
+      /* Reflujo forzado: en iPhone la vista de impresión puede
+         capturar la página antes de aplicar la clase si no se
+         le da al navegador un instante de maquetación. */
+      void document.body.offsetHeight;
       window.print();
-    }));
+    });
     desplazarA(previa,{block:"start"});
   });
   $("btn-copiar-resumen").addEventListener("click",async e=>{
