@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.7 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.8 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -409,6 +409,34 @@ function esTextoEjemplo(texto){
 /* Tarjeta compartible sin datos personales: solo tipo genérico,
    estado prudente del plazo y siguiente paso genérico. Nunca el
    texto de la carta, ni organismo, ni fechas personales. */
+/* Distinción de confianza en el resultado: lo detectado en el texto
+   frente a nuestra interpretación orientativa. Lo que no consta se
+   dice con anti-vacío, nunca se rellena por deducción. */
+function distincionResultado(r,fechaImportante){
+  const organismo=r.organismo&&r.organismo!=="No identificado con seguridad"?r.organismo:null;
+  const fechaCarta=fechaCivil(r.fechaCarta);
+  const dice=[
+    "Organismo remitente: "+(organismo||"no identificado en el texto analizado — comprobar quién firma en el encabezado o pie de la notificación"),
+    "Fecha de la carta: "+(fechaCarta?formatoFecha(fechaCarta):"no identificada en el texto analizado — comprobar en el encabezado o pie de la notificación"),
+    r.plazos&&r.plazos.length
+      ? "Plazo mencionado: "+r.plazos.map(x=>x.cantidad+" "+x.etiquetaModalidad+(x.fragmento?" («"+x.fragmento+"»)":"")).join("; ")
+      : "Plazo mencionado: no identificado en el texto analizado — comprobar en el encabezado o pie de la notificación",
+    r.importes&&r.importes.length
+      ? "Importes que aparecen: "+r.importes.join(", ")
+      : "Importes: no identificado en el texto analizado — comprobar en el cuerpo de la notificación",
+    "Enlace oficial: "+(r.enlaceOficial||"no consta en el texto analizado — comprobar en el encabezado o pie de la notificación")
+  ];
+  const entendemos=r.tipoId?[
+    "Parece: "+r.tipo+(r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":"")+(organismo?" de "+organismo:"")+". "+r.explicacion,
+    "Qué te piden: "+r.siguientePaso+" Confirma el plazo en la carta original y guarda el justificante si respondes.",
+    "Qué plazo tienes: "+(fechaImportante||"No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes en la carta original.")
+  ]:[
+    "No hemos podido interpretar esta carta con suficiente seguridad. No inventamos una explicación.",
+    "Consulta el documento original completo o pide ayuda presencial (Servicios Sociales, justicia gratuita o el organismo que la firma) antes de responder o pagar.",
+    "Qué plazo tienes: "+(fechaImportante||"No hemos encontrado un plazo claro. Conviene comprobarlo cuanto antes en la carta original.")
+  ];
+  return {dice,entendemos};
+}
 function tarjetaResumen(r){
   const estado=estadoResultado(r);
   const plazo=r.plazos&&r.plazos.length
@@ -427,8 +455,8 @@ function tarjetaResumen(r){
    IA externa solo envía si la persona la activa. */
 function privacidadModo(modo){
   if(modo==="byok") return "Privacidad en este modo: si explicas con este modo, tu carta se envía a Groq, la empresa configurada. El alojamiento registra la visita.";
-  if(modo==="local") return "Privacidad en este modo: tu carta se lee en tu navegador y no se envía a una IA externa por esta herramienta. Se descarga código y un modelo de terceros; esos servidores registran la conexión. El alojamiento registra la visita.";
-  return "Privacidad en este modo: tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.";
+  if(modo==="local") return "Privacidad en este modo: tu carta se procesa en tu navegador y no se envía a una IA externa por esta herramienta. Se descarga código y un modelo de terceros; esos servidores registran la conexión. El alojamiento registra la visita.";
+  return "Privacidad en este modo: tu carta se procesa en este dispositivo. No se envía a una IA en el modo básico. El alojamiento registra la visita.";
 }
 function nombreModo(modo){return modo==="byok"?"IA externa con tu clave":modo==="local"?"IA en tu navegador":"básico";}
 const NO_IDENTIFICADO="No identificado en el texto analizado — comprobar en el encabezado o pie de la notificación";
@@ -503,7 +531,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.7";
+const VERSION_BC="0.6.8";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -810,7 +838,10 @@ function explicarCarta(texto){
   const quePiden=r.tipoId?("Qué te piden. "+r.siguientePaso)
     :"Qué te piden. No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial.";
   const quePlazo="Qué plazo tienes. "+fechaImportante;
-  bloquesParaEscuchar=[...(esEjemplo?["Esto es un ejemplo de prueba. No es tu carta ni un caso real."]:[]),queDice,quePiden,quePlazo,
+  const distincion=distincionResultado(r,fechaImportante);
+  bloquesParaEscuchar=[...(esEjemplo?["Esto es un ejemplo de prueba. No es tu carta ni un caso real."]:[]),
+    "Lo que dice tu carta. "+distincion.dice.join(". "),
+    "Lo que entendemos. "+distincion.entendemos.join(" "),queDice,quePiden,quePlazo,
     "¿Y ahora qué hago? "+accion.titulo+". "+accion.detalle,
     "Esto es una orientación, no asesoría legal. No decidas pagos ni recursos solo por esta explicación."];
   textoParaEscuchar=bloquesParaEscuchar.join(" ")+" "+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" "+selloGenerado();
@@ -821,12 +852,17 @@ function explicarCarta(texto){
    <br><span class="meta">Resumen orientativo. Si no estamos seguros, lo decimos.</span></div></div>
    <div class="resultado-simple">
     <h3 tabindex="-1" id="resultado-titulo">${esEjemplo?"Este ejemplo":"Tu carta"}, en palabras sencillas</h3>
-    <dl>
-     <div><dt>Qué dice</dt><dd>${r.tipoId?`<strong>${esc(r.tipo)}</strong>${r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":""} de ${esc(r.organismo)}. ${esc(r.explicacion)}${r.importes.length?" Importes que aparecen: "+r.importes.map(esc).join(", ")+".":""}`:"No lo sé con esta carta: revisa el encabezado y quién la firma. Puede que sea un documento que aún no cubrimos."}</dd></div>
-     <div><dt>Qué te piden</dt><dd>${r.tipoId?esc(r.siguientePaso)+" Confirma el plazo en la carta original y guarda el justificante si respondes.":"No lo sé con esta carta: revisa el párrafo donde te piden algo. Si no aparece, busca ayuda presencial."}</dd></div>
-     <div class="plazo-bloque"><dt>Qué plazo tienes</dt><dd>${esc(fechaImportante)}</dd></div>
-    </dl>
-    <p class="guia-paso"><strong>Lee estos tres bloques.</strong> Después elige una acción: preparar tu respuesta, imprimir la ficha o pedir ayuda presencial.</p>
+    <section class="distincion distincion-dice" aria-labelledby="titulo-dice">
+     <h4 id="titulo-dice">Lo que dice tu carta</h4>
+     <p class="meta">Datos detectados en el texto que has pegado. Si algo no consta, lo decimos.</p>
+     <ul>${distincion.dice.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul>
+    </section>
+    <section class="distincion distincion-entendemos" aria-labelledby="titulo-entendemos">
+     <h4 id="titulo-entendemos">Lo que entendemos</h4>
+     <p class="meta">Interpretación orientativa, no una lectura jurídica completa.</p>
+     ${distincion.entendemos.map(x=>"<p>"+esc(x)+"</p>").join("")}
+    </section>
+    <p class="guia-paso"><strong>Lee los dos bloques.</strong> Después elige una acción: preparar tu respuesta, llevarte la explicación impresa o pedir ayuda presencial.</p>
     <div class="respuesta-sugerida">
      ${plantillaSugerida?`
      <h4>Tu respuesta, ya elegida para ti</h4>
@@ -844,9 +880,9 @@ function explicarCarta(texto){
       <button type="button" id="btn-otros-escritos" class="secundario">Ver los escritos disponibles</button>
      </div>`}
     </div>
-    <p class="guia-paso"><strong>Elige solo lo que necesites ahora:</strong> preparar tu ficha A4, escuchar la explicación o guardarla en este dispositivo.</p>
+    <p class="guia-paso"><strong>Elige solo lo que necesites ahora:</strong> llevarte la explicación impresa, escuchar la explicación o guardarla en este dispositivo.</p>
     <div class="resultado-acciones noprint">
-     <button type="button" id="btn-ficha">Preparar ficha A4</button>
+     <button type="button" id="btn-ficha">Llevarme la explicación impresa</button>
      <button type="button" id="btn-imprimir-ficha" class="secundario" disabled>Imprimir o guardar PDF</button>
      <button type="button" id="btn-copiar-resumen" class="secundario">Copiar explicación en texto</button>
      <button type="button" id="btn-copiar-tarjeta" class="secundario">Copiar resumen sin datos personales</button>
@@ -928,7 +964,7 @@ function explicarCarta(texto){
       '<footer><p>'+esc(ficha.pie).replace(/\n/g,"<br>")+'</p></footer></article>';
     $("ficha-imprimible").innerHTML=htmlFicha;
     const previa=$("vista-previa-ficha");
-    previa.innerHTML='<h4>Vista previa de tu ficha A4</h4><p class="meta">Revísala aquí. Cuando esté bien, pulsa «Imprimir o guardar PDF».</p>'+htmlFicha;
+    previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Cuando esté bien, pulsa «Imprimir o guardar PDF».</p>'+htmlFicha;
     previa.classList.remove("oculto");
     $("btn-imprimir-ficha").disabled=false;
     previa.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1223,4 +1259,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};

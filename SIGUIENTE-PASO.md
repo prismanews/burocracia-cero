@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 30/12/2026, noche. Versión: v0.6.7 (secuencia exacta, copia única y chequeo iPhone Safari).
+Actualizado: 31/12/2026. Versión: v0.6.8 (confianza y entrada limpia).
 
 ## En una frase
 
@@ -20,6 +20,7 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): sobrio con un golpe visual. Papel cálido, verde botella en títulos, botón principal naranja teja con texto oscuro (AA), sello «0» junto a la marca y tipografía del sistema sin descargar fuentes de terceros. Fraunces/Atkinson autoalojadas quedan como mejora si Óscar sube los woff2.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
 - v0.6.0 (30/12/2026): bloques 1–5 de uso real; 349 comprobaciones; tipos futuros solo estructura pendiente de revisión en `TIPOS-CARTA.md`; prueba con 5–10 personas reales pendiente.
+- v0.6.8 (31/12/2026): resultado dice/entendemos con anti-vacío y salida segura, entrada limpia sin ficha, frase de cobertura, quién está detrás y fecha de comprobación visible en ayudas; 386 comprobaciones.
 - v0.6.7 (30/12/2026): ejemplo anclado encima del campo con etiqueta literal y mismo flujo manual, verbos por etapa con posteriores deshabilitados hasta explicación/vista previa, privacidad junto al modo activo coincidente con la ficha A4, copia única de botones, distintivo de ejemplo ficticio y chequeo preventivo iPhone Safari; 381 comprobaciones.
 - v0.6.6 (30/12/2026): sin manual de usuario; guía integrada en el flujo, botones que dicen la acción, ejemplo explicado a un clic junto al botón principal, tarjeta «Cómo funciona esto» de tres pasos, privacidad por modalidad sin frase absoluta y hoja A4 para asociaciones con QR local (`hoja-asociaciones.html` y PDF local); 373 comprobaciones.
 - v0.6.5 (30/12/2026): ficha con contexto mínimo (organismo, fecha de la carta si consta, catálogo y fecha de generación, sin hash), ausencia adaptada a cada campo, A4 con márgenes y papel sin botones ni navegación; 366 comprobaciones.
@@ -40,7 +41,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 381 comprobaciones OK (v0.6.7), y el validador editorial bloquea
+  estructural OK, 386 comprobaciones OK (v0.6.8), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir

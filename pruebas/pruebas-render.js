@@ -46,7 +46,9 @@ module.exports = function pruebasRender() {
   ok(aprobada.vista.bucket === "catalogo_activo", "render: ficha real aprobada -> catálogo activo");
   const pubFecha = nuevoContenedor();
   render.renderizarCatalogoPublico([aprobada], pubFecha);
-  ok(pubFecha.textContent.includes("comprobado el 2026-12-30") &&
+  ok(pubFecha.textContent.includes("Última comprobación: 30/12/2026") &&
+     pubFecha.textContent.indexOf("Última comprobación: 30/12/2026") < pubFecha.textContent.indexOf("Organismo:") &&
+     pubFecha.textContent.includes("comprobado el 2026-12-30") &&
      pubFecha.textContent.includes("antes del 2027-01-26"),
      "render: fecha de comprobación y próxima revisión visibles");
   ok(Object.isFrozen(aprobada) && Object.isFrozen(aprobada.vista),

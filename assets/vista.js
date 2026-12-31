@@ -47,6 +47,9 @@ function vistaAyuda(a) {
         " en la web oficial. Volveremos a comprobarlo antes del " + proxima +
         " (esa fecha es nuestro control, no la caducidad de la ayuda)"
       : "Información pendiente de revisión: sin fecha válida de comprobación",
+    comprobacionEtiqueta: verificada
+      ? "Última comprobación: " + verificada.slice(8,10) + "/" + verificada.slice(5,7) + "/" + verificada.slice(0,4)
+      : "Última comprobación: no consta fecha válida",
     responsableRevision: a.responsableRevision,
     requisitosEtiqueta: a.tipo === "orientacion"
       ? "Qué puedes pedir o comprobar" : "Requisitos a comprobar en la fuente",

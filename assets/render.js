@@ -62,6 +62,11 @@ function renderizarCatalogoPublico(modelos, contenedor) {
     const art = el(doc, "article", null, "tarjeta");
     art.appendChild(el(doc, "h3", f.titulo || ""));
     art.appendChild(el(doc, "p", f.descripcion || ""));
+    if (f.comprobacionEtiqueta) {
+      const pComprobada = el(doc, "p", null, "ayuda-comprobada");
+      pComprobada.appendChild(el(doc, "strong", f.comprobacionEtiqueta));
+      art.appendChild(pComprobada);
+    }
     const meta = [f.tipoEtiqueta, f.categoria, f.ambito, f.certeza]
       .filter(t => typeof t === "string" && t.trim()).join(" · ");
     if (meta) art.appendChild(el(doc, "p", meta, "meta"));

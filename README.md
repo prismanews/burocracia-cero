@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.7
+# Burocracia Cero — v0.6.8
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (381 comprobaciones en v0.6.7; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (386 comprobaciones en v0.6.8; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -445,3 +445,18 @@ eventos y mismo flujo, `@media print` sin overflow/max-height/
 sticky/fixed/transiciones en ficha o ancestros, y `window.print()`
 directo con la ficha ya poblada, sin timeout largo ni modales.
 381 comprobaciones.
+
+## Cambios v0.6.7 → v0.6.8 (confianza y entrada limpia, 2026-12-31)
+
+Auditoría como cliente exigente y de fricción de entrada aplicadas:
+resultado con dos bloques, «Lo que dice tu carta» (detectado, con
+anti-vacío) y «Lo que entendemos» (interpretación orientativa), y
+salida clara si no se interpreta con seguridad. Entrada limpia:
+ejemplo, campo y «Explicar mi carta» protagonistas, fragmento antes
+del aviso de datos, privacidad breve por modalidad junto al campo
+con enlace a la completa, «Ocultar mis datos personales» visible y
+ficha/imprimir solo en el resultado como «Llevarme la explicación
+impresa». Frase de cobertura antes del formulario. Sección
+«Quién está detrás de Burocracia Cero» con autoría y responsabilidad
+editorial, sin atención personalizada. Fecha de última comprobación
+muy visible en cada ayuda. 386 comprobaciones.

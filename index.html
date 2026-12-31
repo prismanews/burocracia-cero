@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://prismanews.github.io/burocracia-cero/image.png">
 <meta name="theme-color" content="#1B4D3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231B4D3E'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23fff7e8' font-family='Georgia,serif' font-weight='bold'%3E0%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/estilo.css?v=0.6.7">
+<link rel="stylesheet" href="assets/estilo.css?v=0.6.8">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -43,30 +43,27 @@
     <div id="pantalla-entrada">
     <div class="tarjeta">
       <p class="aviso-legal"><strong>Orientación, no asesoramiento jurídico.</strong> Te ayudamos a entender tu carta. No decidimos por ti.</p>
+      <p class="frase-cobertura">Si tu carta no está entre los ejemplos, también puedes probar. Si no la reconocemos, te lo diremos sin inventar.</p>
       <div class="entrada-cabecera">
         <label for="carta">Pon aquí el texto de tu carta <button type="button" id="btn-ayuda-carta" class="ayuda-contextual" aria-expanded="false" aria-controls="ayuda-carta-linea" aria-label="Ayuda: qué poner en este campo">?</button></label>
         <button type="button" id="btn-ejemplo" class="secundario ejemplo-anclado">Probar con una carta de ejemplo</button>
       </div>
       <p class="meta oculto" id="ayuda-carta-linea">Pega solo el texto de tu carta. Sin contraseñas ni códigos. Luego pulsa «Explicar mi carta».</p>
-      <p class="aviso-privacidad">Antes de pegar: quita DNI, IBAN, expedientes (el número de tu trámite), dirección y teléfono, o sustitúyelos por [DATO OMITIDO]. Nunca contraseñas, códigos SMS ni datos bancarios completos.</p>
+      <p class="meta" id="ayuda-carta">Puedes pegar un fragmento. No hace falta que pongas toda la carta.</p>
+      <p class="aviso-privacidad">Si puedes, quita DNI, IBAN, expedientes (el número de tu trámite), dirección y teléfono, o sustitúyelos por [DATO OMITIDO]. Nunca contraseñas, códigos SMS ni datos bancarios completos.</p>
       <p class="distintivo-ejemplo oculto" id="distintivo-ejemplo" role="note">Ejemplo ficticio cargado. No es tu carta.</p>
       <textarea id="carta" rows="5" aria-describedby="ayuda-carta privacidad-modo-entrada" placeholder="Ejemplo: «Se le requiere para que aporte la documentación…»"></textarea>
-      <p class="meta" id="ayuda-carta">Puedes copiar un fragmento. No hace falta que pongas toda la carta.</p>
-      <p class="privacidad-modo" id="privacidad-modo-entrada" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.</p>
+      <button type="button" id="btn-limpiar" class="secundario">Ocultar mis datos personales</button>
+      <button type="button" id="btn-deshacer-limpieza" class="secundario oculto">Deshacer: mostrar mis datos otra vez</button>
+      <p class="privacidad-modo" id="privacidad-modo-entrada" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se procesa en este dispositivo. No se envía a una IA en el modo básico. El alojamiento registra la visita. <a href="#privacidad">Privacidad completa</a></p>
       <details class="detalle"><summary>¿Cuándo te llegó? Solo si quieres estimar el plazo</summary>
       <label for="fecha-notificacion">Fecha de notificación</label>
       <input id="fecha-notificacion" type="date" aria-describedby="ayuda-fecha">
       <p class="meta" id="ayuda-fecha">Es solo una estimación. No incluye festivos. Si tu carta no dice cómo contar, verás dos posibilidades.</p></details>
       <button type="button" id="btn-traducir" class="btn-grande" disabled aria-describedby="ayuda-explicar">Explicar mi carta</button>
       <p class="meta" id="ayuda-explicar">Pega al menos un párrafo de tu carta para poder explicarla. Sin cuenta.</p>
-      <div class="etapas-posteriores" aria-label="Pasos posteriores, disponibles tras ver la explicación">
-        <button type="button" class="secundario" disabled>Preparar ficha A4</button>
-        <button type="button" class="secundario" disabled>Imprimir o guardar PDF</button>
-      </div>
-      <p class="meta">La ficha y la impresión se activan después de ver tu explicación.</p>
+      <details class="detalle opciones-secundarias"><summary>Otras opciones de esta pantalla</summary>
       <button type="button" id="btn-pegar" class="secundario">Pegar desde el portapapeles</button>
-      <button type="button" id="btn-limpiar" class="secundario">Ocultar mis datos personales</button>
-      <button type="button" id="btn-deshacer-limpieza" class="secundario oculto">Deshacer: mostrar mis datos otra vez</button>
       <div class="barra-accesible" role="toolbar" aria-label="Ayudas de lectura">
         <button type="button" id="btn-letra" aria-pressed="false">A+ Letra más grande</button>
         <button type="button" id="btn-contraste" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg> Contraste alto</button>
@@ -80,6 +77,7 @@
         <button type="button" id="btn-borrar" class="secundario borrar">Borrar mi carta y lo guardado</button>
         <p class="meta">Solo se guarda si pulsas «Guardar en este dispositivo». Se guarda solo en tu navegador; si borras datos del navegador, se pierde. Quien use este dispositivo podrá verlo. «Borrar mi carta y lo guardado» lo elimina.</p>
       </div>
+      </details>
     </div>
     </div>
     <div id="pantalla-resultado" class="oculto">
@@ -94,7 +92,7 @@
         <option value="local">Inteligencia artificial en tu navegador (IA local, experimental: descarga un modelo)</option>
         <option value="byok">Usar tu propia clave de un servicio de IA (BYOK, avanzado: tu texto se envía a Groq, la empresa configurada)</option>
       </select>
-      <p class="privacidad-modo" id="privacidad-modo-avanzado" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se lee en tu dispositivo y no se envía a ninguna IA. El alojamiento registra la visita.</p>
+      <p class="privacidad-modo" id="privacidad-modo-avanzado" aria-live="polite"><strong>Modo activo: básico.</strong> Tu carta se procesa en este dispositivo. No se envía a una IA en el modo básico. El alojamiento registra la visita.</p>
       <div id="zona-byok" class="oculto">
         <label for="clave-byok">Tu clave de Groq, la empresa configurada (solo vive en esta pestaña; no se guarda)</label>
         <input id="clave-byok" type="password" autocomplete="off" placeholder="Pega tu clave solo si sabes lo que haces">
@@ -114,7 +112,7 @@
       <li><strong>3. Da el siguiente paso.</strong><span>Prepara un borrador, llévate la ficha impresa o pide ayuda presencial.</span></li>
     </ol>
     <p><strong>Qué no hace:</strong> no sustituye a un abogado, a un trabajador social ni al organismo que firma tu carta. Los plazos son orientativos y los escritos son borradores para revisar.</p>
-    <p><strong>Privacidad, según el modo:</strong> en modo básico, tu carta se lee en tu dispositivo y no se envía a ninguna IA. La IA externa es opcional y solo envía tu texto si tú la activas. Como en cualquier web, el alojamiento registra la visita.</p>
+    <p><strong>Privacidad, según el modo:</strong> en modo básico, tu carta se procesa en este dispositivo y no se envía a una IA en el modo básico. La IA externa es opcional y solo envía tu texto si tú la activas. Como en cualquier web, el alojamiento registra la visita.</p>
     <p><a href="hoja-asociaciones.html">Hoja A4 para imprimir y dejar en una asociación</a></p>
   </details>
 
@@ -231,6 +229,10 @@
       </ul>
     </div>
   </details>
+<details class="seccion-plegable" id="quien-detras"><summary><h2>Quién está detrás de Burocracia Cero</h2></summary>
+    <p>Burocracia Cero es una herramienta ciudadana creada por <strong>Óscar Valero Romero</strong>, vecino de Fuenlabrada. La responsabilidad editorial de esta página y de sus fichas es suya.</p>
+    <p>Contacto para errores o mejoras: <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">ovalero@gmail.com</a>. No envíes cartas con datos personales. No ofrecemos atención personalizada ni revisamos casos por correo.</p>
+  </details>
 <details class="seccion-plegable" id="contribuir"><summary><h2>Cómo contribuir y reportar errores</h2></summary>
     <p>¿Ves un error? <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">Cuéntanoslo por correo</a>: <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">ovalero@gmail.com</a>. No envíes cartas con datos personales.</p>
     <ol>
@@ -243,15 +245,15 @@
 </main>
 <div id="ficha-imprimible" class="solo-impresion" aria-hidden="true"></div>
 <footer>
-  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.6.7 (30/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
-  <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Código <a href="LICENSE">MIT</a> · Textos <a href="LICENSE-TEXTOS.md">CC BY-SA 4.0</a>. Contacto: <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">ovalero@gmail.com</a>. Última revisión de esta página: 30/12/2026.</p>
+  <p><strong>Burocracia Cero</strong> · Beta pública ciudadana v0.6.8 (31/12/2026). ¿Conoces a alguien con una carta parecida? <button type="button" id="btn-compartir-pie" class="enlace-boton">Compártelo por WhatsApp</button> — solo se comparte la herramienta, nunca tu carta.</p>
+  <p>Código publicado para revisión en <a href="https://github.com/prismanews/burocracia-cero">github.com/prismanews/burocracia-cero</a>, pensado para que abogados, trabajadores sociales y vecinos propongan mejoras revisadas, con fuente oficial y fecha en cada ficha. Código <a href="LICENSE">MIT</a> · Textos <a href="LICENSE-TEXTOS.md">CC BY-SA 4.0</a>. Contacto: <a href="mailto:ovalero@gmail.com?subject=Burocracia%20Cero%3A%20error%20o%20mejora">ovalero@gmail.com</a>. Última revisión de esta página: 31/12/2026.</p>
 </footer>
 <noscript><div class="aviso" role="alert"><strong>Esta herramienta necesita JavaScript.</strong> Sin él no se puede traducir la carta ni mostrar plantillas y ayudas. Actívalo en tu navegador o pide ayuda presencial.</div></noscript>
-<script src="datos/datos.js?v=0.6.7"></script>
-<script src="datos/esquema.js?v=0.6.7"></script>
-<script src="assets/provider.js?v=0.6.7"></script>
-<script src="assets/vista.js?v=0.6.7"></script>
-<script src="assets/render.js?v=0.6.7"></script>
-<script src="assets/app.js?v=0.6.7"></script>
+<script src="datos/datos.js?v=0.6.8"></script>
+<script src="datos/esquema.js?v=0.6.8"></script>
+<script src="assets/provider.js?v=0.6.8"></script>
+<script src="assets/vista.js?v=0.6.8"></script>
+<script src="assets/render.js?v=0.6.8"></script>
+<script src="assets/app.js?v=0.6.8"></script>
 </body>
 </html>
