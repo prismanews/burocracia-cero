@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.9
+# Burocracia Cero — v0.6.10
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (391 comprobaciones en v0.6.9; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (396 comprobaciones en v0.6.10; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -475,3 +475,16 @@ Accesibilidad compacta visible (letra grande, contraste,
 escuchar) sin competir con la tarea. Sin dominio propio, sin
 analítica y sin páginas SEO por problema: decisión de Óscar y
 medio plazo. 391 comprobaciones.
+
+## Cambios v0.6.9 → v0.6.10 (ejemplo visible y scroll estable, 2026-12-31)
+
+Prueba de Óscar en iPhone: «Probar con una carta de ejemplo» ya no
+explica automáticamente ni salta al resultado. Carga el texto, muestra
+el distintivo de ejemplo ficticio y aterriza en el campo para leerlo;
+explicar es el siguiente toque. «Ver el ejemplo explicado» sigue siendo
+la acción separada que explica directamente. Enlaces internos y botones
+usan un solo desplazamiento por acción (`desplazarA`), sin sumar salto
+nativo, `scrollIntoView` y `focus()`: respeta `prefers-reduced-motion`,
+enfoca con `preventScroll` y deja hueco para la barra de pasos fija con
+`scroll-padding-top`/`scroll-margin-top`. Tras explicar, aterrizaje
+estable en el título del resultado. 396 comprobaciones.

@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.6.9 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.6.10 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -531,7 +531,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.6.9";
+const VERSION_BC="0.6.10";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -638,8 +638,31 @@ function abrirSeccion(id){
   if(el&&el.tagName==="DETAILS") el.open=true;
   return el;
 }
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",()=>{
-  abrirSeccion(a.getAttribute("href").slice(1));
+/* v0.6.10: un solo desplazamiento por acción. En iOS Safari, sumar
+   el salto nativo del ancla, scrollIntoView y focus() hacía que la
+   página subiera y bajara a lo loco. Todo pasa por desplazarA():
+   respeta prefers-reduced-motion y enfoca sin volver a desplazar. */
+const movimientoReducido=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function desplazarA(el,opciones={}){
+  if(!el) return;
+  const block=opciones.block||"start";
+  const foco=opciones.focus||null;
+  requestAnimationFrame(()=>{
+    el.scrollIntoView({behavior:movimientoReducido()?"auto":"smooth",block});
+    if(foco) foco.focus({preventScroll:true});
+  });
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
+  const href=a.getAttribute("href");
+  if(!href||href==="#") return;
+  const id=decodeURIComponent(href.slice(1));
+  const el=abrirSeccion(id);
+  if(!el) return;
+  e.preventDefault();
+  if(location.hash!=="#"+id) history.pushState(null,"","#"+id);
+  const destino=el.tagName==="DETAILS"?el.querySelector("summary"):el;
+  if(destino&&!destino.hasAttribute("tabindex")&&!/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(destino.tagName)) destino.setAttribute("tabindex","-1");
+  desplazarA(el,{focus:destino});
 }));
 if(location.hash) abrirSeccion(location.hash.slice(1));
 window.addEventListener("hashchange",()=>abrirSeccion(location.hash.slice(1)));
@@ -678,8 +701,8 @@ function compartirWhatsApp(){
 /* --- Portada y barra accesible --- */
 $("btn-pegar").addEventListener("click",async()=>{
   mostrarPantalla(1);
-  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});
-  $("carta").focus();
+  desplazarA(document.getElementById("traductor"));
+  $("carta").focus({preventScroll:true});
   try{
     const t=await navigator.clipboard.readText();
     if(t&&t.trim().length>=30&&!$("carta").value.trim()){
@@ -711,9 +734,9 @@ function marcarPaso(n){
   });
 }
 $("paso-1").addEventListener("click",()=>{mostrarPantalla(1);
-  document.getElementById("traductor").scrollIntoView({behavior:"smooth"});$("carta").focus();});
+  desplazarA(document.getElementById("traductor"));$("carta").focus({preventScroll:true});});
 $("paso-2").addEventListener("click",()=>{if(ultimoResultado){mostrarPantalla(2);
-  document.getElementById("pantalla-resultado").scrollIntoView({behavior:"smooth"});}});
+  desplazarA(document.getElementById("pantalla-resultado"));}});
 $("btn-ayuda-carta").addEventListener("click",e=>{
   const ayuda=$("ayuda-carta-linea");const abrir=ayuda.classList.toggle("oculto")===false;
   e.currentTarget.setAttribute("aria-expanded",abrir?"true":"false");});
@@ -931,12 +954,12 @@ function explicarCarta(texto){
     <p class="meta"><strong>Nivel de certeza:</strong> ${esc(r.certeza)} Esto orienta, no sustituye asesoramiento jurídico ni administrativo.</p>
    </details>
    ${r.glosario.length?`<details class="detalle"><summary>Palabras difíciles de tu carta</summary><ul>${r.glosario.map(([k,v])=>`<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}</ul></details>`:""}`;
-  $("btn-volver").addEventListener("click",()=>{mostrarPantalla(1);document.getElementById("traductor").scrollIntoView({behavior:"smooth"});$("carta").focus();});
+  $("btn-volver").addEventListener("click",()=>{mostrarPantalla(1);desplazarA(document.getElementById("traductor"));$("carta").focus({preventScroll:true});});
   const btnSugerida=$("btn-respuesta-sugerida");
   if(btnSugerida) btnSugerida.addEventListener("click",()=>abrirRespuestaSugerida(plantillaSugerida.id,r,fecha));
   $("btn-otros-escritos").addEventListener("click",()=>{
     sel.value="";pintarCampos();
-    abrirSeccion("escritos").scrollIntoView({behavior:"smooth",block:"start"});
+    desplazarA(abrirSeccion("escritos"),{block:"start"});
     sel.focus({preventScroll:true});
   });
   $("btn-escuchar-resultado").addEventListener("click",e=>{
@@ -945,7 +968,7 @@ function explicarCarta(texto){
   });
   $("btn-guardar-caso-resultado").addEventListener("click",guardarCaso);
   $("btn-ver-ayudas-resultado").addEventListener("click",()=>{marcarPaso(3);
-    abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth",block:"start"});});
+    desplazarA(abrirSeccion("ayudas-seccion"),{block:"start"});});
   $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
 
   /* Dos pasos exactos: primero preparar y ver la ficha; solo
@@ -967,7 +990,7 @@ function explicarCarta(texto){
     previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Cuando esté bien, pulsa «Imprimir o guardar PDF».</p>'+htmlFicha;
     previa.classList.remove("oculto");
     $("btn-imprimir-ficha").disabled=false;
-    previa.scrollIntoView({behavior:"smooth",block:"start"});
+    desplazarA(previa,{block:"start"});
   });
   $("btn-imprimir-ficha").addEventListener("click",()=>{
     if($("btn-imprimir-ficha").disabled) return;
@@ -1025,8 +1048,7 @@ function explicarCarta(texto){
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   });
   mostrarPantalla(2);
-  document.getElementById("pantalla-resultado").scrollIntoView({behavior:"smooth",block:"start"});
-  const titulo=$("resultado-titulo"); if(titulo) titulo.focus({preventScroll:true});
+  desplazarA(document.getElementById("pantalla-resultado"),{block:"start",focus:$("resultado-titulo")});
 }
 let casoAntesDeBorrar=null, temporizadorDeshacerBorrar=null;
 $("btn-borrar").addEventListener("click",()=>{
@@ -1060,36 +1082,34 @@ $("btn-borrar").addEventListener("click",()=>{
 });
 function verEjemplo(){
   const seccion=abrirSeccion("ejemplo-seccion");
-  seccion.scrollIntoView({behavior:"smooth",block:"start"});
+  desplazarA(seccion,{block:"start"});
   $("titulo-ejemplo").focus({preventScroll:true});
 }
-function cargarEjemplo(traducir){
-  /* Mismo flujo que la entrada manual: valor, eventos input/change,
-     etapas dependientes habilitadas en el mismo gesto y explicación
-     por el mismo botón. No solo textarea.value. */
-  $("carta").value=TEXTO_EJEMPLO_APREMIO;
+function cargarEjemplo(traducir,texto=TEXTO_EJEMPLO_APREMIO){
+  /* Mismo flujo que la entrada manual: valor, eventos input/change y
+     etapas dependientes habilitadas en el mismo gesto. No solo
+     textarea.value. «Probar con una carta de ejemplo» solo carga y
+     enseña el texto; explicar es el siguiente toque de la persona.
+     Solo «Ver el ejemplo explicado» explica directamente. */
+  $("carta").value=texto;
   $("carta").dispatchEvent(new Event("input",{bubbles:true}));
   $("carta").dispatchEvent(new Event("change",{bubbles:true}));
   resultadoEsEjemplo=true;actualizarEtapas();
   mostrarPantalla(1);
   if(traducir){$("btn-traducir").click();}
   else{
-    estado($("estado-entrada"),"Ejemplo cargado en la caja de arriba. Pulsa «Explicar mi carta» para ver la explicación.","ok");
-    $("btn-traducir").scrollIntoView({behavior:"smooth",block:"center"});
-    $("btn-traducir").focus({preventScroll:true});
+    $("ayuda-explicar").textContent="Ejemplo cargado en la caja. Lee el texto y, cuando quieras, pulsa «Explicar mi carta».";
+    estado($("estado-entrada"),"Ejemplo cargado en la caja. Lee el texto y, cuando quieras, pulsa «Explicar mi carta».","ok");
+    desplazarA($("distintivo-ejemplo"));
   }
 }
-$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
+$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false));
 $("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true));
-$("btn-ejemplo-requerimiento").addEventListener("click",()=>{
-  $("carta").value="Ejemplo ficticio. Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte el documento que falta en su solicitud. Si no lo aporta, se le tendrá por desistido.";
-  $("carta").dispatchEvent(new Event("input"));
-  resultadoEsEjemplo=true;
-  $("btn-traducir").click();
-});
+$("btn-ejemplo-requerimiento").addEventListener("click",()=>cargarEjemplo(false,
+  "Ejemplo ficticio. Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte el documento que falta en su solicitud. Si no lo aporta, se le tendrá por desistido."));
 $("btn-ejemplo-bono").addEventListener("click",()=>{
   $("busca-ayuda").value="bono social";buscarAyudas();
-  abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth"});
+  desplazarA(abrirSeccion("ayudas-seccion"));
 });
 
 /* --- Explicación asistida: provider rules/byok/local desacoplado.
@@ -1171,7 +1191,7 @@ function abrirRespuestaSugerida(plantillaId,r,fechaNotificacion){
     rellenar("plazoIndicado",r.plazos[0].cantidad+" "+r.plazos[0].etiquetaModalidad);
   rellenar("fechaEscrito",new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}));
   estado($("estado-escrito"),"Ya está elegido el borrador que encaja con tu carta y rellenados solo los datos claros. Revísalos, completa el resto y, si no encaja, cambia el tipo de escrito arriba.","ok");
-  abrirSeccion("escritos").scrollIntoView({behavior:"smooth",block:"start"});
+  desplazarA(abrirSeccion("escritos"),{block:"start"});
   $("titulo-escritos").focus({preventScroll:true});
 }
 
@@ -1180,7 +1200,7 @@ function huecosSinCompletar(){
 }
 $("btn-generar").addEventListener("click",()=>{
   const p=D.plantillas.find(x=>x.id===sel.value);
-  if(!p){estado($("estado-escrito"),"Elige primero un tipo de escrito.","error");sel.focus();return;}
+  if(!p){estado($("estado-escrito"),"Elige primero un tipo de escrito.","error");sel.focus({preventScroll:true});return;}
   let texto=p.cuerpo; const vacios=[];
   p.campos.forEach(([id,et])=>{
     const v=$("campo-"+id).value.trim();
@@ -1194,8 +1214,8 @@ $("btn-generar").addEventListener("click",()=>{
   }else{
     estado($("estado-escrito"),"Borrador generado sin huecos. Revísalo entero, comprueba plazo y destinatario, y guarda el justificante al presentarlo.","ok");
   }
-  $("zona-documento").scrollIntoView({behavior:"smooth"});
-  $("documento-titulo").focus();
+  desplazarA($("zona-documento"));
+  $("documento-titulo").focus({preventScroll:true});
 });
 $("btn-copiar").addEventListener("click",async()=>{
   const huecos=huecosSinCompletar();
@@ -1246,15 +1266,15 @@ $("btn-cuestionario").addEventListener("click",()=>{
   const situacion=$("q-situacion").value;
   const lista=verificadas.filter(a=>a.claves.some(k=>situacion.includes(k))||situacion==="todo");
   pintarAyudas(lista,lista.length+" ayuda(s) con información revisada según tu situación. Comprueba requisitos en la fuente oficial: aparecer aquí no garantiza tener derecho.");
-  $("ayudas").scrollIntoView({behavior:"smooth"});
+  desplazarA($("ayudas"));
 });
 /* Casos frecuentes: cada uno lleva a su módulo, no son adorno. */
 document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("click",()=>{
   const caso=btn.dataset.caso;
-  if(caso==="ejemplo"){cargarEjemplo(true);return;}
-  if(caso==="traductor"){mostrarPantalla(1);document.getElementById("traductor").scrollIntoView({behavior:"smooth"});$("carta").focus();return;}
-  if(caso==="bono-social"){$("busca-ayuda").value="bono social";buscarAyudas();abrirSeccion("ayudas-seccion").scrollIntoView({behavior:"smooth"});return;}
-  sel.value=caso;pintarCampos();abrirSeccion("escritos").scrollIntoView({behavior:"smooth"});sel.focus();
+  if(caso==="ejemplo"){cargarEjemplo(false);return;}
+  if(caso==="traductor"){mostrarPantalla(1);desplazarA(document.getElementById("traductor"));$("carta").focus({preventScroll:true});return;}
+  if(caso==="bono-social"){$("busca-ayuda").value="bono social";buscarAyudas();desplazarA(abrirSeccion("ayudas-seccion"));return;}
+  sel.value=caso;pintarCampos();desplazarA(abrirSeccion("escritos"));sel.focus({preventScroll:true});
 }));
 actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 

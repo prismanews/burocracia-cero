@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.9", "datos v0.6.9");
+ok(D.version === "0.6.10", "datos v0.6.10");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -642,7 +642,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !html.includes("btn-ejemplo-hero") &&
      html.includes(">Ver el ejemplo explicado<"),
      "v0.5.2/v0.6.8: ejemplo sin enlaces secundarios que obliguen a buscarlo");
-  ok(appJs2.includes('getElementById("pantalla-resultado").scrollIntoView'),
+  ok(appJs2.includes('desplazarA(document.getElementById("pantalla-resultado")'),
      "v0.5.2: el resultado aterriza en el resultado, no arriba del todo");
   /* v0.5.3 respuesta sugerida automática: no elegir entre tipos */
   const sugReq = analizar("Ayuntamiento. Requerimiento de subsanación: se le requiere para que en el plazo de 10 días hábiles aporte la documentación que falta en su solicitud.", null, "2026-12-21");
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.9") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.10") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -818,7 +818,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes('id="resultado" aria-live="polite"') &&
      appJs2.includes('$("resultado").innerHTML=') &&
      appJs2.indexOf('$("resultado").innerHTML=')<appJs2.lastIndexOf("mostrarPantalla(2)") &&
-     appJs2.includes('id="resultado-titulo"') && appJs2.includes("titulo.focus"),
+     appJs2.includes('id="resultado-titulo"') && appJs2.includes('focus:$("resultado-titulo")'),
      "v0.5.7: aria-live polite en resultados, se rellena al explicar y el foco va al título");
   /* v0.5.7 Parar voz detiene la síntesis (simulada) */
   let cancelaciones=0;
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.9")&&
-     html.includes("assets/estilo.css?v=0.6.9")&&html.includes("assets/app.js?v=0.6.9")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.9"),
+     html.includes("Beta pública ciudadana v0.6.10")&&
+     html.includes("assets/estilo.css?v=0.6.10")&&html.includes("assets/app.js?v=0.6.10")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.10"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1053,9 +1053,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !appJs2.includes("Copiar tarjeta sin datos"),
      "v0.6.6: botones que dicen la acción sin necesitar explicación");
   ok(html.indexOf('id="btn-ejemplo"')<html.indexOf('id="carta"')&&
-     appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true))')&&
+     appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false))')&&
      html.includes("Probar con una carta de ejemplo"),
-     "v0.6.6: ejemplo visible junto al botón principal y resultado al instante");
+     "v0.6.6: ejemplo visible junto al botón principal y texto cargado sin explicar");
   ok(html.includes('id="como-funciona"')&&html.includes("Cómo funciona esto")&&
      html.includes("1. Pon la carta")&&html.includes("2. Lee lo importante")&&
      html.includes("3. Da el siguiente paso")&&
@@ -1079,8 +1079,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.indexOf("Probar con una carta de ejemplo")<html.indexOf('id="carta"')&&
      html.includes('class="entrada-cabecera"')&&html.includes("ejemplo-anclado")&&
      !html.includes("btn-ejemplo-hero")&&
-     appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(true))'),
-     "v0.6.8 aceptación 1: ejemplo anclado encima del campo, etiqueta literal, rellena y explica al instante");
+     appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false))'),
+     "v0.6.8 aceptación 1: ejemplo anclado encima del campo, etiqueta literal, rellena y enseña el texto sin explicar");
   ok(html.includes('id="btn-traducir" class="btn-grande" disabled')&&
      html.includes(">Explicar mi carta</button>")&&
      !html.includes("Preparar ficha A4")&&!html.includes('class="etapas-posteriores"')&&
@@ -1115,7 +1115,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
 
   /* Chequeo preventivo iPhone Safari, en este orden */
   const cargarEjemploSrc=appJs2.slice(appJs2.indexOf("function cargarEjemplo"),appJs2.indexOf('$("btn-ejemplo").addEventListener'));
-  ok(cargarEjemploSrc.includes('$("carta").value=TEXTO_EJEMPLO_APREMIO')&&
+  ok(cargarEjemploSrc.includes('texto=TEXTO_EJEMPLO_APREMIO')&&cargarEjemploSrc.includes('$("carta").value=texto')&&
      cargarEjemploSrc.includes('dispatchEvent(new Event("input"')&&
      cargarEjemploSrc.includes('dispatchEvent(new Event("change"')&&
      cargarEjemploSrc.indexOf('dispatchEvent(new Event("input"')<cargarEjemploSrc.indexOf("actualizarEtapas()")&&
@@ -1197,5 +1197,36 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.indexOf("barra-accesible-compacta")<html.indexOf("Otras opciones de esta pantalla")&&
      html.includes("A+ Letra más grande")&&html.includes("Contraste alto")&&html.includes("Escuchar explicación"),
      "v0.6.9: accesibilidad compacta visible sin competir con la tarea");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.9)");
+  /* v0.6.10: ejemplo que se ve antes de explicar y scroll estable */
+  ok(appJs2.includes('$("btn-ejemplo").addEventListener("click",()=>cargarEjemplo(false))')&&
+     appJs2.includes('$("btn-probar-ejemplo").addEventListener("click",()=>cargarEjemplo(true))')&&
+     appJs2.includes('if(caso==="ejemplo"){cargarEjemplo(false);return;}')&&
+     appJs2.includes('$("btn-ejemplo-requerimiento").addEventListener("click",()=>cargarEjemplo(false,'),
+     "v0.6.10: probar ejemplo solo carga; ver ejemplo explicado es acción separada y explícita");
+  ok(cargarEjemploSrc.includes('desplazarA($("distintivo-ejemplo"))')&&
+     cargarEjemploSrc.includes("Ejemplo cargado en la caja. Lee el texto")&&
+     cargarEjemploSrc.indexOf("actualizarEtapas()")<cargarEjemploSrc.indexOf('desplazarA($("distintivo-ejemplo"))')&&
+     !cargarEjemploSrc.includes('desplazarA(document.getElementById("pantalla-resultado")'),
+     "v0.6.10: ejemplo aterriza en distintivo y campo, sin saltar al resultado");
+  ok(appJs2.includes("function desplazarA")&&
+     appJs2.includes('window.matchMedia("(prefers-reduced-motion: reduce)")')&&
+     appJs2.includes('behavior:movimientoReducido()?"auto":"smooth"')&&
+     appJs2.includes("requestAnimationFrame(()=>{")&&
+     appJs2.includes("foco.focus({preventScroll:true})")&&
+     !appJs2.includes('scrollIntoView({behavior:"smooth"'),
+     "v0.6.10: un solo scroll por acción, reduced-motion y foco sin segundo salto");
+  ok(appJs2.includes("e.preventDefault()")&&
+     appJs2.includes('history.pushState(null,"","#"+id)')&&
+     appJs2.includes('el.tagName==="DETAILS"?el.querySelector("summary"):el')&&
+     appJs2.includes('destino.setAttribute("tabindex","-1")')&&
+     html.includes('<main id="contenido" tabindex="-1">'),
+     "v0.6.10: anclas sin salto nativo duplicado y foco en destino");
+  const css610=css.slice(css.indexOf("/* v0.6.10"));
+  ok(css610.includes("html{scroll-padding-top:92px}")&&
+     css610.includes("#pantalla-resultado")&&css610.includes("#distintivo-ejemplo")&&
+     css610.includes("scroll-margin-top:92px")&&
+     css610.includes("@media (prefers-reduced-motion:reduce)")&&
+     appJs2.includes('desplazarA(document.getElementById("pantalla-resultado"),{block:"start",focus:$("resultado-titulo")})'),
+     "v0.6.10: hueco para barra de pasos y aterrizaje estable en título del resultado");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.10)");
 })();

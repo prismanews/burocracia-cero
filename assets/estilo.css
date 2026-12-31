@@ -637,3 +637,12 @@ body.contraste-alto .ayuda-comprobada{background:#fff;color:#000;border-color:#0
 .barra-accesible-compacta button{min-height:44px;padding:7px 10px;font-size:.92em}
 .ayuda-papel{margin:8px 0}
 .ayuda-papel summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+
+/* v0.6.10: aterrizaje estable en iPhone. La barra de pasos es fija
+   (sticky), así que anclas y resultado dejan hueco para no quedar
+   tapados ni saltar dos veces. */
+html{scroll-padding-top:92px}
+main section,details.seccion-plegable,#pantalla-resultado,#distintivo-ejemplo,
+#carta,#resultado-titulo,#traductor,#ejemplo-seccion{scroll-margin-top:92px}
+body.letra-grande{scroll-padding-top:116px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
