@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.8
+# Burocracia Cero — v0.6.9
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (386 comprobaciones en v0.6.8; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (391 comprobaciones en v0.6.9; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -460,3 +460,18 @@ impresa». Frase de cobertura antes del formulario. Sección
 «Quién está detrás de Burocracia Cero» con autoría y responsabilidad
 editorial, sin atención personalizada. Fecha de última comprobación
 muy visible en cada ayuda. 386 comprobaciones.
+
+## Cambios v0.6.8 → v0.6.9 (SEO técnico y papel, 2026-12-31)
+
+Tercera auditoría externa aplicada en lo que faltaba: canonical
+absoluto en páginas públicas, `robots.txt`, `sitemap.xml` y
+Schema.org WebApplication honesto (gratuita, sin valoraciones ni
+usuarios inventados), con títulos y descripciones únicos por
+página. Ayuda discreta para cartas en papel junto al campo
+(Texto en vivo en iPhone, Google Lens en Android, sin prometer
+OCR propio). Zona técnica renombrada a «Opciones avanzadas» y
+movida al final, con el modo básico recomendado por delante.
+Accesibilidad compacta visible (letra grande, contraste,
+escuchar) sin competir con la tarea. Sin dominio propio, sin
+analítica y sin páginas SEO por problema: decisión de Óscar y
+medio plazo. 391 comprobaciones.

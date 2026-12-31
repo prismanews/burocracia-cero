@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.6.8", "datos v0.6.8");
+ok(D.version === "0.6.9", "datos v0.6.9");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -576,7 +576,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   let modoMalo = false;
   try { provider.crearProveedor("magia"); } catch(e) { modoMalo = true; }
   ok(modoMalo, "modo de proveedor no válido rechazado");
-  ok(html.includes("¿Cómo funciona por dentro? (opcional)") && html.includes("No se envía a una IA en el modo básico"), "v0.5: IA tras puerta discreta, núcleo sin IA");
+  ok(html.includes("Opciones avanzadas (opcional)") && html.includes("No se envía a una IA en el modo básico"), "v0.5: IA tras puerta discreta, núcleo sin IA");
   ok(html.includes("datos/esquema.js") && html.includes("assets/provider.js"), "esquema y provider cargados");
   const fs2 = require("fs"), path2 = require("path");
   ok(fs2.existsSync(path2.join(__dirname, "..", "CONTRIBUTING.md")), "checklist PR presente");
@@ -677,11 +677,11 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   const iTitulo=html.indexOf("¿Has recibido una carta que no entiendes?");
   const iFrase=html.indexOf("Pega tu carta y te la explicamos en palabras sencillas");
   const iCarta=html.indexOf('id="carta"');
-  const iTecnico=html.indexOf("¿Cómo funciona por dentro?");
+  const iTecnico=html.indexOf("Opciones avanzadas (opcional)");
   ok(iTitulo>-1 && iTitulo<iFrase && iFrase<iCarta && iCarta<iTecnico &&
      !html.slice(0,iCarta).includes("BYOK") && !html.slice(0,iCarta).includes("WebLLM"),
      "v0.5.7: título, frase y campo antes que lo técnico");
-  ok(html.includes('<details class="detalle" id="funciones-avanzadas"><summary>¿Cómo funciona por dentro? (opcional)</summary>') &&
+  ok(html.includes('<details class="detalle" id="funciones-avanzadas"><summary>Opciones avanzadas (opcional)</summary>') &&
      !html.includes('id="funciones-avanzadas" open'),
      "v0.5.7: desplegable técnico cerrado por defecto");
   ok(html.indexOf("Orientación, no asesoramiento jurídico")>-1 &&
@@ -746,7 +746,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.8") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.6.9") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.6.8")&&
-     html.includes("assets/estilo.css?v=0.6.8")&&html.includes("assets/app.js?v=0.6.8")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.8"),
+     html.includes("Beta pública ciudadana v0.6.9")&&
+     html.includes("assets/estilo.css?v=0.6.9")&&html.includes("assets/app.js?v=0.6.9")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.6.9"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1168,5 +1168,34 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(vistaSrc.includes("Última comprobación:")&&renderSrc2.includes("ayuda-comprobada")&&
      renderSrc2.indexOf("ayuda-comprobada")<renderSrc2.indexOf("Organismo:"),
      "v0.6.8: fecha de última comprobación visible en cada ayuda");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.8)");
+  /* v0.6.9: SEO técnico, papel, avanzadas al final, accesibilidad compacta */
+  const robots=fs.readFileSync(path.join(__dirname,"..","robots.txt"),"utf8");
+  const sitemap=fs.readFileSync(path.join(__dirname,"..","sitemap.xml"),"utf8");
+  const hoja69=fs.readFileSync(path.join(__dirname,"..","hoja-asociaciones.html"),"utf8");
+  ok(html.includes('<link rel="canonical" href="https://prismanews.github.io/burocracia-cero/">')&&
+     mapa.includes('<link rel="canonical" href="https://prismanews.github.io/burocracia-cero/mapa.html">')&&
+     hoja69.includes('<link rel="canonical" href="https://prismanews.github.io/burocracia-cero/hoja-asociaciones.html">')&&
+     robots.includes("Sitemap: https://prismanews.github.io/burocracia-cero/sitemap.xml")&&
+     sitemap.includes("<loc>https://prismanews.github.io/burocracia-cero/</loc>")&&
+     sitemap.includes("mapa.html")&&sitemap.includes("hoja-asociaciones.html"),
+     "v0.6.9: canonical absoluto, robots y sitemap de páginas indexables");
+  ok(html.includes('"@type":"WebApplication"')&&html.includes('"price":"0"')&&
+     !html.includes("aggregateRating")&&!html.includes("reviewCount")&&
+     new Set([html,mapa,hoja69].map(x=>(x.match(/<title>([^<]+)<\/title>/)||[])[1])).size===3&&
+     new Set([html,mapa,hoja69].map(x=>(x.match(/name="description" content="([^"]+)"/)||[])[1])).size===3,
+     "v0.6.9: Schema WebApplication honesto sin valoraciones y títulos/descripciones únicos");
+  ok(html.includes("¿Tu carta está en papel?")&&html.includes("Texto en vivo")&&
+     html.includes("Google Lens")&&html.includes("esta herramienta no lee fotos por ti")&&
+     html.indexOf("¿Tu carta está en papel?")<html.indexOf('id="carta"'),
+     "v0.6.9: ayuda discreta para cartas en papel junto al campo, sin OCR propio");
+  ok(!html.includes("¿Cómo funciona por dentro?")&&
+     html.indexOf('id="funciones-avanzadas"')>html.indexOf('id="contribuir"')&&
+     html.includes("Sin inteligencia artificial: reglas claras (recomendado)"),
+     "v0.6.9: Opciones avanzadas al final, modo básico recomendado por delante");
+  ok(html.includes("barra-accesible-compacta")&&
+     html.indexOf("barra-accesible-compacta")>html.indexOf('id="btn-traducir"')&&
+     html.indexOf("barra-accesible-compacta")<html.indexOf("Otras opciones de esta pantalla")&&
+     html.includes("A+ Letra más grande")&&html.includes("Contraste alto")&&html.includes("Escuchar explicación"),
+     "v0.6.9: accesibilidad compacta visible sin competir con la tarea");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.6.9)");
 })();

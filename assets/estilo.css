@@ -631,3 +631,9 @@ body.contraste-alto .opcion-voz,body.contraste-alto .distintivo-ejemplo{
   padding:var(--space-1) var(--space-3);margin:var(--space-2) 0}
 body.contraste-alto .frase-cobertura,body.contraste-alto .distincion,
 body.contraste-alto .ayuda-comprobada{background:#fff;color:#000;border-color:#000}
+
+/* v0.6.9: accesibilidad compacta visible y ayuda papel discreta */
+.barra-accesible-compacta{margin:10px 0 4px;padding:4px;gap:2px;justify-content:flex-start}
+.barra-accesible-compacta button{min-height:44px;padding:7px 10px;font-size:.92em}
+.ayuda-papel{margin:8px 0}
+.ayuda-papel summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
