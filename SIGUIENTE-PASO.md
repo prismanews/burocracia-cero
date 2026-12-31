@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 31/12/2026. Versión: v0.7.0 (primera pantalla sin cartelera).
+Actualizado: 31/12/2026. Versión: v0.7.1 (distintivo de ejemplo oculto al entrar).
 
 ## En una frase
 
@@ -44,7 +44,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 402 comprobaciones OK (v0.7.0), y el validador editorial bloquea
+  estructural OK, 402 comprobaciones OK (v0.7.1), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir

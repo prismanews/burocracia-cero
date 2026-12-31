@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.0 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.1 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -531,7 +531,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.0";
+const VERSION_BC="0.7.1";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -626,7 +626,7 @@ function actualizarPrivacidadModo(){
 function actualizarEtapas(){
   const valido=$("carta").value.trim().length>=30;
   const distintivo=$("distintivo-ejemplo");
-  if(distintivo) distintivo.classList.toggle("oculto",!esTextoEjemplo($("carta").value));
+  if(distintivo){const esEjemplo=esTextoEjemplo($("carta").value);distintivo.classList.toggle("oculto",!esEjemplo);distintivo.hidden=!esEjemplo;}
   const btn=$("btn-traducir"); if(btn) btn.disabled=!valido;
   const ayuda=$("ayuda-explicar");
   if(ayuda) ayuda.classList.toggle("oculto",!valido);
@@ -639,7 +639,7 @@ function abrirSeccion(id){
   if(el&&el.tagName==="DETAILS") el.open=true;
   return el;
 }
-/* v0.7.0: un solo desplazamiento por acción. En iOS Safari, sumar
+/* v0.7.1: un solo desplazamiento por acción. En iOS Safari, sumar
    el salto nativo del ancla, scrollIntoView y focus() hacía que la
    página subiera y bajara a lo loco. Todo pasa por desplazarA():
    respeta prefers-reduced-motion y enfoca sin volver a desplazar. */

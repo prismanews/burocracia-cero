@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.0", "datos v0.7.0");
+ok(D.version === "0.7.1", "datos v0.7.1");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -748,7 +748,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.0") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.1") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.0")&&
-     html.includes("assets/estilo.css?v=0.7.0")&&html.includes("assets/app.js?v=0.7.0")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.0"),
+     html.includes("Beta pública ciudadana v0.7.1")&&
+     html.includes("assets/estilo.css?v=0.7.1")&&html.includes("assets/app.js?v=0.7.1")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.1"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1106,8 +1106,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      (botonesUnicos.match(/Escuchar explicación/g)||[]).length>=2&&
      botonesUnicos.includes('id="voz-despacio"> Escuchar despacio'),
      "v0.6.8: un verbo por acción, borrar con alcance real y despacio como opción");
-  ok(html.includes('id="distintivo-ejemplo"')&&html.includes("Ejemplo ficticio cargado. No es tu carta.")&&
-     appJs2.includes('distintivo.classList.toggle("oculto",!esTextoEjemplo($("carta").value))')&&
+  ok(html.includes('id="distintivo-ejemplo"')&&html.includes("Esto es una carta de ejemplo. No es la tuya.")&&
+     appJs2.includes('distintivo.hidden=!esEjemplo')&&
      !/aria-label="[^"]*(Explícame|Escuchar en voz alta|Léeme|Borrar texto)/.test(botonesUnicos)&&
      !/title="[^"]*(Explícame|Escuchar en voz alta|Léeme|Borrar texto)/.test(botonesUnicos),
      "v0.6.8: distintivo discreto de ejemplo ficticio y aria/title sin nombres viejos");
@@ -1256,5 +1256,18 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !appJs2.includes("Lee los dos bloques")&&
      appJs2.indexOf("ahora-que-cierre")<appJs2.indexOf("respuesta-sugerida"),
      "v0.7.0: resultado limpio, acción principal y secundarias plegadas");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.0)");
+  /* v0.7.1: distintivo de ejemplo oculto al entrar (fallo iPhone) */
+  const mDist=html.match(/<p class="distintivo-ejemplo[^"]*" id="distintivo-ejemplo"[^>]*>/);
+  ok(!!mDist&&mDist[0].includes("oculto")&&mDist[0].includes("hidden")&&
+     !html.includes("Ejemplo ficticio cargado")&&
+     html.includes("Esto es una carta de ejemplo. No es la tuya.")&&
+     css.includes(".oculto{display:none!important}")&&
+     css.includes(".distintivo-ejemplo.oculto,.distintivo-ejemplo[hidden]{display:none!important}")&&
+     !css.slice(css.lastIndexOf("/* v0.7.1")).includes("dashed"),
+     "v0.7.1: estado inicial sin distintivo visible y redacción amable sin pastilla cartel");
+  ok(appJs2.includes('const esEjemplo=esTextoEjemplo($("carta").value)')&&
+     appJs2.includes('distintivo.classList.toggle("oculto",!esEjemplo);distintivo.hidden=!esEjemplo;')&&
+     !esTextoEjemplo("")&&!esTextoEjemplo("Mi carta propia de Hacienda con un plazo de diez días hábiles para alegar."),
+     "v0.7.1: distintivo solo con ejemplo y desaparece al pegar carta propia");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.1)");
 })();
