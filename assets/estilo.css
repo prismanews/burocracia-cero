@@ -595,6 +595,8 @@ button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.35)}
   border:2px solid var(--color-primary);border-radius:var(--radius-lg);
   padding:var(--space-4);margin:var(--space-4) 0}
 .vista-previa-ficha .ficha-papel{color:var(--color-text)}
+.vista-previa-ficha .btn-imprimir-ficha{display:block;width:100%;min-height:56px;
+  margin:var(--space-3) 0;font-size:1.1em}
 .vista-previa-ficha h2,.vista-previa-ficha h3{color:var(--color-primary)}
 @media (max-width:560px){
   .entrada-cabecera{align-items:stretch}

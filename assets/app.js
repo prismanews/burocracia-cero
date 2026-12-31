@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.6 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.7 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -179,7 +179,12 @@ function extraerPlazos(texto){
   }
   const reAnos=new RegExp(RE_NUM+"\\s*anos?\\b","g");
   while((m=reAnos.exec(t))){
-    const cantidad=numero(m[1]); if(!cantidad) continue;
+    const cantidad=numero(m[1]);
+    /* «80 años» en un recibo OCR no es un plazo: años solo con
+       contexto claro de plazo y tope razonable. */
+    if(!cantidad||cantidad>10) continue;
+    const contextoPlazo=t.slice(Math.max(0,m.index-90),m.index+m[0].length+45);
+    if(!/(plazo|dentro de|antes de|hasta|venc|prescri|recurso|alegar|pagar|ingreso|presentar|reclamar)/.test(contextoPlazo)) continue;
     anade({cantidad,unidad:cantidad===1?"año":"años",modalidad:"anos",etiquetaModalidad:cantidad===1?"año":"años",meses:cantidad*12},m.index);
   }
   return plazos;
@@ -222,11 +227,19 @@ function valorLineaBonito(v){
 }
 /* Organismo explícito del encabezado OCR: «ORGANISMO: X» manda;
    Diputación/Ayuntamiento/Patronato del membrete lo completa. */
+function cortarValorOcr(v){
+  let limpio=String(v??"").replace(/\s+/g," ").trim();
+  /* OCR aplana columnas: «TORREMOLINOS Fecha Límite de Pago ·
+     Diputación… Periodo Voluntario Ejemplar Para E» no es el nombre. */
+  const corte=limpio.search(/\s+(?:Fecha\b|Periodo\b|Per[ií]odo\b|Ejemplar\b|Diputaci[oó]n\b|CARTA\s+DE\s+PAGO\b|CONCEPTO\s*:|Obligado\s+al\s+pago\b|·)/i);
+  if(corte>0) limpio=limpio.slice(0,corte);
+  return limpio.replace(/[·|\-:]+$/,"").trim();
+}
 function extraerOrganismoExplicito(texto){
   const t=String(texto??"");
   const partes=[];
-  const mOrg=t.match(/organismo\s*:\s*([^\n\r|]{2,60})/i);
-  if(mOrg){const v=valorLineaBonito(mOrg[1]); if(v) partes.push(v);}
+  const mOrg=t.match(/organismo\s*:\s*([^\n\r|]{2,90})/i);
+  if(mOrg){const v=valorLineaBonito(cortarValorOcr(mOrg[1])); if(v) partes.push(v);}
   const membrete=[
     /diputaci[oó]n\s+provincial\s+de\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{1,40}/i,
     /ayuntamiento\s+de\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]{1,40}/i,
@@ -234,7 +247,7 @@ function extraerOrganismoExplicito(texto){
     /organismo\s+aut[oó]nomo\s+de\s+recaudaci[oó]n[^\n\r|]{0,40}/i];
   for(const re of membrete){
     const m=t.match(re);
-    if(m){const v=valorLineaBonito(m[0]);
+    if(m){const v=valorLineaBonito(cortarValorOcr(m[0]));
       if(v&&!partes.some(x=>normaliza(x)===normaliza(v))) partes.push(v);
       if(partes.length>=2) break;}
   }
@@ -242,13 +255,30 @@ function extraerOrganismoExplicito(texto){
 }
 function extraerConcepto(texto){
   const m=String(texto??"").match(/concepto\s*:\s*([^\n\r|]{3,90})/i);
-  return m?valorLineaBonito(m[1]):null;
+  if(!m) return null;
+  /* Sin inventar: si OCR lee «1.8.1. (urbana…) 16/09/2024», se deja
+     legible tal cual pero sin la fecha pegada al concepto. */
+  const limpio=cortarValorOcr(m[1])
+    .replace(/\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b/g," ")
+    .replace(/\s+/g," ").replace(/[·|\-:]+$/,"").trim();
+  return limpio.length>=3?valorLineaBonito(limpio):null;
 }
 /* Plazo de pago con fechas escritas, típico de recibos:
    «Plazo para el pago 16/09/2026 al 30/11/2026». */
 function extraerPlazoPago(texto){
-  const m=String(texto??"").match(/plazo\s+(?:para\s+el\s+pago|de\s+pago)\D{0,25}?(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\s*(?:al|a|-|–|hasta(?:\s+el)?)\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i);
-  if(!m) return null;
+  const crudo=String(texto??"");
+  const m=crudo.match(/plazo\s+(?:para\s+el\s+pago|de\s+pago)\D{0,25}?(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\s*(?:al|a|-|–|hasta(?:\s+el)?)\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i);
+  if(!m){
+    /* «Fecha Límite de Pago 16/09/2024» manda como plazo del recibo. */
+    const limite=crudo.match(/fecha\s+l[ií]mite\s+de\s+pago\D{0,20}?(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i)
+      ||crudo.match(/fecha\s+fin\s+voluntaria\D{0,20}?(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i);
+    if(!limite) return null;
+    const hasta=fechaCartaValida(+limite[1],+limite[2],+limite[3]);
+    if(!hasta) return null;
+    const fmtLimite=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+    return {desde:null,hasta:fmtLimite(hasta),desdeFecha:null,hastaFecha:hasta,
+      texto:"hasta el "+fmtLimite(hasta),esFechaLimite:true};
+  }
   const desde=fechaCartaValida(+m[1],+m[2],+m[3]);
   const hasta=fechaCartaValida(+m[4],+m[5],+m[6]);
   if(!desde||!hasta) return null;
@@ -369,7 +399,7 @@ function analizar(texto,fechaNotificacion,hoy){
      señal de urgencia orientativa. Si la modalidad no consta, se usa la
      interpretación natural (la más temprana) para no dar falsa calma. */
   let fechaLimite=plazoPago?plazoPago.hastaFecha:null;
-  for(const p of plazos){
+  if(!plazoPago) for(const p of plazos){
     for(const f of [p.limite,p.limiteNaturales,p.limiteHabiles]){
       if(f&&(!fechaLimite||f<fechaLimite)) fechaLimite=f;
     }
@@ -564,7 +594,7 @@ function distincionResultado(r,fechaImportante){
   const entendemos=r.tipoId==="recibo-tasa"?[
     "Es un recibo para pagar"+(r.concepto?": "+r.concepto.toLowerCase():" una tasa o impuesto local")+(r.importePrincipal?". Importe principal: "+r.importePrincipal:"")+".",
     "Qué tienes que hacer: "+r.siguientePaso,
-    "Qué plazo tienes: "+(r.plazoPago?("puedes pagar del "+r.plazoPago.texto+". Confírmalo en el recibo original."):((r.plazos&&r.plazos.length&&fechaImportante)?fechaImportante:"No consta el plazo de pago en lo que hemos leído. Míralo en la parte baja del recibo original, donde suele poner «Plazo para el pago».")),
+    "Qué plazo tienes: "+(r.plazoPago?(r.plazoPago.desde?("puedes pagar del "+r.plazoPago.texto+". Confírmalo en el recibo original."):("el último día de pago que indica el recibo es el "+r.plazoPago.hasta+". Confírmalo en el recibo original.")):((r.plazos&&r.plazos.length&&fechaImportante)?fechaImportante:"No consta el plazo de pago en lo que hemos leído. Míralo en la parte baja del recibo original, donde suele poner «Plazo para el pago».")),
     ...(!r.importePrincipal&&!(r.importes&&r.importes.length)?["Importe: no consta en lo que hemos leído. Míralo en la parte baja del recibo original, donde suele poner «Importe a ingresar»."]:[]),
     "Si no pagas en plazo: "+r.siNo
   ]:r.tipoId?[
@@ -709,7 +739,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.6";
+const VERSION_BC="0.7.7";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -1210,8 +1240,8 @@ function explicarCarta(texto){
     </div>
     <div class="resultado-acciones noprint">
      <button type="button" id="btn-ficha">Llevarme la explicación impresa</button>
-     <button type="button" id="btn-imprimir-ficha" class="secundario" disabled>Imprimir o guardar PDF</button>
     </div>
+    <div id="vista-previa-ficha" class="vista-previa-ficha oculto" aria-live="polite"></div>
     <details class="detalle mas-opciones-resultado noprint"><summary>Más opciones</summary>
     <div class="resultado-acciones">
      <button type="button" id="btn-copiar-resumen" class="secundario">Copiar explicación en texto</button>
@@ -1225,7 +1255,6 @@ function explicarCarta(texto){
      ${r.fechaLimite?'<button type="button" id="btn-ics" class="secundario"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8 4v4M16 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Guardar recordatorio del plazo</button>':""}
     </div>
     </details>
-    <div id="vista-previa-ficha" class="vista-previa-ficha oculto" aria-live="polite"></div>
     <details class="detalle noprint"><summary>Borrar o compartir</summary>
     <div class="borrar-zona">
      <button type="button" id="btn-borrar-resultado" class="secundario borrar">Borrar mi carta y lo guardado</button>
@@ -1275,9 +1304,10 @@ function explicarCarta(texto){
     desplazarA(abrirSeccion("ayudas-seccion"),{block:"start"});});
   $("btn-parar-voz-resultado").addEventListener("click",pararVoz);
 
-  /* Dos pasos exactos: primero preparar y ver la ficha; solo
-     entonces se activa imprimir. Nadie imprime antes de ver la
-     explicación ni la vista previa. */
+  /* Un paso claro: al pulsar, la vista previa aparece justo debajo
+     con «Imprimir o guardar PDF» grande arriba Y abajo, siempre
+     activo. Nada de botón apagado que parezca roto ni de buscarlo
+     al final de una vista previa larga. */
   $("btn-ficha").addEventListener("click",()=>{
     const modo=$("modo-ia").value;
     const ficha=fichaOrientacion(r,{esEjemplo,modo});
@@ -1290,16 +1320,16 @@ function explicarCarta(texto){
       ficha.secciones.map(x=>'<section><h3>'+esc(x.titulo)+'</h3><p>'+esc(x.texto)+'</p></section>').join("")+
       '<footer><p>'+esc(ficha.pie).replace(/\n/g,"<br>")+'</p></footer></article>';
     $("ficha-imprimible").innerHTML=htmlFicha;
+    const botonImprimir='<button type="button" class="btn-imprimir-ficha">Imprimir o guardar PDF</button>';
     const previa=$("vista-previa-ficha");
-    previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Cuando esté bien, pulsa «Imprimir o guardar PDF».</p>'+htmlFicha;
+    previa.innerHTML='<h4>Vista previa de tu explicación impresa</h4><p class="meta">Revísala aquí. Para guardarla o imprimirla, pulsa el botón grande: está arriba y también al final.</p>'+
+      botonImprimir+htmlFicha+botonImprimir;
     previa.classList.remove("oculto");
-    $("btn-imprimir-ficha").disabled=false;
+    previa.querySelectorAll(".btn-imprimir-ficha").forEach(b=>b.addEventListener("click",()=>{
+      document.body.classList.add("imprimir-ficha");
+      window.print();
+    }));
     desplazarA(previa,{block:"start"});
-  });
-  $("btn-imprimir-ficha").addEventListener("click",()=>{
-    if($("btn-imprimir-ficha").disabled) return;
-    document.body.classList.add("imprimir-ficha");
-    window.print();
   });
   $("btn-copiar-resumen").addEventListener("click",async e=>{
     try{await navigator.clipboard.writeText(textoParaEscuchar);e.currentTarget.textContent="¡Resumen copiado!";}

@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.6", "datos v0.7.6");
+ok(D.version === "0.7.7", "datos v0.7.7");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -749,7 +749,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.6") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.7") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.6")&&
-     html.includes("assets/estilo.css?v=0.7.6")&&html.includes("assets/app.js?v=0.7.6")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.6"),
+     html.includes("Beta pública ciudadana v0.7.7")&&
+     html.includes("assets/estilo.css?v=0.7.7")&&html.includes("assets/app.js?v=0.7.7")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.7"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1084,11 +1084,11 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">Explicar mi carta</button>")&&
      !html.includes("Preparar ficha A4")&&!html.includes('class="etapas-posteriores"')&&
      appJs2.includes('id="btn-ficha">Llevarme la explicación impresa</button>')&&
-     appJs2.includes('id="btn-imprimir-ficha" class="secundario" disabled>Imprimir o guardar PDF</button>')&&
-     appJs2.includes('previa.classList.remove("oculto")')&&
-     appJs2.includes('$("btn-imprimir-ficha").disabled=false')&&
-     appJs2.indexOf('$("btn-imprimir-ficha").disabled=false')<appJs2.indexOf('window.print();\n  });\n  $("btn-copiar-resumen")'),
-     "v0.6.8 aceptación 2: verbos por etapa y posteriores deshabilitados hasta ver explicación y vista previa");
+     !appJs2.includes('id="btn-imprimir-ficha"')&&
+     appJs2.indexOf('id="btn-ficha">Llevarme la explicación impresa</button>')<appJs2.indexOf('id="vista-previa-ficha"')&&
+     appJs2.indexOf('id="vista-previa-ficha"')<appJs2.indexOf("<summary>Más opciones</summary>")&&
+     appJs2.includes('previa.classList.remove("oculto")'),
+     "v0.7.7: vista previa justo debajo de llevar impresa, sin botón apagado");
   ok(html.includes('id="privacidad-modo-entrada"')&&html.includes('id="privacidad-modo-avanzado"')&&
      appJs2.includes("actualizarPrivacidadModo()")&&appJs2.includes("privacidadModo(modo)")&&
      privacidadModo("rules").includes("No se envía a una IA en el modo básico")&&
@@ -1126,8 +1126,8 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      cssPrint.includes("transition:none!important")&&cssPrint.includes("animation:none!important")&&
      cssPrint.includes("body.imprimir-ficha #ficha-imprimible")&&cssPrint.includes(".ficha-papel *"),
      "iPhone Safari 2: print sin overflow/max-height/sticky/fixed/transiciones que corten la ficha");
-  const imprimirFichaSrc=appJs2.slice(appJs2.indexOf('$("btn-imprimir-ficha").addEventListener'),appJs2.indexOf('$("btn-copiar-resumen")'));
-  ok(appJs2.indexOf('$("ficha-imprimible").innerHTML=htmlFicha')<appJs2.indexOf('$("btn-imprimir-ficha").disabled=false')&&
+  const imprimirFichaSrc=appJs2.slice(appJs2.indexOf('$("btn-ficha").addEventListener'),appJs2.indexOf('$("btn-copiar-resumen")'));
+  ok(appJs2.indexOf('$("ficha-imprimible").innerHTML=htmlFicha')<appJs2.indexOf("previa.innerHTML=")&&
      imprimirFichaSrc.includes('document.body.classList.add("imprimir-ficha")')&&
      imprimirFichaSrc.includes("window.print();")&&
      !/setTimeout|confirm\(|alert\(/.test(imprimirFichaSrc),
@@ -1400,5 +1400,27 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes("avisoArranque();")&&
      appJs2.includes("las ayudas no se pueden mostrar ahora"),
      "v0.7.6: arranque defensivo con mensaje claro si faltan datos o esquema");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.6)");
+  /* v0.7.7: recibo IBI real por OCR, caso sintético sin datos personales */
+  const reciboIbi="PATRONATO DE RECAUDACION PROVINCIAL PERIODO VOLUNTARIO CARTA DE PAGO\n"+
+    "ORGANISMO: VILLAEJEMPLO Fecha Límite de Pago · Diputación Provincial de Ejemplo Periodo Voluntario Ejemplar Para E\n"+
+    "CONCEPTO: 1.8.1. (urbana E Inmuebles Ds) 16/09/2024\n"+
+    "Fecha Límite de Pago 16/09/2024\nAntigüedad del inmueble: 80 años";
+  const rIbi=analizar(reciboIbi,null,"2026-12-31");
+  ok(rIbi.organismo==="Villaejemplo · Diputación Provincial de Ejemplo"&&
+     !/Fecha|Periodo|Ejemplar/.test(rIbi.organismo),
+     "v0.7.7: organismo OCR cortado ante Fecha/Periodo/Ejemplar/Diputación");
+  ok(rIbi.concepto==="1.8.1. (urbana E Inmuebles Ds)"&&rIbi.tipoId==="recibo-tasa",
+     "v0.7.7: concepto OCR sin fecha pegada y sin inventar I.B.I.");
+  ok(rIbi.plazos.length===0&&rIbi.plazoPago&&rIbi.plazoPago.hasta==="16/09/2024"&&
+     rIbi.fechaLimite&&rIbi.fechaLimite.getFullYear()===2024&&
+     distincionResultado(rIbi,"").dice.some(x=>x==="Plazo para el pago: hasta el 16/09/2024")&&
+     analizar("Puede recurrir en el plazo de 2 años.",null,"2026-12-31").plazos.length===1&&
+     analizar("Tiene 80 años y plazo de 20 años.",null,"2026-12-31").plazos.length===0,
+     "v0.7.7: años solo plazo con contexto y tope; Fecha Límite de Pago manda");
+  ok(appJs2.includes("botonImprimir+htmlFicha+botonImprimir")&&
+     appJs2.includes('class="btn-imprimir-ficha">Imprimir o guardar PDF</button>')&&
+     !appJs2.includes('btn-imprimir-ficha" class="secundario" disabled')&&
+     css.includes(".vista-previa-ficha .btn-imprimir-ficha{display:block;width:100%"),
+     "v0.7.7: imprimir grande arriba y abajo de la vista previa, siempre activo");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.7)");
 })().catch(e=>{console.error(e);process.exitCode=1;});
