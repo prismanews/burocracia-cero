@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.7.11
+# Burocracia Cero — v0.7.12
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -8,6 +8,7 @@ Prototipo local construido el 2026-12-30 a petición de Óscar (versión ambicio
 
 1. **Entiende tu carta** (`assets/app.js`): clasificación por reglas verificables con señales detectadas a la vista (organismo, tipos posibles, menciones condicionales), semáforo orientativo con motivo, todos los plazos detectados con su modalidad (hábiles / naturales / no especificada / meses), cálculo orientativo de fechas límite, glosario de burocracés y nivel de certeza declarado (nunca «alta»). Aviso permanente: no decidir pagos ni recursos solo por este resultado. Funciona sin IA.
 2. **Recibo/tasa local (v0.7.3, umbral v0.7.4)**: doce tipos reconocidos; un recibo de tasa/impuesto local se explica en llano con organismo del encabezado («ORGANISMO: X», Diputación/Ayuntamiento/Patronato), concepto, importe principal y plazo de pago con fechas, aviso de recargos sin inventar cifra y comprobación de domiciliación. Si la foto solo lee el encabezado, organismo + concepto de tasa (o concepto + importe/plazo) ya clasifica, diciendo que importe/plazo no constan y dónde mirarlos; una palabra suelta no basta. Texto largo sin clasificar ya no dice «con tan poco texto».
+3. **Toda impresión limpia (v0.7.12)**: Óscar pidió limpiar todos los documentos e impresiones: solo el documento, una sola página y bonito. Ficha y borrador ya; ahora también el imprimir genérico (sin cabecera, pie, plegables, botones ni pantalla de entrada; título y resultado a 11pt), el mapa (sin línea de volver) y la hoja de asociaciones (12.5pt, QR 150px, una hoja A4). `beforeprint` ya no abre secciones para imprimirlas.
 3. **Borrador impreso limpio (v0.7.11)**: Óscar imprimió su borrador de respuesta y salieron mogollón de secciones plegables. Mismo mecanismo que la ficha: el borrador se copia a `#borrador-imprimible`, fuera de `main`, y con la clase `imprimir-borrador` solo eso sale en papel —sin cabecera, secciones, pie ni botones—. Cuerpo 11pt/1.4, una hoja A4 si cabe; si desborda, segunda hoja antes que bajar de 11pt.
 3. **Ficha en una hoja (v0.7.10)**: Óscar imprimió la ficha y dos folios es excesivo. `@media print` compacta a una sola hoja A4: márgenes de página 12mm, cuerpo 11pt con interlineado 1.35 (mínimo legible para mayores, no bajar de ahí), títulos 18/12.5pt y espaciados reducidos. Una carta muy larga puede desbordar a la segunda hoja antes que encoger la letra.
 3. **Imprimir solo la ficha (v0.7.9)**: un solo botón grande «Imprimir o guardar PDF», al final de la vista previa (Óscar probó arriba y abajo y con el de abajo basta; el de arriba le imprimió las secciones plegables en el iPhone). `@media print` con la clase `imprimir-ficha` oculta todo lo que no sea `#ficha-imprimible` —cabecera, `main`, pie, plegables y botones— con la última palabra en la hoja de estilos, reflujo forzado antes de `window.print()` y `beforeprint` sin abrir «escritos» cuando se imprime la ficha.
@@ -43,7 +44,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (431 comprobaciones en v0.7.11; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (434 comprobaciones en v0.7.12; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 

@@ -766,3 +766,36 @@ body.contraste-alto .foto-panel{background:#fff;color:#000;border-color:#000}
     padding:0;margin:0;font-family:Georgia,serif;font-size:11pt;line-height:1.4;
     white-space:pre-wrap;word-break:break-word}
 }
+
+/* v0.7.12: TODA impresión, solo el documento y en una hoja.
+   Óscar: limpia todos los documentos y cualquier PDF o impresión
+   que saquemos. Ficha y borrador ya tenían su mecanismo; faltaba
+   el imprimir genérico (Ctrl+P / compartir > imprimir) y el mapa.
+   Sin clase de ficha/borrador: fuera cabecera, pie, secciones
+   plegables, botones y la pantalla de entrada; queda el título y
+   el resultado explicado, compacto a 11pt para caber en una hoja
+   A4 si el resultado no es muy largo. */
+@media print{
+  body:not(.imprimir-ficha):not(.imprimir-borrador){background:#fff;color:#000;
+    font-size:11pt;line-height:1.4}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) header,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) footer,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) details,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) button,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) nav,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) .noprint,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) .saltar,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) #pantalla-entrada,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) #ficha-imprimible,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) #borrador-imprimible{
+    display:none!important}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) main{max-width:none;padding:0;margin:0}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) h1{font-size:20pt;margin:0 0 .2em;color:#000}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) h2{font-size:13pt;margin:.6em 0 .15em;color:#000}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) p,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) li{margin:.15em 0}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) .resultado-simple,
+  body:not(.imprimir-ficha):not(.imprimir-borrador) .distincion{
+    border:0;padding:0;margin:.4em 0;background:#fff;color:#000}
+  body:not(.imprimir-ficha):not(.imprimir-borrador) a{color:#000;text-decoration:none}
+}
