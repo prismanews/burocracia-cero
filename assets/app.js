@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.5 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.6 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -606,11 +606,24 @@ function nombreModo(modo){return modo==="byok"?"IA externa con tu clave":modo===
 /* Foto de la carta (v0.7.2): OCR en el dispositivo con Tesseract.js,
    cargado solo tras confirmar. Nada se descarga al entrar. La foto
    no sale del móvil; se descarga código/datos de terceros. */
-const OCR_FOTO={script:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
-  workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
-  corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5",
+/* Versión fijada (5.1.1) para que el SRI sea verificable: con "@5"
+   el archivo cambiaría sin avisar y el hash dejaría de valer. El SRI
+   cubre el script principal; worker/core/datos los carga Tesseract
+   por dentro y no admiten integrity desde aquí. */
+const OCR_FOTO={script:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+  scriptIntegrity:"sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F",
+  workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+  corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
   langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int",
-  idioma:"spa",pesoAproximadoMB:6};
+  idioma:"spa",pesoAproximadoMB:6,maxFotoBytes:20*1024*1024};
+function validarFotoArchivo(archivo){
+  if(!archivo) return {ok:false,mensaje:"No hemos recibido ninguna foto. Elige una imagen de tu carta, o pega el texto en la caja."};
+  if(archivo.type&&!String(archivo.type).startsWith("image/"))
+    return {ok:false,mensaje:"Eso no parece una foto. Elige una imagen de tu carta, o pega el texto en la caja."};
+  if(typeof archivo.size==="number"&&archivo.size>OCR_FOTO.maxFotoBytes)
+    return {ok:false,mensaje:"Esa foto pesa demasiado para leerla en el móvil (más de 20 MB). No pasa nada: prueba con una foto más ligera, copia el texto con Texto en vivo en iPhone o Google Lens en Android, o pégalo en la caja."};
+  return {ok:true,mensaje:""};
+}
 function limpiarTextoFoto(texto){
   return String(texto??"").replace(/\r\n?/g,"\n")
     .split("\n").map(l=>l.replace(/[ \t]+/g," ").trim()).join("\n")
@@ -696,7 +709,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.5";
+const VERSION_BC="0.7.6";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -776,7 +789,15 @@ function selloGenerado(fecha){
 
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
-const D=window.BC_DATOS;
+const D=window.BC_DATOS||{ayudas:[],plantillas:[],glosario:[]};
+const faltanDatos=!window.BC_DATOS||!window.BC_ESQUEMA||!window.BC_VISTA||!window.BC_RENDER;
+function avisoArranque(){
+  if(!faltanDatos) return;
+  const mensaje="Algo no ha cargado bien y las ayudas no se pueden mostrar ahora. Recarga la página; si sigue igual, prueba más tarde. Tu carta sigue sin salir de tu móvil en el modo básico.";
+  estado($("estado-ayudas"),mensaje,"error");
+  const aviso=$("aviso-arranque");
+  if(aviso){aviso.hidden=false;aviso.textContent=mensaje;}
+}
 function estado(el,mensaje,tipo){
   if(!el) return;
   el.innerHTML=mensaje?'<div class="'+(tipo==="error"?"error":"confirmacion")+'" role="'+(tipo==="error"?"alert":"status")+'">'+esc(mensaje)+"</div>":"";
@@ -901,7 +922,7 @@ function cargarTesseract(){
   if(promesaTesseract) return promesaTesseract;
   promesaTesseract=new Promise((resolve,reject)=>{
     const sc=document.createElement("script");
-    sc.src=OCR_FOTO.script;sc.async=true;
+    sc.src=OCR_FOTO.script;sc.async=true;sc.integrity=OCR_FOTO.scriptIntegrity;sc.crossOrigin="anonymous";
     sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("sin Tesseract"));
     sc.onerror=()=>{promesaTesseract=null;reject(new Error("descarga"));};
     document.head.appendChild(sc);
@@ -928,9 +949,8 @@ function elegirFoto(input){
   const archivo=input.files&&input.files[0];
   input.value="";
   if(!archivo) return;
-  if(archivo.type&&!archivo.type.startsWith("image/")){
-    avisoFoto("Eso no parece una foto. Elige una imagen de tu carta, o pega el texto en la caja.","error");return;
-  }
+  const fotoValida=validarFotoArchivo(archivo);
+  if(!fotoValida.ok){avisoFoto(fotoValida.mensaje,"error");return;}
   avisoFoto("","");
   leerFoto(archivo);
 }
@@ -1536,9 +1556,11 @@ function pintarAyudas(lista,mensaje){
   const pintadas=window.BC_RENDER
     ?window.BC_RENDER.renderizarCatalogoPublico(modelos,$("ayudas")):0;
   if(mensaje) estado($("estado-ayudas"),mensaje,pintadas?"ok":"error");
+  else if(lista.length&&!pintadas) estado($("estado-ayudas"),"Algo no ha cargado bien y las ayudas no se pueden mostrar ahora. Recarga la página; si sigue igual, prueba más tarde.","error");
 }
 const verificadas=window.BC_ESQUEMA?D.ayudas.filter(a=>window.BC_ESQUEMA.ayudaVisible(a)):[];
 pintarAyudas(verificadas);
+avisoArranque();
 function buscarAyudas(){
   const q=normaliza($("busca-ayuda").value.trim());
   const lista=verificadas.filter(a=>!q||normaliza([a.id,a.titulo,a.descripcion,a.categoria,a.organismo,a.canalTramite,(a.claves||[]).join(" "),(a.requisitos||[]).map(r=>typeof r==="string"?r:(r&&r.texto)||"").join(" ")].join(" ")).includes(q));
@@ -1563,4 +1585,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,extraerOrganismoExplicito,extraerConcepto,extraerPlazoPago,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,limpiarTextoFoto,textoFotoUtil,OCR_FOTO,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,extraerOrganismoExplicito,extraerConcepto,extraerPlazoPago,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,limpiarTextoFoto,textoFotoUtil,OCR_FOTO,validarFotoArchivo,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};

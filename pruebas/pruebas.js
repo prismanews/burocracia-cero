@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, distincionResultado, tarjetaResumen, fichaOrientacion, privacidadModo, nombreModo, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, limpiarTextoFoto, textoFotoUtil, OCR_FOTO, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, distincionResultado, tarjetaResumen, fichaOrientacion, privacidadModo, nombreModo, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, limpiarTextoFoto, textoFotoUtil, OCR_FOTO, validarFotoArchivo, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.5", "datos v0.7.5");
+ok(D.version === "0.7.6", "datos v0.7.6");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -106,9 +106,10 @@ ok(app.includes("speechSynthesis"), "escuchar explicación");
 /* --- v0.4.0 esquema/validador sin fecha fija, provider, principio rector --- */
 const esquema = require("../datos/esquema.js");
 ok(esquema.validarDatos(D).length === 0, "validador: datos reales sin errores");
-const hoyISO = new Date().toISOString().slice(0,10);
-const manana = new Date(Date.now()+864e5).toISOString().slice(0,10);
-const ayer = new Date(Date.now()-864e5).toISOString().slice(0,10);
+/* Fecha de referencia explícita: la suite no depende del día en que se ejecute. */
+const hoyISO = "2026-12-30";
+const manana = "2026-12-31";
+const ayer = "2026-12-29";
 const base = {...D.ayudas[0], proximaRevision: manana, vigenciaHasta: null};
 ok(esquema.ayudaVisible(base, hoyISO) === true, "ayuda vigente visible");
 ok(esquema.ayudaVisible({...base, estado:"caducada"}, hoyISO) === false, "caducada no se muestra como vigente");
@@ -748,7 +749,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.5") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.6") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.5")&&
-     html.includes("assets/estilo.css?v=0.7.5")&&html.includes("assets/app.js?v=0.7.5")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.5"),
+     html.includes("Beta pública ciudadana v0.7.6")&&
+     html.includes("assets/estilo.css?v=0.7.6")&&html.includes("assets/app.js?v=0.7.6")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.6"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1300,7 +1301,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !appJs2.includes("fotoPendiente"),
      "v0.7.5: aviso breve junto a botones, lectura automática sin paso intermedio y Parar");
   ok(OCR_FOTO.idioma==="spa"&&OCR_FOTO.pesoAproximadoMB===6&&
-     OCR_FOTO.script.startsWith("https://cdn.jsdelivr.net/npm/tesseract.js@5/")&&
+     OCR_FOTO.script.startsWith("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/")&&
      OCR_FOTO.langPath.includes("@tesseract.js-data/spa@1.0.0/4.0.0_best_int")&&
      privacidadModo("foto").includes("tu foto se lee en tu móvil")&&
      privacidadModo("foto").includes("descarga código y datos de español de terceros")&&
@@ -1381,5 +1382,23 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      analizar("Hay una tasa en este texto sin más contexto administrativo conocido.",null,"2026-12-31").tipoId===null&&
      analizar("CONCEPTO: una cosa cualquiera sin dinero ni fechas",null,"2026-12-31").tipoId===null,
      "v0.7.4: una palabra suelta o concepto sin contexto no clasifica");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.5)");
-})();
+  /* v0.7.6: auditorías — foto con límite, SRI y arranque defensivo */
+  ok(validarFotoArchivo({type:"image/jpeg",size:1024}).ok&&
+     !validarFotoArchivo({type:"image/jpeg",size:OCR_FOTO.maxFotoBytes+1}).ok&&
+     validarFotoArchivo({type:"image/jpeg",size:OCR_FOTO.maxFotoBytes+1}).mensaje.includes("más de 20 MB")&&validarFotoArchivo({type:"image/jpeg",size:OCR_FOTO.maxFotoBytes+1}).mensaje.includes("Texto en vivo")&&
+     !validarFotoArchivo({type:"application/pdf",size:10}).ok&&
+     OCR_FOTO.maxFotoBytes===20*1024*1024&&
+     appJs2.indexOf("validarFotoArchivo(archivo)")<appJs2.indexOf("leerFoto(archivo)"),
+     "v0.7.6: límite de peso de foto en bytes antes de decodificar, mensaje amable");
+  ok(OCR_FOTO.scriptIntegrity.startsWith("sha384-")&&
+     appJs2.includes("sc.integrity=OCR_FOTO.scriptIntegrity")&&
+     appJs2.includes('sc.crossOrigin="anonymous"')&&
+     OCR_FOTO.workerPath.includes("@5.1.1/")&&OCR_FOTO.corePath.endsWith("@5.1.1"),
+     "v0.7.6: Tesseract fijado a 5.1.1 con SRI y crossOrigin en el script principal");
+  ok(html.includes('id="aviso-arranque"')&&
+     appJs2.includes("const faltanDatos=!window.BC_DATOS||!window.BC_ESQUEMA||!window.BC_VISTA||!window.BC_RENDER")&&
+     appJs2.includes("avisoArranque();")&&
+     appJs2.includes("las ayudas no se pueden mostrar ahora"),
+     "v0.7.6: arranque defensivo con mensaje claro si faltan datos o esquema");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.6)");
+})().catch(e=>{console.error(e);process.exitCode=1;});
