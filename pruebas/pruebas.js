@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.7", "datos v0.7.7");
+ok(D.version === "0.7.8", "datos v0.7.8");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -749,7 +749,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.7") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.8") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -865,7 +865,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.6.0: guardar visible y expreso, recuperar al volver, borrar elimina; sin autoguardado");
   ok(html.includes("Ocultar mis datos personales")&&html.includes("Deshacer: mostrar mis datos otra vez")&&
      html.includes("Probar con una carta de ejemplo")&&
-     appJs2.includes("Limpiar y seguir")&&appJs2.includes("Seguir sin limpiar")&&
+     appJs2.includes("avisoSensiblesResultado")&&!appJs2.includes("Seguir sin limpiar")&&
      appJs2.includes("Leyendo tu carta…")&&appJs2.includes("btn-deshacer-borrar"),
      "v0.6.0: limpiar con deshacer, ejemplo botón, aviso suave no bloqueante y Leyendo tu carta");
   /* v0.6.0 bloque 2: pasos, camino único, tres bloques, acción principal */
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.7")&&
-     html.includes("assets/estilo.css?v=0.7.7")&&html.includes("assets/app.js?v=0.7.7")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.7"),
+     html.includes("Beta pública ciudadana v0.7.8")&&
+     html.includes("assets/estilo.css?v=0.7.8")&&html.includes("assets/app.js?v=0.7.8")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.8"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1422,5 +1422,21 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !appJs2.includes('btn-imprimir-ficha" class="secundario" disabled')&&
      css.includes(".vista-previa-ficha .btn-imprimir-ficha{display:block;width:100%"),
      "v0.7.7: imprimir grande arriba y abajo de la vista previa, siempre activo");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.7)");
+  /* v0.7.8: un solo toque en «Explicar mi carta» (fallo iPhone de Óscar).
+     El aviso de datos personales no bloquea ni queda escondido en un
+     desplegable cerrado: se explica en el mismo toque y el aviso se
+     ve arriba del resultado. */
+  const handlerExplicar=appJs2.slice(appJs2.indexOf('$("btn-traducir").addEventListener'),
+    appJs2.indexOf("function explicarCarta"));
+  ok(handlerExplicar.includes("avisoSensiblesResultado=sensibles.total")&&
+     handlerExplicar.includes("setTimeout(()=>explicarCarta(texto),60)")&&
+     !handlerExplicar.includes("return;")&&
+     !appJs2.includes("btn-seguir-sin-limpiar")&&!appJs2.includes("btn-limpiar-y-seguir"),
+     "v0.7.8: un toque explica; el aviso de datos personales no bloquea");
+  ok(appJs2.includes("Datos personales:</strong>")&&
+     appJs2.includes("Nada se ha enviado en el modo básico")&&
+     html.indexOf('id="estado-entrada"')<html.indexOf("Más opciones, sin prisa")&&
+     html.indexOf('id="estado-entrada"')>html.indexOf('id="btn-traducir"'),
+     "v0.7.8: aviso visible en el resultado y estado fuera del desplegable cerrado");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.8)");
 })().catch(e=>{console.error(e);process.exitCode=1;});

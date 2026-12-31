@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.7 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.8 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -739,7 +739,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.7";
+const VERSION_BC="0.7.8";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -833,7 +833,7 @@ function estado(el,mensaje,tipo){
   el.innerHTML=mensaje?'<div class="'+(tipo==="error"?"error":"confirmacion")+'" role="'+(tipo==="error"?"alert":"status")+'">'+esc(mensaje)+"</div>":"";
 }
 
-let ultimoResultado=null, textoParaEscuchar="", bloquesParaEscuchar=[], avisoSensiblesPara="", resultadoEsEjemplo=false;
+let ultimoResultado=null, textoParaEscuchar="", bloquesParaEscuchar=[], avisoSensiblesPara="", avisoSensiblesResultado="", resultadoEsEjemplo=false;
 /* Dos pantallas: 1 pegar, 2 leer y actuar. Reducir desplazamiento,
    no información: lo secundario vive plegado debajo. */
 function mostrarPantalla(n){
@@ -1135,20 +1135,20 @@ $("carta").addEventListener("input",e=>{
 const btnPie=$("btn-compartir-pie"); if(btnPie) btnPie.addEventListener("click",compartirWhatsApp);
 
 /* --- Traductor --- */
+/* Un solo toque explica. Antes, si la carta parecía contener datos
+   personales, el primer toque solo dejaba un aviso dentro de «Más
+   opciones» (cerrado, invisible en el iPhone) y hacía falta un
+   segundo toque: parecía que el botón no hacía nada. Ahora el aviso
+   no bloquea: se explica en el mismo toque y el aviso se ve arriba
+   del resultado. En modo básico nada se envía; ocultar los datos
+   sigue disponible en «Más opciones, sin prisa». */
 $("btn-traducir").addEventListener("click",()=>{
   const texto=$("carta").value.trim();
   const sensibles=texto.length>=30?detectarSensibles(texto):{total:0,hallazgos:[]};
-  if(sensibles.total&&avisoSensiblesPara!==texto){
-    avisoSensiblesPara=texto;
-    $("estado-entrada").innerHTML='<div class="aviso" role="alert"><strong>Un momento, sin prisa.</strong> Tu carta parece contener '+esc(sensibles.hallazgos.map(h=>h.tipo).join(", "))+
-      '. Puedes ocultarlo antes de seguir. Nada se envía en el modo básico.'+
-      '<br><button type="button" id="btn-limpiar-y-seguir">Limpiar y seguir</button> '+
-      '<button type="button" id="btn-seguir-sin-limpiar" class="secundario">Seguir sin limpiar</button></div>';
-    $("btn-limpiar-y-seguir").addEventListener("click",()=>{$("btn-limpiar").click();
-      avisoSensiblesPara=$("carta").value.trim();$("btn-traducir").click();});
-    $("btn-seguir-sin-limpiar").addEventListener("click",()=>$("btn-traducir").click());
-    return;
-  }
+  avisoSensiblesPara=texto;
+  avisoSensiblesResultado=sensibles.total
+    ?"Tu carta parece contener "+sensibles.hallazgos.map(h=>h.tipo).join(", ")+". Nada se ha enviado en el modo básico. Si quieres, vuelve a tu carta y oculta esos datos en «Más opciones, sin prisa»."
+    :"";
   estado($("estado-entrada"),"Leyendo tu carta…","ok");
   setTimeout(()=>explicarCarta(texto),60);
 });
@@ -1200,6 +1200,7 @@ function explicarCarta(texto){
   textoParaEscuchar=bloquesParaEscuchar.join(" ")+" "+" "+(plantillaSugerida?"Respuesta sugerida: ya te hemos elegido el borrador «"+plantillaSugerida.titulo+"», no tienes que elegir entre tipos de escrito. Es un borrador pendiente de revisión, revísalo antes de usarlo.":"Para esta carta no tenemos un borrador que encaje con seguridad, así que no te hacemos elegir uno al azar.")+" Qué conviene comprobar: "+r.siNo+" "+selloGenerado();
   $("resultado").innerHTML=`
    <button type="button" id="btn-volver" class="secundario volver">← Volver a mi carta</button>
+   ${avisoSensiblesResultado?'<p class="aviso" role="note"><strong>Datos personales:</strong> '+esc(avisoSensiblesResultado)+'</p>':""}
    ${esEjemplo?'<p class="ejemplo-etiqueta" role="note"><strong>Esto es un ejemplo de prueba.</strong> No es tu carta ni un caso real.</p>':""}
    <div class="semaforo semaforo-${semaforo.clave}" role="status"><span class="semaforo-icono" aria-hidden="true">${semaforo.icono}</span><div><strong>${esc(semaforo.titulo)}</strong><br>${esc(semaforo.frase)}${r.motivo?"<br>"+esc(r.motivo):""}
    <br><span class="meta">Resumen orientativo. Si no estamos seguros, lo decimos.</span></div></div>
