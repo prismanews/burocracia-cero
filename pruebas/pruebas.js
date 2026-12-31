@@ -875,7 +875,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.6.0: camino principal único; respuesta y ayudas desde el resultado, resto secundario");
   ok(appJs2.includes("Lo que dice tu carta")&&appJs2.includes("Lo que entendemos")&&
      appJs2.includes("Qué te piden:")&&appJs2.includes("Qué plazo tienes:")&&
-     appJs2.includes("No hemos podido interpretar esta carta con suficiente seguridad"),
+     appJs2.includes("Con tan poco texto no podemos explicarla bien"),
      "v0.6.8: resultado distingue dice/entendemos con salida segura");
   const rRiesgo=analizar("Providencia de apremio, pague en 10 días hábiles","2026-12-21","2026-12-21");
   const rCalma=analizar("Resolución estimatoria, se concede la prestación","2026-12-21","2026-12-21");
@@ -945,9 +945,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !estApremio.titulo.startsWith("Busca ayuda"),
      "v0.6.3: semáforo rojo del apremio habla del riesgo de la carta, no de duda de la herramienta");
   const estSinBorrador=estadoResultado({nivel:"ambar",tipoId:"citacion",respuestaSugerida:null});
-  ok(estSinBorrador.titulo==="Busca ayuda presencial"&&
+  ok(estSinBorrador.titulo==="Revisa el plazo"&&estSinBorrador.clave!=="ayuda"&&
      estSinBorrador.frase.includes("no ofrecemos un borrador seguro"),
-     "v0.6.3: sin borrador seguro se explica aparte, como decisión prudente");
+     "v0.7.1: sin borrador seguro no es rojo enorme, se explica con calma");
   ok(esTextoEjemplo(TEXTO_EJEMPLO_APREMIO)&&esTextoEjemplo("Ejemplo ficticio. Ayuntamiento.")&&
      !esTextoEjemplo("Mi carta de Hacienda de verdad")&&
      appJs2.includes("Esto es un ejemplo de prueba")&&
@@ -1008,14 +1008,13 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      !/jspdf|html2pdf|pdfmake/i.test(appJs2+html),
      "v0.6.5: impresión nativa A4 con márgenes, sin librerías PDF ni botones/navegación en papel");
   const fichaSin=fichaOrientacion(analizar("Carta rara sin organismo, sin plazo y sin enlace. Fecha de nacimiento: 3 de mayo de 1980. Notificada el 20 de diciembre de 2026.",null,"2026-12-30"),{fecha:"2026-12-30"});
-  ok(fichaSin.contexto[0].includes("Organismo remitente: no identificado en el texto analizado")&&
-     fichaSin.contexto[1].includes("Fecha de la carta: no identificada en el texto analizado")&&
-     fichaSin.contexto[2]==="Catálogo consultado: v"+VERSION_BC+" · Ficha generada: 30 de diciembre de 2026"&&
-     fichaSin.secciones[3].texto.includes("No se ha identificado un plazo en el texto analizado")&&
-     fichaSin.secciones[5].texto.includes("Enlace oficial: no consta en el texto analizado")&&
+  ok(fichaSin.contexto[0].startsWith("No consta en lo que has pegado:")&&
+     fichaSin.contexto[1]==="Catálogo consultado: v"+VERSION_BC+" · Ficha generada: 30 de diciembre de 2026"&&
+     fichaSin.secciones[3].texto.includes("No consta un plazo en lo pegado")&&
+     !fichaSin.texto.includes("no identificado en el texto analizado")&&
      fichaSin.secciones.every(x=>x.texto.trim().length>0)&&
      !/hash|sha-?256/i.test(fichaSin.texto),
-     "v0.6.5: ausencia adaptada a cada campo, nunca en blanco, catálogo+fecha y sin hash");
+     "v0.7.1: ausencias compactas en una línea, nunca en blanco, catálogo+fecha y sin hash");
   const cartaConContexto="AGENCIA TRIBUTARIA. Fecha: 12 de diciembre de 2026. Providencia de apremio. Pague en el plazo de 10 días hábiles. Información: https://sede.agenciatributaria.gob.es/Sede/inicio.html?caso=12345";
   const fichaCon=fichaOrientacion(analizar(cartaConContexto,null,"2026-12-30"),{fecha:"2026-12-30"});
   ok(fichaCon.contexto[0]==="Organismo remitente: Hacienda / Agencia Tributaria"&&
@@ -1139,10 +1138,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      distEjemplo.dice.some(x=>x.includes("Plazo mencionado: 10 días hábiles"))&&
      distEjemplo.entendemos.some(x=>x.includes("Parece:"))&&
      distDesconocida.dice.every(x=>x.trim().length>0)&&
-     distDesconocida.dice.some(x=>x.includes("no identificado en el texto analizado"))&&
-     distDesconocida.entendemos.join(" ").includes("No hemos podido interpretar esta carta con suficiente seguridad")&&
-     distDesconocida.entendemos.join(" ").includes("Consulta el documento original")&&
-     distDesconocida.entendemos.join(" ").includes("ayuda presencial"),
+     distDesconocida.dice.filter(x=>x.startsWith("No consta en lo que has pegado")).length===1&&
+     distDesconocida.entendemos.join(" ").includes("no sabemos qué tipo de carta es")&&
+     distDesconocida.entendemos.join(" ").includes("Pega un trozo más grande"),
      "v0.6.8: resultado distingue lo que dice de lo que entendemos, anti-vacío y salida segura");
   ok(html.indexOf("Puedes pegar un trozo")<html.indexOf('id="btn-traducir"')&&
      html.indexOf('id="btn-ejemplo"')<html.indexOf('id="carta"')&&
@@ -1269,5 +1267,18 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes('distintivo.classList.toggle("oculto",!esEjemplo);distintivo.hidden=!esEjemplo;')&&
      !esTextoEjemplo("")&&!esTextoEjemplo("Mi carta propia de Hacienda con un plazo de diez días hábiles para alegar."),
      "v0.7.1: distintivo solo con ejemplo y desaparece al pegar carta propia");
+  /* v0.7.1: caso real iPhone, texto corto sin clasificar */
+  const rCorto=analizar("Basura vivienda cuota 140,00 plazo hasta el 30/11/2926",null,"2026-12-31");
+  const estCorto=estadoResultado(rCorto);
+  const distCorto=distincionResultado(rCorto,"");
+  ok(rCorto.importes.includes("140,00")&&rCorto.fechasMencionadas[0].texto==="30/11/2926"&&
+     distCorto.dice.some(x=>x.includes("Importe que aparece: 140,00"))&&
+     distCorto.dice.some(x=>x.includes("Fecha que aparece: 30/11/2926"))&&
+     distCorto.dice.filter(x=>x.startsWith("No consta en lo que has pegado")).length===1&&
+     !distCorto.dice.join(" ").includes("no identificado en el texto analizado")&&
+     estCorto.clave==="calma"&&estCorto.titulo.includes("Con tan poco texto")&&
+     accionPrincipal(rCorto).titulo.includes("Pega un trozo más grande")&&
+     distCorto.dice.length<=3&&distCorto.entendemos.length<=2,
+     "v0.7.1: texto corto detecta importe y fecha, ausencias compactas y tono calmado sin rojo");
   console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.1)");
 })();
