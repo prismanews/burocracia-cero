@@ -4,7 +4,7 @@ const assert = require("assert");
 global.window = {};
 require("../datos/datos.js");
 const D = global.window.BC_DATOS;
-const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, distincionResultado, tarjetaResumen, fichaOrientacion, privacidadModo, nombreModo, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
+const { analizar, extraerPlazos, sumarPlazo, fechaCivil, diasEntre, sugerirRespuesta, generarICS, textoCompartir, enlaceWhatsApp, estadoResultado, distincionResultado, tarjetaResumen, fichaOrientacion, privacidadModo, nombreModo, extraerFechaCarta, extraerEnlaceOficial, detenerVoz, limpiarCarta, detectarSensibles, limpiarTextoFoto, textoFotoUtil, OCR_FOTO, accionPrincipal, serializarCaso, deserializarCaso, selloGenerado, VERSION_BC, TEXTO_EJEMPLO_APREMIO, esTextoEjemplo } =
   require("../assets/app.js");
 
 const iso = d => d && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.1", "datos v0.7.1");
+ok(D.version === "0.7.2", "datos v0.7.2");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -748,7 +748,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.1") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.2") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.1")&&
-     html.includes("assets/estilo.css?v=0.7.1")&&html.includes("assets/app.js?v=0.7.1")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.1"),
+     html.includes("Beta pública ciudadana v0.7.2")&&
+     html.includes("assets/estilo.css?v=0.7.2")&&html.includes("assets/app.js?v=0.7.2")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.2"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1181,9 +1181,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      new Set([html,mapa,hoja69].map(x=>(x.match(/name="description" content="([^"]+)"/)||[])[1])).size===3,
      "v0.6.9: Schema WebApplication honesto sin valoraciones y títulos/descripciones únicos");
   ok(html.includes("¿Tu carta está en papel?")&&html.includes("Texto en vivo")&&
-     html.includes("Google Lens")&&html.includes("esta herramienta no lee fotos por ti")&&
+     html.includes("Google Lens")&&html.includes("leemos el texto en tu móvil")&&
      html.indexOf("¿Tu carta está en papel?")>html.indexOf('id="btn-traducir"'),
-     "v0.6.9: ayuda discreta para cartas en papel junto al campo, sin OCR propio");
+     "v0.6.9/v0.7.2: ayuda discreta para cartas en papel y foto leída en el móvil");
   ok(!html.includes("¿Cómo funciona por dentro?")&&
      html.indexOf('id="funciones-avanzadas"')>html.indexOf('id="contribuir"')&&
      html.includes("Sin inteligencia artificial: reglas claras (recomendado)"),
@@ -1280,5 +1280,39 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      accionPrincipal(rCorto).titulo.includes("Pega un trozo más grande")&&
      distCorto.dice.length<=3&&distCorto.entendemos.length<=2,
      "v0.7.1: texto corto detecta importe y fecha, ausencias compactas y tono calmado sin rojo");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.1)");
+
+  /* v0.7.2: foto con lectura en el móvil, solo tras confirmar */
+  ok(html.includes("Hacer una foto de la carta")&&html.includes("Elegir una foto")&&
+     html.includes('id="foto-camara" type="file" accept="image/*" capture="environment"')&&
+     html.includes('id="foto-elegir" type="file" accept="image/*"')&&
+     html.indexOf('id="carta"')<html.indexOf('id="btn-foto-camara"')&&
+     html.indexOf('id="btn-foto-elegir"')<html.indexOf('id="btn-traducir"'),
+     "v0.7.2: botones grandes de foto junto al campo, cámara y elegir");
+  ok(html.includes("la primera vez se descarga un programa de lectura de unos 6 MB")&&
+     html.includes("Tu foto no sale de tu móvil. Puede tardar un poco.")&&
+     html.includes('id="btn-foto-leer">Leer la foto</button>')&&
+     html.includes('id="btn-foto-parar"')&&html.includes('id="foto-barra"')&&
+     !html.includes("tesseract.min.js")&&
+     appJs2.includes("cargarTesseract")&&appJs2.includes("OCR_FOTO.script"),
+     "v0.7.2: aviso antes de descargar, progreso y cancelar; nada se descarga al entrar");
+  ok(OCR_FOTO.idioma==="spa"&&OCR_FOTO.pesoAproximadoMB===6&&
+     OCR_FOTO.script.startsWith("https://cdn.jsdelivr.net/npm/tesseract.js@5/")&&
+     OCR_FOTO.langPath.includes("@tesseract.js-data/spa@1.0.0/4.0.0_best_int")&&
+     privacidadModo("foto").includes("tu foto se lee en tu móvil")&&
+     privacidadModo("foto").includes("descarga código y datos de español de terceros")&&
+     html.includes("Foto de la carta:")&&html.includes("desde jsDelivr el programa de lectura Tesseract.js"),
+     "v0.7.2: OCR español en dispositivo y privacidad por modalidad actualizada");
+  ok(limpiarTextoFoto("  Línea   uno \r\n\r\n\r\n Línea dos  ")==="Línea uno\n\nLínea dos"&&
+     textoFotoUtil("Texto de una carta administrativa con plazo de diez días.")&&
+     !textoFotoUtil("corto")&&
+     appJs2.includes("Revisa el texto leído: puede tener errores, sobre todo en fechas e importes")&&
+     appJs2.includes('$("carta").value=texto')&&
+     !appJs2.slice(appJs2.indexOf("btn-foto-leer"),appJs2.indexOf("btn-letra")).includes('btn-traducir").click'),
+     "v0.7.2: texto leído editable en la caja, aviso de errores y nunca explicar automáticamente");
+  ok(appJs2.includes("No hemos podido leer texto suficiente en la foto")&&
+     appJs2.includes("Texto en vivo en iPhone o Google Lens en Android")&&
+     appJs2.includes("trabajadorFoto.terminate()")&&
+     css.includes(".foto-boton,.foto-panel button{min-height:56px"),
+     "v0.7.2: fallo calmado con guía Texto en vivo/Lens y botones grandes");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.2)");
 })();

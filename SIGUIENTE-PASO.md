@@ -1,6 +1,6 @@
 # Burocracia Cero — dónde estamos y por dónde seguimos
 
-Actualizado: 31/12/2026. Versión: v0.7.1 (distintivo de ejemplo oculto al entrar).
+Actualizado: 31/12/2026. Versión: v0.7.2 (foto de la carta leída en el móvil).
 
 ## En una frase
 
@@ -20,6 +20,8 @@ en redes y no hace falta tocar nada más hoy.
 - v0.5.6 (30/12/2026): sobrio con un golpe visual. Papel cálido, verde botella en títulos, botón principal naranja teja con texto oscuro (AA), sello «0» junto a la marca y tipografía del sistema sin descargar fuentes de terceros. Fraunces/Atkinson autoalojadas quedan como mejora si Óscar sube los woff2.
 - v0.5.6 (30/12/2026): tokens de diseño exactos con ratios AA documentados, modo oscuro verificado y plantillas de iteración/checklist en `PROMPTS-ITERACION.md`.
 - v0.6.0 (30/12/2026): bloques 1–5 de uso real; 349 comprobaciones; tipos futuros solo estructura pendiente de revisión en `TIPOS-CARTA.md`; prueba con 5–10 personas reales pendiente.
+- v0.7.2 (31/12/2026): «Hacer una foto de la carta» y «Elegir una foto» junto al campo; OCR en el dispositivo con Tesseract.js cargado solo tras confirmar la descarga de unos 6 MB, foto sin salir del móvil, progreso y cancelar, texto editable con aviso de errores y nunca explicación automática; fallo calmado con guía Texto en vivo/Google Lens; 410 comprobaciones.
+- v0.7.1 (31/12/2026): distintivo de ejemplo oculto al entrar, texto corto detecta importe/fecha y tono calmado.
 - v0.7.0 (31/12/2026): primera pantalla radical sin cartelera (titular, ejemplo, campo, botón grande, una línea de confianza), sin barra de pasos; todo lo demás plegado debajo con títulos en llano y frase de para qué sirve; lenguaje muy amigable sin informática; resultado limpio con secundarias plegadas; 402 comprobaciones.
 - v0.6.10 (31/12/2026): ejemplo principal solo carga y enseña el texto con distintivo, sin explicar ni saltar al resultado; «Ver el ejemplo explicado» separado; un solo scroll por acción en anclas/botones, reduced-motion, foco sin segundo salto, hueco para barra de pasos y aterrizaje estable en resultado; 396 comprobaciones.
 - v0.6.9 (31/12/2026): SEO técnico básico (canonical, robots, sitemap, Schema WebApplication honesto), ayuda para cartas en papel, «Opciones avanzadas» al final y accesibilidad compacta visible; sin dominio propio ni analítica; 391 comprobaciones.
@@ -44,7 +46,7 @@ en redes y no hace falta tocar nada más hoy.
   reverificación del bono social subidos al repositorio el 30/12/2026.
 - Comprobado el 30/12/2026: los 28 archivos de texto del proyecto coinciden
   byte a byte (SHA-256) entre el ordenador y GitHub Pages. Validación
-  estructural OK, 402 comprobaciones OK (v0.7.1), y el validador editorial bloquea
+  estructural OK, 410 comprobaciones OK (v0.7.2), y el validador editorial bloquea
   exactamente las seis plantillas, como debe ser.
 
 ## Imagen para compartir

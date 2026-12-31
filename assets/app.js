@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.1 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.2 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -481,11 +481,26 @@ function tarjetaResumen(r){
    la ficha A4. Sin absolutos: el alojamiento registra la visita y la
    IA externa solo envía si la persona la activa. */
 function privacidadModo(modo){
+  if(modo==="foto") return "Privacidad en este modo: tu foto se lee en tu móvil o tu ordenador y no se envía a ningún servidor por esta herramienta. La primera vez se descarga código y datos de español de terceros (Tesseract.js desde jsDelivr, unos 6 MB); esos servidores verán tu conexión. El alojamiento registra la visita.";
   if(modo==="byok") return "Privacidad en este modo: si explicas con este modo, tu carta se envía a Groq, la empresa configurada. El alojamiento registra la visita.";
   if(modo==="local") return "Privacidad en este modo: tu carta se procesa en tu navegador y no se envía a una IA externa por esta herramienta. Se descarga código y un modelo de terceros; esos servidores registran la conexión. El alojamiento registra la visita.";
   return "Privacidad en este modo: tu carta se lee en tu móvil o tu ordenador. No se envía a una IA en el modo básico. El alojamiento registra la visita.";
 }
-function nombreModo(modo){return modo==="byok"?"IA externa con tu clave":modo==="local"?"IA en tu navegador":"básico";}
+function nombreModo(modo){return modo==="byok"?"IA externa con tu clave":modo==="local"?"IA en tu navegador":modo==="foto"?"foto leída en tu móvil":"básico";}
+/* Foto de la carta (v0.7.2): OCR en el dispositivo con Tesseract.js,
+   cargado solo tras confirmar. Nada se descarga al entrar. La foto
+   no sale del móvil; se descarga código/datos de terceros. */
+const OCR_FOTO={script:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+  workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
+  corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5",
+  langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int",
+  idioma:"spa",pesoAproximadoMB:6};
+function limpiarTextoFoto(texto){
+  return String(texto??"").replace(/\r\n?/g,"\n")
+    .split("\n").map(l=>l.replace(/[ \t]+/g," ").trim()).join("\n")
+    .replace(/\n{3,}/g,"\n\n").trim();
+}
+function textoFotoUtil(texto){return limpiarTextoFoto(texto).length>=30;}
 const NO_IDENTIFICADO="No identificado en el texto analizado — comprobar en el encabezado o pie de la notificación";
 function fichaOrientacion(r,opciones){
   const o=opciones||{};
@@ -562,7 +577,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.1";
+const VERSION_BC="0.7.2";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
@@ -748,6 +763,111 @@ $("btn-pegar").addEventListener("click",async()=>{
     }
   }catch(e){
     estado($("estado-entrada"),"Tu navegador no nos deja pegar por ti. Pega tu carta a mano en la caja.","error");
+  }
+});
+
+/* --- Foto de la carta: leer en el móvil, sin enviarla --- */
+let fotoPendiente=null, trabajadorFoto=null, lecturaFotoCancelada=false, promesaTesseract=null;
+function mostrarFoto(id,mostrar){const el=$(id);if(el){el.classList.toggle("oculto",!mostrar);el.hidden=!mostrar;}}
+function avisoFoto(mensaje,tipo){estado($("foto-aviso"),mensaje,tipo);}
+function cargarTesseract(){
+  if(window.Tesseract&&window.Tesseract.createWorker) return Promise.resolve(window.Tesseract);
+  if(promesaTesseract) return promesaTesseract;
+  promesaTesseract=new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src=OCR_FOTO.script;sc.async=true;
+    sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("sin Tesseract"));
+    sc.onerror=()=>{promesaTesseract=null;reject(new Error("descarga"));};
+    document.head.appendChild(sc);
+  });
+  return promesaTesseract;
+}
+async function prepararFoto(archivo){
+  /* Reduce fotos enormes para que el móvil no se ahogue. Si algo
+     falla, se usa el archivo tal cual. */
+  try{
+    const url=URL.createObjectURL(archivo);
+    try{
+      const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});
+      const maximo=2200, escala=Math.min(1,maximo/Math.max(img.naturalWidth,img.naturalHeight));
+      if(escala>=1) return archivo;
+      const lienzo=document.createElement("canvas");
+      lienzo.width=Math.round(img.naturalWidth*escala);lienzo.height=Math.round(img.naturalHeight*escala);
+      lienzo.getContext("2d").drawImage(img,0,0,lienzo.width,lienzo.height);
+      return await new Promise(resolve=>lienzo.toBlob(b=>resolve(b||archivo),"image/jpeg",0.92));
+    }finally{URL.revokeObjectURL(url);}
+  }catch(e){return archivo;}
+}
+function elegirFoto(input){
+  const archivo=input.files&&input.files[0];
+  input.value="";
+  if(!archivo) return;
+  if(archivo.type&&!archivo.type.startsWith("image/")){
+    avisoFoto("Eso no parece una foto. Elige una imagen de tu carta, o pega el texto en la caja.","error");return;
+  }
+  fotoPendiente=archivo;avisoFoto("","");
+  mostrarFoto("foto-progreso",false);mostrarFoto("foto-confirmar",true);
+  desplazarA($("foto-confirmar"),{focus:$("btn-foto-leer")});
+}
+$("btn-foto-camara").addEventListener("click",()=>$("foto-camara").click());
+$("btn-foto-elegir").addEventListener("click",()=>$("foto-elegir").click());
+$("foto-camara").addEventListener("change",e=>elegirFoto(e.currentTarget));
+$("foto-elegir").addEventListener("change",e=>elegirFoto(e.currentTarget));
+$("btn-foto-cancelar").addEventListener("click",()=>{
+  fotoPendiente=null;mostrarFoto("foto-confirmar",false);
+  avisoFoto("Vale, no leemos la foto. Puedes pegar el texto en la caja.","ok");
+});
+$("btn-foto-parar").addEventListener("click",async()=>{
+  lecturaFotoCancelada=true;
+  if(trabajadorFoto){try{await trabajadorFoto.terminate();}catch(e){} trabajadorFoto=null;}
+  mostrarFoto("foto-progreso",false);
+  avisoFoto("Lectura parada. Tu foto no ha salido de tu móvil. Puedes intentarlo otra vez o pegar el texto.","ok");
+});
+$("btn-foto-leer").addEventListener("click",async()=>{
+  if(!fotoPendiente) return;
+  const archivo=fotoPendiente;fotoPendiente=null;lecturaFotoCancelada=false;
+  mostrarFoto("foto-confirmar",false);mostrarFoto("foto-progreso",true);avisoFoto("","");
+  const barra=$("foto-barra"), estadoFoto=$("foto-estado");
+  barra.value=0;estadoFoto.textContent="Descargando el programa de lectura (solo la primera vez)…";
+  try{
+    const Tesseract=await cargarTesseract();
+    if(lecturaFotoCancelada) return;
+    estadoFoto.textContent="Preparando tu foto…";
+    const imagen=await prepararFoto(archivo);
+    if(lecturaFotoCancelada) return;
+    trabajadorFoto=await Tesseract.createWorker(OCR_FOTO.idioma,1,{
+      workerPath:OCR_FOTO.workerPath,corePath:OCR_FOTO.corePath,langPath:OCR_FOTO.langPath,
+      logger:m=>{
+        if(!m||typeof m.progress!=="number") return;
+        const pct=Math.max(0,Math.min(100,Math.round(m.progress*100)));
+        barra.value=pct;
+        estadoFoto.textContent=m.status==="recognizing text"
+          ?"Leyendo tu carta… "+pct+" %"
+          :"Preparando la lectura… "+pct+" %";
+      },
+      errorHandler:()=>{}
+    });
+    if(lecturaFotoCancelada){try{await trabajadorFoto.terminate();}catch(e){}trabajadorFoto=null;return;}
+    const resultado=await trabajadorFoto.recognize(imagen);
+    try{await trabajadorFoto.terminate();}catch(e){} trabajadorFoto=null;
+    if(lecturaFotoCancelada) return;
+    mostrarFoto("foto-progreso",false);
+    const texto=limpiarTextoFoto(resultado&&resultado.data?resultado.data.text:"");
+    if(!textoFotoUtil(texto)){
+      avisoFoto("No hemos podido leer texto suficiente en la foto. Prueba con más luz y la carta recta, o copia el texto con Texto en vivo en iPhone o Google Lens en Android y pégalo en la caja.","error");
+      return;
+    }
+    $("carta").value=texto;
+    $("carta").dispatchEvent(new Event("input",{bubbles:true}));
+    $("carta").dispatchEvent(new Event("change",{bubbles:true}));
+    resultadoEsEjemplo=false;actualizarEtapas();mostrarPantalla(1);
+    avisoFoto("Revisa el texto leído: puede tener errores, sobre todo en fechas e importes. Cuando esté bien, pulsa «Explicar mi carta».","ok");
+    desplazarA($("carta"),{focus:$("carta")});
+  }catch(e){
+    if(trabajadorFoto){try{await trabajadorFoto.terminate();}catch(x){}trabajadorFoto=null;}
+    mostrarFoto("foto-progreso",false);
+    if(!lecturaFotoCancelada)
+      avisoFoto("No hemos podido leer la foto en tu móvil. No pasa nada: copia el texto con Texto en vivo en iPhone o Google Lens en Android y pégalo en la caja.","error");
   }
 });
 $("btn-letra").addEventListener("click",()=>{
@@ -1318,4 +1438,4 @@ document.querySelectorAll("[data-caso]").forEach(btn=>btn.addEventListener("clic
 actualizarPrivacidadModo();actualizarEtapas();recuperarCaso();actualizarEtapas();
 
 }
-if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
+if(typeof module!=="undefined") module.exports={analizar,extraerPlazo,extraerPlazos,extraerImportes,sumarPlazo,fechaCivil,diasEntre,detectarTipos,sugerirRespuesta,generarICS,textoCompartir,enlaceWhatsApp,estadoResultado,distincionResultado,tarjetaResumen,fichaOrientacion,privacidadModo,nombreModo,extraerFechaCarta,extraerEnlaceOficial,extraerFechasMencionadas,NO_IDENTIFICADO,detenerVoz,limpiarCarta,detectarSensibles,accionPrincipal,serializarCaso,deserializarCaso,selloGenerado,limpiarTextoFoto,textoFotoUtil,OCR_FOTO,VERSION_BC,CLAVE_CASO,TEXTO_EJEMPLO_APREMIO,esTextoEjemplo};
