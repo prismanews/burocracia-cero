@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.9", "datos v0.7.9");
+ok(D.version === "0.7.10", "datos v0.7.10");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -749,7 +749,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.9") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.10") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -916,9 +916,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.9")&&
-     html.includes("assets/estilo.css?v=0.7.9")&&html.includes("assets/app.js?v=0.7.9")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.9"),
+     html.includes("Beta pública ciudadana v0.7.10")&&
+     html.includes("assets/estilo.css?v=0.7.10")&&html.includes("assets/app.js?v=0.7.10")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.10"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1455,5 +1455,13 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      appJs2.includes('if(document.body.classList.contains("imprimir-ficha"))return;')&&
      appJs2.includes("void document.body.offsetHeight;"),
      "v0.7.9: al imprimir solo sale la ficha; sin abrir escritos ni capturar antes de maquetar");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.9)");
+  /* v0.7.10: la ficha impresa cabe en una hoja A4 (Óscar: dos
+     folios es excesivo), sin bajar de 11pt de cuerpo. */
+  const cssUnaHoja=css.slice(css.lastIndexOf("/* v0.7.10: la ficha, en una sola hoja A4"));
+  ok(cssUnaHoja.includes("@page{size:A4;margin:12mm}")&&
+     cssUnaHoja.includes("body.imprimir-ficha .ficha-papel{font-size:11pt;line-height:1.35")&&
+     !/font-size:(?:[0-9]|10)(?:\.\d+)?pt/.test(cssUnaHoja)&&
+     cssUnaHoja.includes("body.imprimir-ficha .ficha-papel h3{font-size:12.5pt"),
+     "v0.7.10: ficha en una hoja A4, cuerpo 11pt mínimo legible");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.10)");
 })().catch(e=>{console.error(e);process.exitCode=1;});
