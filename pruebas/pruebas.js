@@ -70,7 +70,7 @@ const rDes = analizar("Seguridad Social. Resolución desestimatoria: se desestim
 ok(rDes.tipoId === "resolucion-desestimatoria", "desestimatoria no se confunde con estimatoria");
 
 /* --- Fuente de datos única y fichas completas --- */
-ok(D.version === "0.7.3", "datos v0.7.3");
+ok(D.version === "0.7.4", "datos v0.7.4");
 ok(D.plantillas.every(p => p.version && p.fechaRevision && p.estadoRevision && p.normativa),
   "cada plantilla lleva versión, fecha, estado de revisión y referencia");
 ok(D.ayudas.every(a => a.estado !== "vigente" || (a.fuenteUrl && a.fechaVerificacion && a.proximaRevision)),
@@ -748,7 +748,7 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      "v0.5.7: semáforo de tres estados sin falsa calma");
   const tarjeta=tarjetaResumen(analizar(ejemplo,"2026-12-21","2026-12-21"));
   ok(tarjeta.texto.includes("Providencia de apremio") && !tarjeta.texto.includes("342") &&
-     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.3") &&
+     !tarjeta.texto.includes("AGENCIA") && tarjeta.texto.includes("Generado con Burocracia Cero v0.7.4") &&
      appJs2.includes("btn-imagen-tarjeta") && appJs2.includes("toBlob"),
      "v0.5.7: tarjeta compartible sin datos ni texto de la carta, imagen PNG por canvas");
   ok(compartir.includes("He usado Burocracia Cero para entender una carta de la Administración") &&
@@ -915,9 +915,9 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
      html.includes(">ovalero@gmail.com</a>")&&
      !html.includes("cuando haya contacto")&&!html.includes("Contacto: pendiente")&&
      html.includes("No envíes cartas con datos personales")&&
-     html.includes("Beta pública ciudadana v0.7.3")&&
-     html.includes("assets/estilo.css?v=0.7.3")&&html.includes("assets/app.js?v=0.7.3")&&
-     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.3"),
+     html.includes("Beta pública ciudadana v0.7.4")&&
+     html.includes("assets/estilo.css?v=0.7.4")&&html.includes("assets/app.js?v=0.7.4")&&
+     mapa.includes(mailtoContacto)&&mapa.includes("Beta pública v0.7.4"),
      "v0.6.1: contacto ovalero@gmail.com y doble licencia MIT/CC BY-SA visibles, assets versionados");
   const lic=fs.readFileSync(path.join(__dirname,"..","LICENSE"),"utf8");
   const licTextos=fs.readFileSync(path.join(__dirname,"..","LICENSE-TEXTOS.md"),"utf8");
@@ -1352,5 +1352,30 @@ ok(provider.SISTEMA.includes("no consta en el texto") && provider.SISTEMA.includ
   ok(html.includes("reconocemos 12 tipos")&&mapa.includes("reconoce 12 tipos")&&
      appJs2.includes("No tienes que preparar ningún escrito"),
      "v0.7.3: doce tipos y recibo sin borrador innecesario");
-  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.3)");
+  /* v0.7.4: foto que solo lee el encabezado del recibo (sintético):
+     organismo + concepto de tasa clasifica aunque falten importe y
+     plazo, diciendo que no constan y dónde mirarlos. */
+  const reciboParcial=[
+    "Diputación Provincial de Ejemplo","Patronato de Recaudación Provincial",
+    "ORGANISMO: VILLAEJEMPLO","PERIODO: 2026 - ANUAL",
+    "CONCEPTO: TASA DE RECOGIDA DE BASURA",
+    "01/01/2026 31/12/2026"].join("\n");
+  const rParcial=analizar(reciboParcial,null,"2026-12-31");
+  const distParcial=distincionResultado(rParcial,"");
+  ok(rParcial.tipoId==="recibo-tasa"&&rParcial.organismo.includes("Villaejemplo")&&
+     rParcial.concepto==="Tasa de Recogida de Basura"&&!rParcial.importes.length&&!rParcial.plazoPago&&
+     estadoResultado(rParcial).titulo.includes("Es un recibo para pagar")&&
+     distParcial.dice.join(" ").includes("importe")&&
+     distParcial.entendemos.join(" ").includes("No consta el plazo de pago en lo que hemos leído")&&
+     distParcial.entendemos.join(" ").includes("Importe: no consta en lo que hemos leído")&&
+     distParcial.entendemos.join(" ").includes("parte baja del recibo original"),
+     "v0.7.4: encabezado organismo+concepto tasa clasifica sin importe ni plazo");
+  ok(analizar("CONCEPTO: recogida de basura\nImporte a ingresar 10,00 €",null,"2026-12-31").tipoId==="recibo-tasa"&&
+     analizar("CONCEPTO: recogida de basura\nPlazo para el pago 01/09/2026 al 30/11/2026",null,"2026-10-01").tipoId==="recibo-tasa",
+     "v0.7.4: concepto + importe o plazo también clasifica como recibo");
+  ok(analizar("tasa",null,"2026-12-31").tipoId===null&&
+     analizar("Hay una tasa en este texto sin más contexto administrativo conocido.",null,"2026-12-31").tipoId===null&&
+     analizar("CONCEPTO: una cosa cualquiera sin dinero ni fechas",null,"2026-12-31").tipoId===null,
+     "v0.7.4: una palabra suelta o concepto sin contexto no clasifica");
+  console.log("OK — " + n + " comprobaciones superadas (Burocracia Cero v0.7.4)");
 })();

@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.7.3
+# Burocracia Cero — v0.7.4
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -7,7 +7,7 @@ Prototipo local construido el 2026-12-30 a petición de Óscar (versión ambicio
 ## Módulos
 
 1. **Entiende tu carta** (`assets/app.js`): clasificación por reglas verificables con señales detectadas a la vista (organismo, tipos posibles, menciones condicionales), semáforo orientativo con motivo, todos los plazos detectados con su modalidad (hábiles / naturales / no especificada / meses), cálculo orientativo de fechas límite, glosario de burocracés y nivel de certeza declarado (nunca «alta»). Aviso permanente: no decidir pagos ni recursos solo por este resultado. Funciona sin IA.
-2. **Recibo/tasa local (v0.7.3)**: doce tipos reconocidos; un recibo de tasa/impuesto local se explica en llano con organismo del encabezado («ORGANISMO: X», Diputación/Ayuntamiento/Patronato), concepto, importe principal y plazo de pago con fechas, aviso de recargos sin inventar cifra y comprobación de domiciliación. Texto largo sin clasificar ya no dice «con tan poco texto».
+2. **Recibo/tasa local (v0.7.3, umbral v0.7.4)**: doce tipos reconocidos; un recibo de tasa/impuesto local se explica en llano con organismo del encabezado («ORGANISMO: X», Diputación/Ayuntamiento/Patronato), concepto, importe principal y plazo de pago con fechas, aviso de recargos sin inventar cifra y comprobación de domiciliación. Si la foto solo lee el encabezado, organismo + concepto de tasa (o concepto + importe/plazo) ya clasifica, diciendo que importe/plazo no constan y dónde mirarlos; una palabra suelta no basta. Texto largo sin clasificar ya no dice «con tan poco texto».
 3. **Foto de la carta (v0.7.2)**: «Hacer una foto de la carta» o «Elegir una foto» junto al campo. Tras confirmar la descarga de unos 6 MB, Tesseract.js lee la foto en el dispositivo; la foto no sale del móvil, el texto queda editable con aviso de errores y nunca se explica automáticamente. Si falla, guía Texto en vivo/Google Lens.
 4. **IA local opcional**: dos pasos. Primero muestra las dependencias (código WebLLM desde `esm.run`, modelo desde repositorios/CDN de ese proyecto, conexión visible para esos servidores, posible caché del modelo en el navegador) y solo descarga si la persona confirma. Experimental; puede fallar en iPhone. Sin clave API.
 5. **Crea tu borrador de escrito**: 6 plantillas (alegaciones a multa, vuelo, fianza, baja de servicio, subsanación, consumo), cada una con cuándo usarla, aviso reforzado, versión, fecha de revisión, estado («pendiente de revisión jurídica profesional»), referencia normativa orientativa, fuente oficial con alcance y fecha de comprobación, exclusiones propias, subcasos y vías posteriores (fase A editorial v0.4.4, ver `FASE-A-PLANTILLAS.md`). Genera borrador copiable, descargable e imprimible (al imprimir sale solo el borrador), avisando de los huecos sin completar.
@@ -38,7 +38,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (414 comprobaciones en v0.7.3; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (417 comprobaciones en v0.7.4; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 

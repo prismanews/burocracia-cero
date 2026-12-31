@@ -1,5 +1,5 @@
 "use strict";
-/* Burocracia Cero v0.7.3 — traductor por reglas, generador y catálogo
+/* Burocracia Cero v0.7.4 — traductor por reglas, generador y catálogo
    funcionan en el navegador. La IA local es opcional, experimental y
    solo descarga código/modelo de terceros tras confirmación expresa.
    Ningún resultado de esta página es asesoramiento jurídico. */
@@ -114,17 +114,31 @@ function detectarTipos(texto){
     }
     if(mejor) hallazgos.push(mejor);
   }
-  /* Recibo/tasa local: hacen falta varias señales juntas. Una sola
-     palabra («cuota», «concepto») no basta para clasificar. */
+  /* Recibo/tasa local: hacen falta señales con contexto juntas. Una
+     sola palabra («cuota», «tasa», «concepto») no basta. Pero una foto
+     puede leer solo el encabezado y perder importe/plazo de la parte
+     baja: organismo + concepto de tasa/impuesto ya clasifica, y
+     también concepto + importe o plazo. Lo que falte se dirá después,
+     sin inventarlo. */
   const senalesRecibo=[
     "importe a ingresar","plazo para el pago","plazo de pago","obligado al pago",
     "tasa de","impuesto sobre","recibo","cuota tarifa","importe principal",
     "concepto:","periodo:"].filter(f=>t.includes(f));
   const recibo=TIPOS.find(x=>x.id==="recibo-tasa");
-  if(recibo&&senalesRecibo.length>=3&&
-     (t.includes("importe a ingresar")||t.includes("plazo para el pago")||t.includes("obligado al pago")))
-    hallazgos.push({tipo:recibo,patron:senalesRecibo.slice(0,3).join(" + "),
-      pos:Math.max(0,t.indexOf(senalesRecibo[0])),condicional:false,
+  const conceptoRecibo=extraerConcepto(texto);
+  const conceptoNorm=normaliza(conceptoRecibo||"");
+  const conceptoTributario=/(^|\s)(tasa|impuesto|tributo|arbitrio)(\s|$)/.test(conceptoNorm);
+  const hayOrganismo=!!extraerOrganismoExplicito(texto)||detectarOrganismos(texto).length>0;
+  const hayImporte=extraerImportes(texto).length>0;
+  const hayPlazo=!!extraerPlazoPago(texto)||extraerPlazos(texto).length>0||
+    t.includes("plazo para el pago")||t.includes("plazo de pago");
+  const reciboCompleto=senalesRecibo.length>=3&&
+    (t.includes("importe a ingresar")||t.includes("plazo para el pago")||t.includes("obligado al pago"));
+  const reciboParcial=(hayOrganismo&&conceptoTributario)||
+    (!!conceptoRecibo&&(hayImporte||hayPlazo));
+  if(recibo&&(reciboCompleto||reciboParcial))
+    hallazgos.push({tipo:recibo,patron:senalesRecibo.slice(0,3).join(" + ")||"concepto",
+      pos:Math.max(0,t.indexOf(senalesRecibo[0]||"concepto")),condicional:false,
       puntos:recibo.peso+Math.min(12,senalesRecibo.length*2)});
   return hallazgos.sort((a,b)=>b.puntos-a.puntos);
 }
@@ -550,7 +564,8 @@ function distincionResultado(r,fechaImportante){
   const entendemos=r.tipoId==="recibo-tasa"?[
     "Es un recibo para pagar"+(r.concepto?": "+r.concepto.toLowerCase():" una tasa o impuesto local")+(r.importePrincipal?". Importe principal: "+r.importePrincipal:"")+".",
     "Qué tienes que hacer: "+r.siguientePaso,
-    "Qué plazo tienes: "+(r.plazoPago?("puedes pagar del "+r.plazoPago.texto+". Confírmalo en el recibo original."):(fechaImportante||"No hemos encontrado un plazo claro. Compruébalo en tu carta original.")),
+    "Qué plazo tienes: "+(r.plazoPago?("puedes pagar del "+r.plazoPago.texto+". Confírmalo en el recibo original."):((r.plazos&&r.plazos.length&&fechaImportante)?fechaImportante:"No consta el plazo de pago en lo que hemos leído. Míralo en la parte baja del recibo original, donde suele poner «Plazo para el pago».")),
+    ...(!r.importePrincipal&&!(r.importes&&r.importes.length)?["Importe: no consta en lo que hemos leído. Míralo en la parte baja del recibo original, donde suele poner «Importe a ingresar»."]:[]),
     "Si no pagas en plazo: "+r.siNo
   ]:r.tipoId?[
     "Parece: "+r.tipo+(r.condicional?" (se menciona como posibilidad, puede no ser efectivo todavía)":"")+(organismo?" de "+organismo:"")+". "+r.explicacion,
@@ -681,7 +696,7 @@ function detenerVoz(sintesis){
   if(sintesis&&typeof sintesis.cancel==="function"){sintesis.cancel();return true;}
   return false;
 }
-const VERSION_BC="0.7.3";
+const VERSION_BC="0.7.4";
 /* Limpiar mi carta: patrones prudentes. No toca fechas (rompería los
    plazos), importes ni plazos cortos. Sustituye por [DATO OMITIDO]. */
 const PATRONES_SENSIBLES=[
