@@ -1,4 +1,4 @@
-# Burocracia Cero — v0.6.10
+# Burocracia Cero — v0.7.0
 
 **La administración habla. Tú entiendes.** Gratis · Abierta · Ciudadana · Privada por diseño.
 
@@ -27,7 +27,7 @@ Ayudas, plantillas y glosario viven **solo** en `datos/datos.js`. En v0.1.0 exis
 
 ## Privacidad, con matices
 
-Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda salvo que la persona pulse «Guardar en este dispositivo» (localStorage, solo en ese navegador; «Borrar mi carta y lo guardado» lo elimina). Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
+Sin cuentas, analítica ni cookies de seguimiento. El código de la página no envía textos ni formularios a ningún servidor ni los guarda salvo que la persona pulse «Guardar en mi móvil» (localStorage, solo en ese navegador; «Borrar mi carta y lo guardado» lo elimina). Pero no se promete «privacidad absoluta»: cargar la página conecta con el servidor que la aloja, y la IA opcional descarga código/modelo de terceros tras confirmación (esos servidores ven la conexión; el modelo puede quedar en caché del navegador; el código de terceros se ejecuta en el navegador). Código abierto auditable; GitHub Pages por sí solo no garantiza privacidad.
 
 ## Accesibilidad e interfaz
 
@@ -36,7 +36,7 @@ Enlace de salto, foco visible, botones de al menos 48 px, estados de error/confi
 ## Cómo verlo y probarlo
 
 - Abrir `index.html` en el navegador, o servir la carpeta: `python3 -m http.server` y entrar en `http://localhost:8000`.
-- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (396 comprobaciones en v0.6.10; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
+- Pruebas de plazos, clasificador y datos: `node pruebas/pruebas.js` (402 comprobaciones en v0.7.0; además `node pruebas/pruebas-render.js` y `node pruebas/pruebas-esquema-v043.js`).
 
 ## Cambios v0.1.0 → v0.2.0 (auditoría aplicada)
 
@@ -337,7 +337,7 @@ código MIT (`LICENSE`, titular Óscar Valero Romero, 2026) y textos
 4.0». La licencia no valida jurídicamente las plantillas: siguen
 borradores pendientes de revisión profesional. Constancia de
 verificación: la portada estática servida ya era v0.6.0 con
-«Guardar en este dispositivo» y «Limpiar mi carta» en el HTML, sin
+«Guardar en mi móvil» y «Limpiar mi carta» en el HTML, sin
 «Paso 1 de 2»; «¿Y ahora qué hago?» vive en el resultado generado
 por JS al explicar una carta.
 
@@ -488,3 +488,19 @@ nativo, `scrollIntoView` y `focus()`: respeta `prefers-reduced-motion`,
 enfoca con `preventScroll` y deja hueco para la barra de pasos fija con
 `scroll-padding-top`/`scroll-margin-top`. Tras explicar, aterrizaje
 estable en el título del resultado. 396 comprobaciones.
+
+
+## Cambios v0.6.10 → v0.7.0 (primera pantalla sin cartelera, 2026-12-31)
+
+Óscar probó en iPhone y seguía viendo mucho cartel y mucho lío. Primera
+pantalla radical: nombre pequeño, titular, una frase, ejemplo discreto,
+campo, botón grande «Explicar mi carta» y una línea de orientación y
+privacidad. Fuera barra de pasos, tarjeta, casos, ayudas, escritos,
+principios y controles secundarios de la primera vista: todo plegado
+debajo con títulos claros en llano («Ayudas que podrías pedir»,
+«Preparar un borrador», «Privacidad y límites», «Opciones avanzadas»)
+y frase de para qué sirve al abrir. Plegable no escondido. Lenguaje
+muy amigable para quien no sabe informática: «pegar un trozo», «tu
+carta se lee en tu móvil», «Guardar en mi móvil». Resultado limpio:
+qué dice / qué entendemos / qué hacer / plazo, una acción principal y
+secundarias plegadas. 402 comprobaciones.

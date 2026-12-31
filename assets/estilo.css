@@ -646,3 +646,50 @@ main section,details.seccion-plegable,#pantalla-resultado,#distintivo-ejemplo,
 #carta,#resultado-titulo,#traductor,#ejemplo-seccion{scroll-margin-top:92px}
 body.letra-grande{scroll-padding-top:116px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* v0.7.0: primera pantalla sin cartelera. Titular, ejemplo, campo
+   y botón en 390x844 sin scroll; todo lo demás plegado debajo con
+   títulos claros en llano. Plegable no escondido. */
+.cabecera-minima{padding:8px 16px;border-bottom:2px solid var(--color-primary)}
+.cabecera-minima .marca{font-size:.95em}
+.carta-doblada{display:none}
+main{padding-top:10px}
+main section{margin:0}
+#traductor h1{font-size:1.85em;line-height:1.15;margin:4px 0 6px}
+.frase-principal{font-size:1.05em;margin:0 0 10px;color:var(--color-muted)}
+.recorrido-fijo{display:none}
+#pantalla-entrada{max-width:640px}
+.ejemplo-discreto{background:none;border:0;color:var(--color-primary);
+  text-decoration:underline;text-underline-offset:3px;font-weight:700;
+  min-height:44px;padding:6px 2px;margin:0 0 2px;cursor:pointer}
+.etiqueta-carta{display:block;font-weight:700;margin:0 0 4px}
+#carta{min-height:118px;margin:0 0 10px;font-size:1em}
+.btn-explicar{width:100%;min-height:58px;font-size:1.18em;margin:0}
+.linea-confianza{font-size:.92em;line-height:1.45;color:var(--color-muted);margin:10px 0 0}
+.linea-confianza strong{color:var(--color-text)}
+.barra-minima{border:0;background:none;padding:2px 0;margin:4px 0 0;gap:6px}
+.barra-minima button{min-height:44px;padding:6px 10px;font-size:.9em;
+  background:none;border:1px solid var(--color-border);color:var(--color-primary)}
+.mas-opciones-entrada{margin-top:14px}
+details.seccion-plegable,details.detalle{margin:12px 0}
+details.seccion-plegable>summary,details.detalle>summary{
+  min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  font-weight:700;color:var(--color-primary);padding:8px 4px;list-style:none}
+details.seccion-plegable>summary h2{font-size:1.25em;margin:0}
+details.seccion-plegable>summary::after,details.detalle>summary::after{
+  content:"▾";margin-left:auto;font-size:1.2em;color:var(--color-warning)}
+details[open].seccion-plegable>summary::after,details[open].detalle>summary::after{content:"▴"}
+.para-que{color:var(--color-muted);margin:0 0 12px;font-size:.98em}
+.resultado-simple{padding:16px}
+.distincion{padding:12px 14px}
+.ahora-que-cierre{margin:12px 0}
+.resultado-acciones{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.resultado-acciones button{min-height:50px}
+@media (max-width:560px){
+  #traductor h1{font-size:1.72em}
+  #carta{min-height:104px}
+  .btn-explicar{min-height:56px}
+}
+body.letra-grande #traductor h1{font-size:1.55em}
+body.contraste-alto .ejemplo-discreto,body.contraste-alto .linea-confianza,
+body.contraste-alto .para-que{color:#000}
